@@ -876,13 +876,86 @@
       </form>
     </div>
   </div>
-  <!-- ==================== SCRIPT UTAMA ==================== -->
+ <!-- ==================== SCRIPT UTAMA ==================== -->
   <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzmF1tEUXWsAP6YNHXnj9mrXXZS12dzJ301GK_j3eawmDSsHnSQglh34PYY84Jajfp-/exec";
+    const SUPABASE_URL = "https://ipxqiiiimtdhkvpelneb.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_imtT2W9OdoKxkGiIIZr0DA_t36xdHB1";
     const SESSION_KEY = "sangu_pecil_admin_session_v1";
     const LEGACY_SESSION_KEY = "rk_admin_session";
     const DEFAULT_AVATAR = "";
     const CUSTOM_RINGTONE_URL = "";
+
+    function sbHeaders(extra = {}) {
+      return {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_PUBLISHABLE_KEY,
+        "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+        ...extra
+      };
+    }
+
+    async function sbSelect(table, queryString = "") {
+      const qs = queryString
+        ? (queryString.startsWith("?") ? queryString : `?${queryString}`)
+        : "?select=*";
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}${qs}`, {
+        method: "GET",
+        headers: sbHeaders()
+      });
+      const text = await res.text();
+      let data = null;
+      try {
+        data = text ? JSON.parse(text) : null;
+      } catch (_) {
+        data = null;
+      }
+      if (!res.ok) {
+        const msg = (data && (data.message || data.error_description || data.hint)) || `HTTP ${res.status}`;
+        throw new Error(msg);
+      }
+      return Array.isArray(data) ? data : [];
+    }
+
+    async function sbInsert(table, payload) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
+        method: "POST",
+        headers: sbHeaders({ "Prefer": "return=representation" }),
+        body: JSON.stringify(payload)
+      });
+      const text = await res.text();
+      let data = null;
+      try {
+        data = text ? JSON.parse(text) : null;
+      } catch (_) {
+        data = null;
+      }
+      if (!res.ok) {
+        const msg = (data && (data.message || data.error_description || data.hint)) || `HTTP ${res.status}`;
+        throw new Error(msg);
+      }
+      return Array.isArray(data) ? data[0] : data;
+    }
+
+    async function sbPatch(table, filterQuery, payload) {
+      const qs = filterQuery.startsWith("?") ? filterQuery : `?${filterQuery}`;
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}${qs}`, {
+        method: "PATCH",
+        headers: sbHeaders({ "Prefer": "return=representation" }),
+        body: JSON.stringify(payload)
+      });
+      const text = await res.text();
+      let data = null;
+      try {
+        data = text ? JSON.parse(text) : null;
+      } catch (_) {
+        data = null;
+      }
+      if (!res.ok) {
+        const msg = (data && (data.message || data.error_description || data.hint)) || `HTTP ${res.status}`;
+        throw new Error(msg);
+      }
+      return Array.isArray(data) ? data : [];
+    }
 
     function renderAvatarHTML(url, iconSizeClass = "text-sm") {
       const clean = String(url || "").trim();
@@ -1209,7 +1282,7 @@
       return Number(santriObj.tunggakan || 0);
     }
 
-// --- SESSION GUARD (TERINTEGRASI DENGAN LOGIN.HTML) ---
+    // --- SESSION GUARD (TERINTEGRASI DENGAN LOGIN.HTML) ---
     function extractSessionUser(parsed) {
       if (!parsed || typeof parsed !== "object") return null;
       if (parsed.user && parsed.user.username) {
@@ -1268,7 +1341,6 @@
         }
       }
 
-      // Belum login -> langsung arahkan ke login.html
       window.location.replace("login.html");
     });
 
@@ -1319,7 +1391,7 @@
       document.getElementById("headerUserName").textContent = currentUser.nama_lengkap || currentUser.username || "Admin";
       document.getElementById("headerUserRole").textContent = currentUser.role || "ADMIN";
 
-      const matchedUser = dbState.users.find(u => String(u.username).toLowerCase() === String(currentUser.username).toLowerCase());
+      const matchedUser = dbState.users.find(u => String(u.username || "").toLowerCase() === String(currentUser.username || "").toLowerCase());
       const avatarUrl = matchedUser ? String(matchedUser.foto_url || "").trim() : String(currentUser.foto_url || "").trim();
       currentUser.foto_url = avatarUrl;
       saveSession(currentUser);
@@ -1377,10 +1449,11 @@
       m.classList.remove("flex");
       document.getElementById("buktiPreviewImg").src = "";
     }
+
     // --- POP-UP PENGATURAN ADMIN ---
     function openAdminModal() {
       if (!currentUser) return;
-      const matchedUser = dbState.users.find(u => String(u.username).toLowerCase() === String(currentUser.username).toLowerCase());
+      const matchedUser = dbState.users.find(u => String(u.username || "").toLowerCase() === String(currentUser.username || "").toLowerCase());
       const currentFoto = matchedUser ? String(matchedUser.foto_url || "").trim() : String(currentUser.foto_url || "").trim();
 
       document.getElementById("admFotoUrl").value = currentFoto;
@@ -1426,20 +1499,29 @@
       btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i><span>Menyimpan...</span>`;
 
       try {
-        const res = await fetch(GAS_WEB_APP_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "updateAdminProfile",
-            old_username: oldUsername,
-            username: newUsername,
-            nama_lengkap: newNama,
-            foto_url: newFoto,
-            password: newPin,
-            pin: newPin
-          })
-        });
-        const data = await res.json();
+        const patchBody = {
+          username: newUsername,
+          nama_lengkap: newNama,
+          foto_url: newFoto
+        };
+        if (newPin) {
+          patchBody.pin = newPin;
+        }
+
+        let updatedRemote = false;
+        for (const tbl of ["users", "admin_users", "petugas"]) {
+          try {
+            const patched = await sbPatch(
+              tbl,
+              `username=eq.${encodeURIComponent(oldUsername)}`,
+              patchBody
+            );
+            if (Array.isArray(patched) && patched.length > 0) {
+              updatedRemote = true;
+              break;
+            }
+          } catch (_) {}
+        }
 
         currentUser = {
           ...currentUser,
@@ -1450,9 +1532,11 @@
         saveSession(currentUser);
         updateHeaderProfileUI();
 
-        alert(data.message || "Profil admin berhasil diperbarui!");
+        alert(updatedRemote
+          ? "Profil admin berhasil diperbarui di Supabase!"
+          : "Perubahan profil disimpan pada sesi browser saat ini.");
         closeAdminModal();
-        if (data.ok) refreshAllData();
+        refreshAllData();
       } catch (err) {
         currentUser = {
           ...currentUser,
@@ -1539,29 +1623,36 @@
       renderAllViews();
     }
 
-    // --- AMBIL DATA DARI GOOGLE SHEETS ---
+    // --- AMBIL DATA DARI SUPABASE ---
     async function refreshAllData() {
       const icon = document.getElementById("refreshIcon");
       if (icon) icon.classList.add("fa-spin");
 
       try {
-        const res = await fetch(`${GAS_WEB_APP_URL}?action=getAdminDashboard&_t=${Date.now()}`);
-        const data = await res.json();
-        if (data.ok) {
-          dbState.santri = data.santri || [];
-          dbState.transaksi = data.transaksi || [];
-          dbState.topup = data.topup || [];
-          dbState.kas_bulanan = data.kas_bulanan || [];
-          dbState.users = data.users || [];
+        const [santriRes, trxRes, topupRes, kasRes] = await Promise.allSettled([
+          sbSelect("santri", "select=*"),
+          sbSelect("transaksi", "select=*"),
+          sbSelect("topup", "select=*"),
+          sbSelect("kas_bulanan", "select=*")
+        ]);
 
-          checkNewTopupOnlyAlerts(dbState.topup);
+        if (santriRes.status === "fulfilled") dbState.santri = santriRes.value;
+        if (trxRes.status === "fulfilled") dbState.transaksi = trxRes.value;
+        if (topupRes.status === "fulfilled") dbState.topup = topupRes.value;
+        if (kasRes.status === "fulfilled") dbState.kas_bulanan = kasRes.value;
 
-          updateHeaderProfileUI();
-          populateFilterOptions();
-          renderAllViews();
+        try {
+          dbState.users = await sbSelect("users", "select=*");
+        } catch (_) {
+          dbState.users = dbState.users || [];
         }
+
+        checkNewTopupOnlyAlerts(dbState.topup);
+        updateHeaderProfileUI();
+        populateFilterOptions();
+        renderAllViews();
       } catch (err) {
-        console.error("Gagal memuat dashboard:", err);
+        console.error("Gagal memuat dashboard dari Supabase:", err);
       } finally {
         if (icon) icon.classList.remove("fa-spin");
       }
@@ -1792,7 +1883,7 @@
         `;
       }).join("") || `<tr><td colspan="8" class="py-8 text-center text-slate-400">Tidak ada riwayat transaksi yang cocok dengan filter.</td></tr>`;
 
-      // 3. TABLE SETOR TUNAI (KHUSUS SETOR TUNAI, BUKAN KONFIRMASI SYAHRIAH)
+      // 3. TABLE SETOR TUNAI
       const topupOnlySetor = topupFiltered.filter(tp => !isKonfirmasiSyahriahItem(tp));
       document.getElementById("tableTopupBody").innerHTML = topupOnlySetor.map(tp => {
         const st = String(tp.status || "").toUpperCase();
@@ -1836,7 +1927,7 @@
         `;
       }).join("") || `<tr><td colspan="9" class="py-8 text-center text-slate-400">Tidak ada pengajuan setor tunai yang cocok dengan filter.</td></tr>`;
 
-      // 3B. ANTREAN KONFIRMASI SYAHRIAH DARI WALI (DI TAB BAYAR SYAHRIAH)
+      // 3B. ANTREAN KONFIRMASI SYAHRIAH DARI WALI
       const kasKonfirmasiFiltered = topupFiltered.filter(tp => isKonfirmasiSyahriahItem(tp));
       const pendingKasKonfirmasi = kasKonfirmasiFiltered.filter(tp =>
         ["MENUNGGU", "PROSES"].includes(String(tp.status || "").toUpperCase())
@@ -1897,6 +1988,7 @@
           `;
         }).join("") || `<tr><td colspan="9" class="py-6 text-center text-slate-400">Belum ada konfirmasi pembayaran syahriah dari wali.</td></tr>`;
       }
+
       // 4. TABLE SYAHRIAH
       document.getElementById("tableKasBody").innerHTML = santriFiltered.map(s => {
         const nisStr = String(s.nis || "").trim();
@@ -2026,7 +2118,7 @@
 
     function renderCharts(trxList, kasList) {
       const recentTrx = [...trxList].slice(0, 10).reverse();
-      const labels = recentTrx.map(t => t.id_trx.slice(-7) || t.nama);
+      const labels = recentTrx.map(t => String(t.id_trx || t.nama || "").slice(-7));
       const values = recentTrx.map(t => Number(t.nominal || 0));
 
       const ctxTrx = document.getElementById("trxChart").getContext("2d");
@@ -2093,25 +2185,100 @@
       });
     }
 
-    // --- AKSI POST KE GOOGLE APPS SCRIPT ---
+    // --- AKSI KE SUPABASE ---
     async function aksiTopup(id_topup, status) {
       seenTopupAlertIds.add(String(id_topup || "").trim());
       try {
-        const res = await fetch(GAS_WEB_APP_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "prosesTopup",
-            id_topup,
+        const tpItem = dbState.topup.find(t => String(t.id_topup || "").trim() === String(id_topup || "").trim());
+        if (!tpItem) {
+          alert("Data pengajuan tidak ditemukan.");
+          return;
+        }
+
+        const petugasNama = currentUser?.nama_lengkap || currentUser?.username || "Admin Pondok";
+        const nowIso = new Date().toISOString();
+        const isKas = isKonfirmasiSyahriahItem(tpItem);
+
+        await sbPatch(
+          "topup",
+          `id_topup=eq.${encodeURIComponent(tpItem.id_topup)}`,
+          {
             status,
-            petugas: currentUser?.nama_lengkap || "Admin Pondok"
-          })
-        });
-        const data = await res.json();
-        alert(data.message || "Status pengajuan diperbarui.");
-        refreshAllData();
+            petugas: petugasNama
+          }
+        );
+
+        if (status === "DISETUJUI") {
+          const nisStr = String(tpItem.nis || "").trim();
+          const nominalVal = Number(tpItem.nominal || 0);
+          const santriObj = dbState.santri.find(s => String(s.nis || "").trim() === nisStr);
+          const saldoLama = Number(santriObj?.saldo || 0);
+
+          if (isKas) {
+            const catatanMatch = String(tpItem.catatan || "").match(/\[(?:BAYAR\s*KAS|BAYAR\s*SYAHRIAH|SYAHRIAH)\s+([^\]]+)\]/i);
+            const periodeText = catatanMatch ? catatanMatch[1].trim() : "";
+            const parts = periodeText.split(/\s+/);
+            const blnTarget = parts[0] || "";
+            const thnTarget = Number(parts[1] || new Date().getFullYear());
+
+            const kasRow = dbState.kas_bulanan.find(k =>
+              String(k.nis || "").trim() === nisStr &&
+              (!blnTarget || String(k.bulan || "").toLowerCase().trim() === blnTarget.toLowerCase()) &&
+              Number(k.tahun || thnTarget) === thnTarget
+            );
+
+            if (kasRow && kasRow.id !== undefined) {
+              await sbPatch(
+                "kas_bulanan",
+                `id=eq.${encodeURIComponent(kasRow.id)}`,
+                {
+                  status: "LUNAS",
+                  metode_bayar: tpItem.metode || "Transfer / E-Wallet",
+                  tanggal_bayar: nowIso,
+                  id_trx: tpItem.id_topup,
+                  bukti_url: tpItem.link_bukti || ""
+                }
+              );
+            }
+
+            await sbInsert("transaksi", {
+              id_trx: tpItem.id_topup,
+              nis: nisStr,
+              nama: tpItem.nama || santriObj?.nama || "-",
+              jenis: "BAYAR SYAHRIAH",
+              nominal: nominalVal,
+              saldo_akhir: saldoLama,
+              petugas: petugasNama,
+              waktu: nowIso
+            });
+          } else {
+            const saldoBaru = saldoLama + nominalVal;
+            if (nisStr) {
+              await sbPatch(
+                "santri",
+                `nis=eq.${encodeURIComponent(nisStr)}`,
+                { saldo: saldoBaru }
+              );
+            }
+
+            await sbInsert("transaksi", {
+              id_trx: tpItem.id_topup,
+              nis: nisStr,
+              nama: tpItem.nama || santriObj?.nama || "-",
+              jenis: "SETOR TUNAI",
+              nominal: nominalVal,
+              saldo_akhir: saldoBaru,
+              petugas: petugasNama,
+              waktu: nowIso
+            });
+          }
+        }
+
+        alert(status === "DISETUJUI" ? "Pengajuan berhasil disetujui!" : "Pengajuan telah ditolak.");
+        await refreshAllData();
       } catch (e) {
-        alert("Gagal memproses pengajuan.");
+        console.error(e);
+        alert("Gagal memproses pengajuan: " + (e.message || ""));
       }
     }
 
@@ -2122,27 +2289,23 @@
       btnEl.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin text-[10px]"></i><span>Proses...</span>`;
 
       try {
-        const res = await fetch(GAS_WEB_APP_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "updateKasBulanan",
-            nis: String(nis).trim(),
-            tahun: Number(tahun),
-            bulan: String(bulan).trim(),
-            status: "LUNAS"
-          })
-        });
-        const data = await res.json();
-        if (data.ok) {
-          refreshAllData();
-        } else {
-          alert(data.message || "Gagal memperbarui status syahriah.");
-          btnEl.disabled = false;
-          btnEl.innerHTML = originalHtml;
-        }
+        const nisClean = String(nis).trim();
+        const thnNum = Number(tahun);
+        const blnClean = String(bulan).trim();
+        const nowIso = new Date().toISOString();
+
+        await sbPatch(
+          "kas_bulanan",
+          `nis=eq.${encodeURIComponent(nisClean)}&tahun=eq.${thnNum}&bulan=ilike.${encodeURIComponent(blnClean)}`,
+          {
+            status: "LUNAS",
+            tanggal_bayar: nowIso
+          }
+        );
+
+        await refreshAllData();
       } catch (err) {
-        alert("Gagal terhubung ke server.");
+        alert("Gagal memperbarui status syahriah: " + (err.message || ""));
         btnEl.disabled = false;
         btnEl.innerHTML = originalHtml;
       }
@@ -2405,7 +2568,7 @@
         return;
       }
       win.document.write(`
-<!DOCTYPE html>
+        <!DOCTYPE html>
         <html>
         <head>
           <meta charset="UTF-8" />
@@ -2525,35 +2688,29 @@
       const btn = document.getElementById("btnSaveSantri");
       btn.disabled = true;
       try {
-        const res = await fetch(GAS_WEB_APP_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "tambahSantriBaru",
-            nis: document.getElementById("mNis").value.trim(),
-            nama: document.getElementById("mNama").value.trim(),
-            kamar: document.getElementById("mKamar").value.trim(),
-            kelas_sekolah: document.getElementById("mKelas").value.trim(),
-            pin: document.getElementById("mPin").value.trim(),
-            saldo: Number(document.getElementById("mSaldo").value || 0),
-            limit_harian: Number(document.getElementById("mLimit").value || 30000),
-            nama_ayah: document.getElementById("mNamaAyah").value.trim(),
-            nama_ibu: document.getElementById("mNamaIbu").value.trim(),
-            no_hp_ortu: document.getElementById("mNoHpOrtu").value.trim(),
-            foto_url: document.getElementById("mFotoUrl").value.trim(),
-            alamat: document.getElementById("mAlamat").value.trim(),
-            petugas: currentUser?.nama_lengkap || "Admin Pondok"
-          })
-        });
-        const data = await res.json();
-        alert(data.message);
-        if (data.ok) {
-          e.target.reset();
-          closeSantriModal();
-          refreshAllData();
-        }
+        const payload = {
+          nis: document.getElementById("mNis").value.trim(),
+          nama: document.getElementById("mNama").value.trim(),
+          kamar: document.getElementById("mKamar").value.trim(),
+          kelas_sekolah: document.getElementById("mKelas").value.trim(),
+          pin: document.getElementById("mPin").value.trim() || "1234",
+          saldo: Number(document.getElementById("mSaldo").value || 0),
+          limit_harian: Number(document.getElementById("mLimit").value || 30000),
+          nama_ayah: document.getElementById("mNamaAyah").value.trim(),
+          nama_ibu: document.getElementById("mNamaIbu").value.trim(),
+          no_hp_ortu: document.getElementById("mNoHpOrtu").value.trim(),
+          foto_url: document.getElementById("mFotoUrl").value.trim(),
+          alamat: document.getElementById("mAlamat").value.trim(),
+          status: "AKTIF"
+        };
+
+        await sbInsert("santri", payload);
+        alert("Santri baru berhasil ditambahkan ke Supabase!");
+        e.target.reset();
+        closeSantriModal();
+        await refreshAllData();
       } catch (err) {
-        alert("Gagal menambah santri.");
+        alert("Gagal menambah santri: " + (err.message || ""));
       } finally {
         btn.disabled = false;
       }
@@ -2577,27 +2734,45 @@
       const btn = document.getElementById("btnSaveKas");
       btn.disabled = true;
       try {
-        const res = await fetch(GAS_WEB_APP_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "updateKasBulanan",
-            nis: document.getElementById("kNis").value.trim(),
-            tahun: Number(document.getElementById("kTahun").value || 2026),
-            bulan: document.getElementById("kBulan").value,
-            status: document.getElementById("kStatus").value,
-            bukti_url: document.getElementById("kBukti").value.trim()
-          })
-        });
-        const data = await res.json();
-        alert(data.message);
-        if (data.ok) {
-          e.target.reset();
-          closeKasModal();
-          refreshAllData();
+        const nisClean = document.getElementById("kNis").value.trim();
+        const thnNum = Number(document.getElementById("kTahun").value || 2026);
+        const blnVal = document.getElementById("kBulan").value;
+        const stVal = document.getElementById("kStatus").value;
+        const buktiVal = document.getElementById("kBukti").value.trim();
+
+        const patchPayload = {
+          status: stVal,
+          tanggal_bayar: stVal === "LUNAS" ? new Date().toISOString() : null
+        };
+        if (buktiVal) {
+          patchPayload.bukti_url = buktiVal;
         }
+
+        const updated = await sbPatch(
+          "kas_bulanan",
+          `nis=eq.${encodeURIComponent(nisClean)}&tahun=eq.${thnNum}&bulan=ilike.${encodeURIComponent(blnVal)}`,
+          patchPayload
+        );
+
+        if (!updated || updated.length === 0) {
+          const santriObj = dbState.santri.find(s => String(s.nis || "").trim() === nisClean);
+          await sbInsert("kas_bulanan", {
+            nis: nisClean,
+            nama: santriObj?.nama || "-",
+            tahun: thnNum,
+            bulan: blnVal,
+            status: stVal,
+            tanggal_bayar: stVal === "LUNAS" ? new Date().toISOString() : null,
+            bukti_url: buktiVal
+          });
+        }
+
+        alert("Data syahriah berhasil diperbarui!");
+        e.target.reset();
+        closeKasModal();
+        await refreshAllData();
       } catch (err) {
-        alert("Gagal memperbarui syahriah.");
+        alert("Gagal memperbarui syahriah: " + (err.message || ""));
       } finally {
         btn.disabled = false;
       }
