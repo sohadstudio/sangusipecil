@@ -3009,7 +3009,34 @@
       sessionStorage.removeItem(WALI_SESSION_KEY);
       window.location.replace('login.html');
     });
+function normalizePhotoUrl(rawUrl) {
+      const url = String(rawUrl || '').trim();
+      if (!url) return '';
+      const fileMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (url.includes('drive.google.com') && fileMatch && fileMatch[1]) {
+        return `https://lh3.googleusercontent.com/d/${fileMatch[1]}`;
+      }
+      return url;
+    }
 
+    function applyPhotoToElement(imgEl, initEl, rawUrl, initials) {
+      initEl.textContent = initials || 'SN';
+      const normFoto = normalizePhotoUrl(rawUrl);
+      if (normFoto) {
+        imgEl.onload = () => {
+          imgEl.classList.remove('hidden');
+          initEl.classList.add('hidden');
+        };
+        imgEl.onerror = () => {
+          imgEl.classList.add('hidden');
+          initEl.classList.remove('hidden');
+        };
+        imgEl.src = normFoto;
+      } else {
+        imgEl.classList.add('hidden');
+        initEl.classList.remove('hidden');
+      }
+    }
     function applyPhotoToElement(imgEl, initEl, rawUrl, initials) {
       initEl.textContent = initials || 'SN';
       const normFoto = normalizePhotoUrl(rawUrl);
