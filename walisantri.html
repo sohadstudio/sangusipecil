@@ -27,11 +27,12 @@
   </script>
   <style>
     .kas-title-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     :root {
       --green-header: #18724f;
       --green-dark: #0b4630;
@@ -760,11 +761,11 @@
     }
 
     .row-right {
-     display: flex;
-     flex-direction: column;
-     align-items: flex-end;
-     white-space: normal;
-     flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      white-space: normal;
+      flex-shrink: 0;
     }
 
     .kas-status-actions {
@@ -983,17 +984,17 @@
 
     /* ================= MODAL PENGATURAN, BAYAR, BUKTI & KWITANSI ================= */
     .modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.55);
-  backdrop-filter: blur(2px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  z-index: 60;
-  overflow-y: auto;
-}
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+      overflow-y: auto;
+    }
 
     @media (min-width: 540px) {
       .modal-backdrop {
@@ -1235,7 +1236,7 @@
       background: var(--green-soft);
     }
   </style>
-</head>
+  </head>
   <body>
 
   <!-- ================= STICKY TOP HEADER (LOGO PUTIH) ================= -->
@@ -1390,7 +1391,7 @@
       </div>
     </section>
 
-    <!-- TAB 3: SETOR TUNAI (DENGAN UPLOAD BUKTI TRANSFER OTOMATIS KE DRIVE) -->
+    <!-- TAB 3: SETOR TUNAI (DENGAN UPLOAD BUKTI TRANSFER OTOMATIS) -->
     <section id="tabTopup" class="hidden">
       <div class="section-card">
         <div class="section-head">
@@ -1569,7 +1570,8 @@
       </div>
     </nav>
   </main>
-    <!-- ================= MODAL UBAH LIMIT HARIAN ================= -->
+
+  <!-- ================= MODAL UBAH LIMIT HARIAN ================= -->
   <div id="modalLimit" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-head">
@@ -1745,7 +1747,7 @@
           <img id="buktiKasFotoImg" src="" alt="Bukti Transfer Syahriah" />
           <div style="margin-top:8px;">
             <a id="buktiKasDriveLink" href="#" target="_blank" rel="noopener" class="btn-lihat-bukti">
-              <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka Gambar Penuh di Drive
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka Gambar Penuh
             </a>
           </div>
         </div>
@@ -1780,7 +1782,7 @@
       </div>
     </div>
   </div>
-    <script>
+  <script>
     const SUPABASE_URL = 'https://ipxqiiiimtdhkvpelneb.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_imtT2W9OdoKxkGiIIZr0DA_t36xdHB1';
     const WALI_SESSION_KEY = 'atm_santri_wali_session_v1';
@@ -3406,18 +3408,16 @@
             { saldo: saldoBaru }
           );
 
-          if (selectedKasItem.id) {
-            await sbPatch(
-              'kas_bulanan',
-              `id=eq.${encodeURIComponent(selectedKasItem.id)}`,
-              {
-                status: 'LUNAS',
-                metode_bayar: metode,
-                tanggal_bayar: nowIso,
-                id_trx: idTrx
-              }
-            );
-          }
+          await sbPatch(
+            'syahriah',
+            `nis=eq.${encodeURIComponent(currentSession.nis)}&tahun=eq.${Number(selectedKasItem.tahun || 2026)}&bulan=ilike.${encodeURIComponent(String(selectedKasItem.bulan || '').trim())}`,
+            {
+              status: 'LUNAS',
+              metode_bayar: metode,
+              tanggal_bayar: nowIso,
+              id_trx: idTrx
+            }
+          );
 
           await sbInsert('transaksi', {
             id_trx: idTrx,
@@ -3430,7 +3430,7 @@
             waktu: nowIso
           });
         } else {
-          await sbInsert('topup', {
+          await sbInsert('setor_tunai', {
             id_topup: `KAS-${Date.now()}`,
             nis: currentSession.nis,
             nama: s.nama || '-',
@@ -3486,17 +3486,17 @@
         throw new Error(`Data santri dengan NIS ${currentSession.nis} tidak ditemukan di Supabase.`);
       }
 
-      const [trxRes, topupRes, kasRes] = await Promise.allSettled([
+      const [trxRes, setorRes, syahriahRes] = await Promise.allSettled([
         sbSelect('transaksi', `select=*&nis=eq.${nisEnc}&limit=50`),
-        sbSelect('topup', `select=*&nis=eq.${nisEnc}&limit=50`),
-        sbSelect('kas_bulanan', `select=*&nis=eq.${nisEnc}&limit=50`)
+        sbSelect('setor_tunai', `select=*&nis=eq.${nisEnc}&limit=50`),
+        sbSelect('syahriah', `select=*&nis=eq.${nisEnc}&limit=50`)
       ]);
 
       waliState = {
         santri: santriRow,
         riwayat: trxRes.status === 'fulfilled' ? trxRes.value : (waliState.riwayat || []),
-        topup: topupRes.status === 'fulfilled' ? topupRes.value : (waliState.topup || []),
-        kas_bulanan: kasRes.status === 'fulfilled' ? kasRes.value : (waliState.kas_bulanan || [])
+        topup: setorRes.status === 'fulfilled' ? setorRes.value : (waliState.topup || []),
+        kas_bulanan: syahriahRes.status === 'fulfilled' ? syahriahRes.value : (waliState.kas_bulanan || [])
       };
 
       saveWaliSession(waliState);
@@ -3534,7 +3534,7 @@
 
       try {
         const s = waliState.santri || {};
-        await sbInsert('topup', {
+        await sbInsert('setor_tunai', {
           id_topup: `TOP-${Date.now()}`,
           nis: currentSession.nis,
           nama: s.nama || '-',
