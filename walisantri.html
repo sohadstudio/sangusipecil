@@ -9,10 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-  <!-- Library QRCode untuk generate QRIS Dinamis -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
-    // Proteksi langsung: wajib melewati login.html jika belum ada sesi
     (function () {
       try {
         const raw = localStorage.getItem('atm_santri_wali_session_v1') || sessionStorage.getItem('atm_santri_wali_session_v1');
@@ -114,7 +112,6 @@
       box-shadow: 0 0 0 3px rgba(27, 122, 88, 0.14);
     }
 
-    /* ================= UPLOAD BUKTI TRANSFER ================= */
     .upload-dropzone {
       position: relative;
       border: 1.5px dashed #9ca3af;
@@ -293,7 +290,6 @@
       border: 1px solid var(--green-border);
     }
 
-    /* ================= INFO PEMBAYARAN & QRIS DINAMIS ================= */
     .payment-info-card {
       margin-top: 10px;
       margin-bottom: 14px;
@@ -332,7 +328,6 @@
       object-fit: contain;
     }
 
-    /* ================= STICKY TOP HEADER ================= */
     .sticky-header-wrap {
       position: sticky;
       top: 0;
@@ -415,14 +410,12 @@
       transform: scale(0.96);
     }
 
-    /* ================= CONTAINER UTAMA ================= */
     .wali-container {
       max-width: 540px;
       margin: 0 auto;
       padding: 14px 16px 24px;
     }
 
-    /* ================= KARTU UTAMA SANTRI & SALDO ================= */
     .hero-card {
       position: relative;
       overflow: hidden;
@@ -590,7 +583,6 @@
       line-height: 1.2;
     }
 
-    /* ================= SECTION CARD & MENU CEPAT ================= */
     .section-card {
       background: var(--card);
       border: 1px solid #edf0f4;
@@ -676,7 +668,6 @@
       line-height: 1.25;
     }
 
-    /* ================= LIST RIWAYAT, SETOR TUNAI & SYAHRIAH ================= */
     .filter-pills {
       display: flex;
       gap: 6px;
@@ -906,7 +897,6 @@
       color: var(--green-dark);
     }
 
-    /* ================= PROFIL SANTRI ================= */
     .profile-hero {
       display: flex;
       flex-direction: column;
@@ -982,7 +972,6 @@
       word-break: break-word;
     }
 
-    /* ================= MODAL PENGATURAN, BAYAR, BUKTI & KWITANSI ================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1125,7 +1114,6 @@
       gap: 6px;
     }
 
-    /* STRUK / KWITANSI DIGITAL SYAHRIAH */
     .receipt-box {
       background: #ffffff;
       border: 1.5px dashed #cbd5e1;
@@ -1190,7 +1178,6 @@
       background: #f8fafc;
     }
 
-    /* ================= BOTTOM NAVIGATION ================= */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -1239,7 +1226,6 @@
 </head>
 <body>
 
-  <!-- ================= STICKY TOP HEADER (LOGO PUTIH) ================= -->
   <div class="sticky-header-wrap">
     <header class="top-header">
       <img
@@ -1253,14 +1239,11 @@
     </header>
   </div>
 
-  <!-- ================= DASHBOARD WALI SANTRI ================= -->
   <main id="dashboardView" class="wali-container">
 
     <div id="statusAlert" class="alert-box err hidden" style="margin-top:0; margin-bottom:14px;"></div>
 
-    <!-- TAB 1: BERANDA (KARTU UTAMA + MENU CEPAT + AKTIVITAS) -->
     <section id="tabBeranda">
-      <!-- SAPAAN WALI SANTRI DI BAWAH HEADER -->
       <div class="sapaan-bar">
         <div class="greet-text-wrap">
           <div class="greet-sub">Assalamu'alaikum, Wali Santri</div>
@@ -1268,7 +1251,6 @@
         </div>
       </div>
 
-      <!-- KARTU UTAMA HIJAU GELAP ABSTRAK -->
       <div class="hero-card">
         <div class="hero-top">
           <div class="hero-left-info">
@@ -1289,7 +1271,6 @@
           </div>
         </div>
 
-        <!-- 3 KOTAK METRIK BAWAH -->
         <div class="hero-stats-grid">
           <button type="button" class="hero-stat-box" id="btnStatLimit">
             <span class="stat-title">Limit Harian:</span>
@@ -1311,7 +1292,6 @@
         </div>
       </div>
 
-      <!-- MENU CEPAT -->
       <div class="section-card">
         <div class="section-head">
           <span class="section-title">Menu Cepat</span>
@@ -1360,7 +1340,6 @@
         </div>
       </div>
 
-      <!-- AKTIVITAS TERBARU -->
       <div class="section-card">
         <div class="section-head">
           <span class="section-title"><i class="fa-solid fa-receipt" style="color:var(--green-main);"></i> Aktivitas Terbaru</span>
@@ -1372,7 +1351,6 @@
       </div>
     </section>
 
-    <!-- TAB 2: RIWAYAT (FULL HALAMAN) -->
     <section id="tabRiwayat" class="section-card hidden">
       <div class="section-head">
         <span class="section-title"><i class="fa-solid fa-receipt" style="color:var(--green-main);"></i> Riwayat Tarik, Setor Tunai &amp; Bayar Syahriah</span>
@@ -1391,7 +1369,6 @@
       </div>
     </section>
 
-    <!-- TAB 3: SETOR TUNAI (DENGAN UPLOAD BUKTI TRANSFER OTOMATIS) -->
     <section id="tabTopup" class="hidden">
       <div class="section-card">
         <div class="section-head">
@@ -1424,12 +1401,10 @@
               <option value="QRIS">QRIS</option>
             </select>
 
-            <!-- Kartu Info Rekening / E-Wallet / QRIS Dinamis -->
             <div id="topupPaymentInfo" class="payment-info-card hidden"></div>
             <div id="topupQrisContainer" style="margin-top:10px;"></div>
           </div>
 
-          <!-- INPUT UPLOAD BUKTI TRANSFER -->
           <div class="f-group">
             <label class="f-label" for="topupBuktiFile">Unggah Bukti Transfer / Screenshot *</label>
             <div id="uploadDropzone" class="upload-dropzone">
@@ -1465,8 +1440,6 @@
         </form>
       </div>
     </section>
-
-    <!-- HALAMAN STATUS SETOR TUNAI (FULL HALAMAN) -->
     <section id="tabStatusTopup" class="section-card hidden">
       <div class="section-head">
         <span class="section-title"><i class="fa-solid fa-hourglass-half" style="color:var(--warn);"></i> Status Pengajuan Setor Tunai</span>
@@ -1477,7 +1450,6 @@
       </div>
     </section>
 
-    <!-- TAB 4: PROFILE SANTRI (FULL HALAMAN) -->
     <section id="tabProfile" class="section-card hidden">
       <div class="section-head">
         <span class="section-title"><i class="fa-solid fa-user-graduate" style="color:var(--green-main);"></i> Profile Santri</span>
@@ -1537,7 +1509,6 @@
       </button>
     </section>
 
-    <!-- HALAMAN SYAHRIAH BULANAN (FULL HALAMAN) -->
     <section id="tabKas" class="section-card hidden">
       <div class="section-head">
         <span class="section-title"><i class="fa-solid fa-file-invoice-dollar" style="color:var(--green-main);"></i> Status Syahriah Bulanan Santri</span>
@@ -1548,7 +1519,6 @@
       </div>
     </section>
 
-    <!-- NAVIGASI BAWAH -->
     <nav class="bottom-nav" aria-label="Navigasi Utama Wali">
       <div class="bottom-nav-inner">
         <button type="button" class="nav-btn active" data-tab="beranda">
@@ -1571,7 +1541,6 @@
     </nav>
   </main>
 
-  <!-- ================= MODAL UBAH LIMIT HARIAN ================= -->
   <div id="modalLimit" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-head">
@@ -1603,7 +1572,6 @@
     </div>
   </div>
 
-  <!-- ================= MODAL UBAH PIN ANAK ================= -->
   <div id="modalPin" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-head">
@@ -1639,7 +1607,6 @@
     </div>
   </div>
 
-  <!-- ================= MODAL BAYAR SYAHRIAH ================= -->
   <div id="modalBayarKas" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-head">
@@ -1662,12 +1629,10 @@
             <option value="QRIS">QRIS</option>
           </select>
 
-          <!-- Kartu Info Rekening / E-Wallet / QRIS Dinamis untuk Syahriah -->
           <div id="kasPaymentInfo" class="payment-info-card hidden"></div>
           <div id="kasQrisContainer" style="margin-top:10px;"></div>
         </div>
 
-        <!-- UNGGAH BUKTI TRANSFER SYAHRIAH (HANYA TAMPIL UNTUK SEABANK, DANA, QRIS) -->
         <div id="kasBuktiGroup" class="f-group hidden">
           <label class="f-label" for="kasBuktiFile">Unggah Bukti Transfer / Screenshot *</label>
           <div id="kasUploadDropzone" class="upload-dropzone">
@@ -1702,7 +1667,6 @@
     </div>
   </div>
 
-  <!-- ================= MODAL BUKTI BAYAR SYAHRIAH ================= -->
   <div id="modalBuktiKas" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-head">
@@ -1755,7 +1719,6 @@
     </div>
   </div>
 
-  <!-- ================= POPUP KWITANSI SYAHRIAH (SVG -> PNG) ================= -->
   <div id="modalKwitansiSyahriah" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="judulModalKwitansi">
     <div class="modal-card kwitansi-card">
       <div class="modal-head">
@@ -2564,6 +2527,7 @@
         });
       }
     }
+
     function renderPaymentMethodDetail(config) {
       var selectEl = document.getElementById(config.selectId);
       var infoBox = document.getElementById(config.infoBoxId);
@@ -2787,17 +2751,8 @@
     btnHapusKasBukti.addEventListener('click', () => {
       resetKasBuktiUploadUI();
     });
-
-    function normalizePhotoUrl(rawUrl) {
-      const url = String(rawUrl || '').trim();
-      if (!url) return '';
-      const fileMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (url.includes('drive.google.com') && fileMatch && fileMatch[1]) {
-        return `https://lh3.googleusercontent.com/d/${fileMatch[1]}`;
-      }
-      return url;
-    }
-
+  </script>
+  <script>
     function showAlert(elId, msg, type = 'err') {
       const el = document.getElementById(elId);
       el.textContent = msg;
@@ -3194,7 +3149,7 @@
               </span>
               <div>
                 <div class="row-title">${judul}</div>
-                <div class="row-sub">${formatTanggalPendek(t.waktu) || '-'} • ${t.petugas || 'Kasir Pondok'}</div>
+                <div class="row-sub">${formatTanggalPendek(t.waktu) || '-'} • ${t.petugas_sumber || t.petugas || 'Kasir Pondok'}</div>
               </div>
             </div>
             <div class="row-right">
@@ -3446,6 +3401,7 @@
         const periodeLabel = `${selectedKasItem.bulan || '-'} ${selectedKasItem.tahun || '2026'}`;
         const nowIso = new Date().toISOString();
         const idTrx = `TRX-${Date.now()}`;
+        const namaSantri = (waliState.santri && waliState.santri.nama) || '';
 
         if (isPotongSaldo) {
           const saldoBaru = saldoSaatIni - nominalKas;
@@ -3459,12 +3415,14 @@
           await sbInsert('transaksi', {
             id_trx: idTrx,
             nis: currentSession.nis,
+            nama: namaSantri,
             jenis: 'BAYAR SYAHRIAH',
             nominal: nominalKas,
             nominal_kotor: nominalKas,
             biaya_admin: 0,
             saldo_akhir: saldoBaru,
             petugas_sumber: 'Portal Wali Santri',
+            petugas: 'Portal Wali Santri',
             bulan_kas: periodeLabel,
             metode_bayar: metode,
             waktu: nowIso
@@ -3476,14 +3434,18 @@
             {
               status: 'LUNAS',
               tanggal_bayar: nowIso,
-              id_trx: idTrx
+              id_trx: idTrx,
+              metode_bayar: metode
             }
           );
         } else {
           await sbInsert('setor_tunai', {
             id_topup: idTrx,
             nis: currentSession.nis,
+            nama: namaSantri,
             nominal: nominalKas,
+            biaya_admin: 0,
+            total_bayar: nominalKas,
             metode,
             status: 'MENUNGGU',
             catatan: `[BAYAR SYAHRIAH ${periodeLabel}] via ${metode}`,
@@ -3561,6 +3523,7 @@
       const biayaAdmin = hitungBiayaAdminTopup(nominal);
       const totalTagihan = nominal + biayaAdmin;
       const metode = document.getElementById('topupMetode').value;
+      const namaSantri = (waliState.santri && waliState.santri.nama) || '';
 
       if (nominal < 5000) {
         showAlert('topupAlert', 'Minimal pengajuan setor tunai adalah Rp 5.000.', 'err');
@@ -3585,7 +3548,10 @@
         await sbInsert('setor_tunai', {
           id_topup: `TOP-${Date.now()}`,
           nis: currentSession.nis,
+          nama: namaSantri,
           nominal,
+          biaya_admin: biayaAdmin,
+          total_bayar: totalTagihan,
           metode,
           status: 'MENUNGGU',
           catatan: catatanLengkap,
