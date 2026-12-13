@@ -380,7 +380,6 @@
       color: rgba(255, 255, 255, 0.78);
       line-height: 1.2;
     }
-
     /* ================= SECTION CARD ================= */
     .section-card {
       background: var(--card);
@@ -1347,8 +1346,9 @@
       <div id="strukContent" class="nota-paper"></div>
     </div>
   </div>
-    <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzmF1tEUXWsAP6YNHXnj9mrXXZS12dzJ301GK_j3eawmDSsHnSQglh34PYY84Jajfp-/exec';
+  <script>
+    const SUPABASE_URL = 'https://ipxqiiiimtdhkvpelneb.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_imtT2W9OdoKxkGiIIZr0DA_t36xdHB1';
     const SANTRI_SESSION_KEY = 'sangu_pecil_transaksi_santri_v1';
 
     const DEFAULT_KAS_TARIF = 25000;
@@ -1380,6 +1380,35 @@
     let selectedKasKeys = [];
     let riwayatData = [];
     let pendingTrxContext = null;
+
+    function getSupabaseHeaders(extra = {}) {
+      return {
+        'apikey': SUPABASE_PUBLISHABLE_KEY,
+        'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+        'Content-Type': 'application/json',
+        ...extra
+      };
+    }
+
+    async function sbFetchJson(pathWithQuery, options = {}) {
+      const url = `${SUPABASE_URL}${pathWithQuery}`;
+      const res = await fetch(url, {
+        ...options,
+        headers: getSupabaseHeaders(options.headers || {})
+      });
+      const text = await res.text();
+      let data = null;
+      try {
+        data = text ? JSON.parse(text) : null;
+      } catch (_) {
+        data = text;
+      }
+      if (!res.ok) {
+        const msg = (data && (data.message || data.error_description || data.hint)) || `HTTP ${res.status}`;
+        throw new Error(msg);
+      }
+      return data;
+    }
 
     function switchTab(target) {
       document.querySelectorAll('.nav-btn').forEach(b => {
@@ -1480,7 +1509,6 @@
       return isNaN(fallbackDate.getTime()) ? null : fallbackDate;
     }
 
-    // Format lengkap: Senin, 7 Desember 2026
     function formatTanggalLengkap(rawVal) {
       const d = parseFlexibleDate(rawVal) || new Date();
       const hari = HARI_ID[d.getDay()];
@@ -1490,14 +1518,12 @@
       return `${hari}, ${tgl} ${bulan} ${tahun}`;
     }
 
-    // Format khusus Nota dengan hari: Senin, 7/12/2026
     function formatTanggalNota(rawVal) {
       const d = parseFlexibleDate(rawVal) || new Date();
       const hari = HARI_ID[d.getDay()];
       return `${hari}, ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
     }
 
-    // Jam polos: 06.35
     function formatJamPolos(rawVal) {
       const str = String(rawVal || '').trim();
       const jamMatch = str.match(/\(?\b(\d{1,2})[:.](\d{2})(?::\d{2})?\s*(?:WIB|WITA|WIT)?\)?/i);
@@ -1512,12 +1538,10 @@
       return `${String(now.getHours()).padStart(2, '0')}.${String(now.getMinutes()).padStart(2, '0')}`;
     }
 
-    // Jam dengan WIB: 06.35 WIB
     function formatJamWib(rawVal) {
       return `${formatJamPolos(rawVal)} WIB`;
     }
 
-    // Jam dengan kurung & WIB: (06.35 WIB)
     function formatJamKurungWib(rawVal) {
       return `(${formatJamWib(rawVal)})`;
     }
@@ -1637,9 +1661,9 @@
         s.tarif_kas || s.nominal_kas || s.kas_bulanan || s.biaya_kas || DEFAULT_KAS_TARIF
       ) || DEFAULT_KAS_TARIF;
 
-      const rowsDariSheet = allKasBulananRows.filter(r => String(r.nis || '').trim() === nisStr);
-      if (rowsDariSheet.length > 0) {
-        const items = rowsDariSheet.map(r => {
+      const rowsDariDb = allKasBulananRows.filter(r => String(r.nis || '').trim() === nisStr);
+      if (rowsDariDb.length > 0) {
+        const items = rowsDariDb.map(r => {
           const tahun = String(r.tahun || '').trim();
           const bulan = String(r.bulan || '').trim();
           const nominal = parseRupiahNumber(r.nominal) || tarifDefault;
@@ -1896,6 +1920,26 @@
       };
     }
 
+    function normalizeTransaksiRow(raw, santriMap = {}) {
+      const nis = String(raw.nis || '').trim();
+      const sRef = santriMap[nis] || {};
+      return {
+        ...raw,
+        id_trx: String(raw.id_trx || raw.id || '').trim() || ('TRX-' + Date.now()),
+        waktu: raw.waktu || raw.created_at || new Date().toISOString(),
+        nis,
+        nama: String(raw.nama || sRef.nama || '-').trim(),
+        jenis: String(raw.jenis || '').trim(),
+        nominal: parseRupiahNumber(raw.nominal),
+        nominal_kotor: parseRupiahNumber(raw.nominal_kotor ?? raw.nominal),
+        biaya_admin: parseRupiahNumber(raw.biaya_admin ?? 0),
+        bulan_kas: raw.bulan_kas ?? '',
+        metode_bayar: String(raw.metode_bayar || '').trim(),
+        saldo_akhir: parseRupiahNumber(raw.saldo_akhir ?? sRef.saldo ?? 0),
+        petugas: String(raw.petugas || raw.petugas_sumber || 'Pengurus').trim()
+      };
+    }
+
     function saveSantriSession(santriObj) {
       if (!santriObj) return;
       try {
@@ -1914,7 +1958,8 @@
         const rawSession = sessionStorage.getItem(SANTRI_SESSION_KEY) || localStorage.getItem(SANTRI_SESSION_KEY);
         if (rawSession) {
           const parsed = JSON.parse(rawSession);
-          if (parsed && parsed.nis) storedSantri = normalizeSantriRow(parsed);
+          const candidate = parsed && parsed.santri ? { ...parsed.santri, nis: parsed.santri.nis || parsed.nis } : parsed;
+          if (candidate && candidate.nis) storedSantri = normalizeSantriRow(candidate);
         }
       } catch (_) {}
 
@@ -2004,47 +2049,60 @@
     async function fetchSingleSantriByNis(nisTarget) {
       if (!nisTarget) return null;
       try {
-        const res = await fetch(`${SCRIPT_URL}?action=cekSantri&nis=${encodeURIComponent(nisTarget)}&_t=${Date.now()}`);
-        const json = await res.json();
-        if (json && json.ok && json.santri) return normalizeSantriRow(json.santri);
+        const rows = await sbFetchJson(`/rest/v1/santri?select=*&nis=eq.${encodeURIComponent(nisTarget)}&limit=1`);
+        if (Array.isArray(rows) && rows.length > 0) {
+          return normalizeSantriRow(rows[0]);
+        }
       } catch (_) {}
       return null;
     }
 
-    async function syncDatabaseFromSheets() {
-      const cacheBuster = `&_t=${Date.now()}`;
+    async function syncDatabaseFromSupabase() {
       try {
-        const resKasir = await fetch(`${SCRIPT_URL}?action=getKasirData${cacheBuster}`);
-        const jsonKasir = await resKasir.json();
-        if (jsonKasir && jsonKasir.ok) {
-          if (Array.isArray(jsonKasir.kas_bulanan)) allKasBulananRows = jsonKasir.kas_bulanan;
-          if (Array.isArray(jsonKasir.santri_list) && jsonKasir.santri_list.length) {
-            santriList = jsonKasir.santri_list.map(normalizeSantriRow);
-          } else if (Array.isArray(jsonKasir.santri) && jsonKasir.santri.length) {
-            santriList = jsonKasir.santri.map(normalizeSantriRow);
-          }
-          if (Array.isArray(jsonKasir.riwayat)) riwayatData = jsonKasir.riwayat;
-          else if (Array.isArray(jsonKasir.transaksi)) riwayatData = jsonKasir.transaksi;
-          return true;
-        }
-      } catch (_) {}
+        const [rowsSantri, rowsTrx, rowsSyahriah] = await Promise.all([
+          sbFetchJson('/rest/v1/santri?select=*&order=nama.asc'),
+          sbFetchJson('/rest/v1/transaksi?select=*&order=waktu.desc&limit=50'),
+          sbFetchJson('/rest/v1/syahriah?select=*&order=tahun.desc,id.asc').catch(() => [])
+        ]);
 
-      try {
-        const resAdmin = await fetch(`${SCRIPT_URL}?action=getAdminDashboard${cacheBuster}`);
-        const jsonAdmin = await resAdmin.json();
-        if (jsonAdmin && jsonAdmin.ok) {
-          if (Array.isArray(jsonAdmin.kas_bulanan)) allKasBulananRows = jsonAdmin.kas_bulanan;
-          if (Array.isArray(jsonAdmin.santri) && jsonAdmin.santri.length) {
-            santriList = jsonAdmin.santri.map(normalizeSantriRow);
-          }
-          if (Array.isArray(jsonAdmin.transaksi)) riwayatData = jsonAdmin.transaksi;
-          return true;
+        const santriMap = {};
+        if (Array.isArray(rowsSantri)) {
+          santriList = rowsSantri.map(r => {
+            const norm = normalizeSantriRow(r);
+            santriMap[norm.nis] = norm;
+            return norm;
+          });
         }
-      } catch (_) {}
 
-      return false;
+        if (Array.isArray(rowsSyahriah)) {
+          allKasBulananRows = rowsSyahriah.map(r => {
+            const tahun = String(r.tahun || '').trim();
+            const bulan = String(r.bulan || '').trim();
+            return {
+              ...r,
+              nis: String(r.nis || '').trim(),
+              tahun,
+              bulan,
+              nominal: parseRupiahNumber(r.nominal) || DEFAULT_KAS_TARIF,
+              status: isLunasStatus(r.status) ? 'LUNAS' : 'BELUM',
+              key: buildKasKey(tahun, bulan),
+              label: formatKasLabel(bulan, tahun)
+            };
+          });
+        }
+
+        if (Array.isArray(rowsTrx)) {
+          riwayatData = rowsTrx.map(t => normalizeTransaksiRow(t, santriMap));
+        }
+
+        return true;
+      } catch (_) {
+        return false;
+      }
     }
-      function isSetorType(jenis) {
+  </script>
+  <script>
+    function isSetorType(jenis) {
       return String(jenis || '').toUpperCase().includes('SETOR');
     }
 
@@ -2261,7 +2319,7 @@
       }
 
       try {
-        const ok = await syncDatabaseFromSheets();
+        const ok = await syncDatabaseFromSupabase();
         if (ok) {
           if (selectedSantri) {
             const updated = santriList.find(s => String(s.nis) === String(selectedSantri.nis));
@@ -2281,14 +2339,60 @@
       }
     }
 
+    async function callSupabaseRpc(fnName, params) {
+      const res = await sbFetchJson(`/rest/v1/rpc/${fnName}`, {
+        method: 'POST',
+        body: JSON.stringify(params)
+      });
+      if (res && typeof res === 'object' && res.ok === false) {
+        throw new Error(res.message || `Gagal memproses ${fnName}`);
+      }
+      return res || {};
+    }
+
+    async function markSyahriahCashLunas(nis, item, idTrx, petugas) {
+      const tahunInt = parseInt(item.tahun, 10) || new Date().getFullYear();
+      const bulanClean = String(item.bulan || item.label || '').trim();
+      const nominalNum = parseRupiahNumber(item.nominal) || DEFAULT_KAS_TARIF;
+
+      const existing = await sbFetchJson(
+        `/rest/v1/syahriah?nis=eq.${encodeURIComponent(nis)}&tahun=eq.${tahunInt}&bulan=ilike.${encodeURIComponent(bulanClean)}&limit=1`
+      );
+
+      if (Array.isArray(existing) && existing.length > 0) {
+        await sbFetchJson(`/rest/v1/syahriah?id=eq.${encodeURIComponent(existing[0].id)}`, {
+          method: 'PATCH',
+          headers: { 'Prefer': 'return=minimal' },
+          body: JSON.stringify({
+            id_trx: idTrx,
+            nominal: nominalNum,
+            status: 'LUNAS',
+            tanggal_bayar: new Date().toISOString()
+          })
+        });
+      } else {
+        await sbFetchJson('/rest/v1/syahriah', {
+          method: 'POST',
+          headers: { 'Prefer': 'return=minimal' },
+          body: JSON.stringify({
+            id_trx: idTrx,
+            nis,
+            tahun: tahunInt,
+            bulan: bulanClean,
+            nominal: nominalNum,
+            status: 'LUNAS',
+            tanggal_bayar: new Date().toISOString()
+          })
+        });
+      }
+    }
+
     async function executeTransaksi(ctx, pinInput = '') {
       const {
         isTarik,
         isKas,
         potongSaldoKas,
         saldoSaatIni,
-        limitHarian,
-        sisaLimit,
         nominalInput,
         nominalEfektif,
         biayaAdmin,
@@ -2302,141 +2406,117 @@
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses...';
 
       const waktuSimpelNow = formatTanggalJamDatabase();
-      const payloadTrx = {
-        action: 'prosesTransaksiKasir',
-        nis: selectedSantri.nis,
-        nama: selectedSantri.nama,
-        jenis: selectedJenis,
-        nominal: nominalEfektif,
-        nominal_kotor: nominalInput,
-        biaya_admin: biayaAdmin,
-        bulan_kas: isKas ? bulanLabels : [],
-        bulan_kas_items: isKas ? selectedKasObjs : [],
-        metode_bayar: isKas ? selectedMetodeKas : '',
-        potong_limit: isTarik,
-        pin: pinInput,
-        waktu: waktuSimpelNow,
-        petugas
-      };
+      let generatedIdTrx = 'TRX-' + Date.now();
+      let saldoAkhirBaru = saldoSaatIni;
 
       try {
-        const res = await fetch(SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payloadTrx)
-        });
-        const json = await res.json();
-        if (json && json.ok) {
-          closePinModal();
-          const saldoBaruServer = json.saldo_akhir ?? (
-            isTarik
-              ? saldoSaatIni - nominalEfektif
-              : (potongSaldoKas ? saldoSaatIni - nominalEfektif : (isKas ? saldoSaatIni : saldoSaatIni + nominalEfektif))
-          );
-          const serverTrx = json.transaksi || {};
-          const trxObj = {
-            id_trx: serverTrx.id_trx || json.id_trx || ('TRX-' + Date.now()),
-            waktu: serverTrx.waktu || waktuSimpelNow,
-            nis: serverTrx.nis || selectedSantri.nis,
-            nama: serverTrx.nama || selectedSantri.nama,
-            jenis: serverTrx.jenis || selectedJenis,
-            nominal: serverTrx.nominal ?? nominalEfektif,
-            nominal_kotor: serverTrx.nominal_kotor ?? nominalInput,
-            biaya_admin: serverTrx.biaya_admin ?? biayaAdmin,
-            bulan_kas: (serverTrx.bulan_kas && serverTrx.bulan_kas.length) ? serverTrx.bulan_kas : (isKas ? bulanLabels : []),
-            metode_bayar: serverTrx.metode_bayar || (isKas ? selectedMetodeKas : ''),
-            saldo_akhir: serverTrx.saldo_akhir ?? saldoBaruServer,
-            petugas: serverTrx.petugas || petugas
-          };
-          openStrukModal(trxObj);
-          const pesanSukses = !isTarik && !isKas && biayaAdmin > 0
-            ? `Setor Tunai berhasil! Saldo masuk ${formatRp(nominalEfektif)} (biaya admin ${formatRp(biayaAdmin)}).`
-            : (isKas
-                ? `Bayar Syahriah (${bulanLabels.join(', ')}) via ${selectedMetodeKas} berhasil! Status Syahriah otomatis LUNAS.`
-                : (json.message || 'Transaksi berhasil diproses & tersimpan ke Google Sheets.'));
-          showKasirAlert(pesanSukses, 'ok');
-          document.getElementById('inputNominal').value = '';
-          selectedKasKeys = [];
-          await fetchKasirData();
-          renderBayarKasPanel();
-          updateSetorAdminPreview();
-          btn.disabled = false;
-          btn.innerHTML = '<i class="fa-solid fa-check-circle"></i> Proses Transaksi';
-          return { ok: true };
-        }
-        if (json && json.message) {
-          btn.disabled = false;
-          btn.innerHTML = '<i class="fa-solid fa-check-circle"></i> Proses Transaksi';
-          return { ok: false, message: json.message };
-        }
-      } catch (_) {}
+        if (isTarik) {
+          const rpcRes = await callSupabaseRpc('rpc_tarik_tunai', {
+            p_nis: selectedSantri.nis,
+            p_nominal: nominalEfektif,
+            p_petugas: petugas,
+            p_id_trx: null
+          });
+          generatedIdTrx = rpcRes.id_trx || generatedIdTrx;
+          saldoAkhirBaru = rpcRes.saldo_akhir ?? (saldoSaatIni - nominalEfektif);
+        } else if (isKas) {
+          if (potongSaldoKas) {
+            for (const item of selectedKasObjs) {
+              const tahunInt = parseInt(item.tahun, 10) || new Date().getFullYear();
+              const bulanClean = String(item.bulan || item.label || '').trim();
+              const nomItem = parseRupiahNumber(item.nominal) || DEFAULT_KAS_TARIF;
 
-      closePinModal();
-
-      const saldoBaru = isTarik
-        ? saldoSaatIni - nominalEfektif
-        : (potongSaldoKas ? saldoSaatIni - nominalEfektif : (isKas ? saldoSaatIni : saldoSaatIni + nominalEfektif));
-
-      const sisaLimitBaru = isTarik && limitHarian > 0
-        ? Math.max(0, sisaLimit - nominalEfektif)
-        : sisaLimit;
-
-      selectedSantri.saldo = saldoBaru;
-      selectedSantri.sisa_limit = sisaLimitBaru;
-
-      if (isKas && selectedKasObjs.length) {
-        const paidKeys = new Set(selectedKasObjs.map(it => it.key));
-        allKasBulananRows = allKasBulananRows.map(row => {
-          if (String(row.nis) === String(selectedSantri.nis) && paidKeys.has(row.key)) {
-            return { ...row, status: 'LUNAS' };
+              const rpcRes = await callSupabaseRpc('rpc_bayar_syahriah', {
+                p_nis: selectedSantri.nis,
+                p_tahun: tahunInt,
+                p_bulan: bulanClean,
+                p_nominal: nomItem,
+                p_metode_bayar: 'POTONG SALDO',
+                p_petugas: petugas,
+                p_id_trx: null
+              });
+              if (rpcRes.id_trx) generatedIdTrx = rpcRes.id_trx;
+              if (rpcRes.saldo_akhir !== undefined) saldoAkhirBaru = rpcRes.saldo_akhir;
+            }
+          } else {
+            // Bayar Syahriah metode CASH: catat transaksi cash & tandai tagihan LUNAS di tabel syahriah
+            for (const item of selectedKasObjs) {
+              await markSyahriahCashLunas(selectedSantri.nis, item, generatedIdTrx, petugas);
+            }
+            const bulanKasText = bulanLabels.join(', ');
+            await sbFetchJson('/rest/v1/transaksi', {
+              method: 'POST',
+              headers: { 'Prefer': 'return=minimal' },
+              body: JSON.stringify({
+                id_trx: generatedIdTrx,
+                waktu: new Date().toISOString(),
+                nis: selectedSantri.nis,
+                jenis: 'Bayar Syahriah',
+                nominal: nominalEfektif,
+                nominal_kotor: nominalInput,
+                biaya_admin: 0,
+                saldo_akhir: saldoSaatIni,
+                petugas_sumber: petugas,
+                bulan_kas: bulanKasText,
+                metode_bayar: 'CASH'
+              })
+            });
+            saldoAkhirBaru = saldoSaatIni;
           }
-          return row;
-        });
-        if (Array.isArray(selectedSantri.kas_tagihan)) {
-          selectedSantri.kas_tagihan = selectedSantri.kas_tagihan.map(it =>
-            paidKeys.has(it.key) ? { ...it, status: 'LUNAS' } : it
-          );
+        } else {
+          // Setor Tunai
+          const rpcRes = await callSupabaseRpc('rpc_setor_tunai', {
+            p_nis: selectedSantri.nis,
+            p_nominal_kotor: nominalInput,
+            p_biaya_admin: biayaAdmin,
+            p_petugas: petugas,
+            p_metode_bayar: 'Tunai',
+            p_id_trx: null
+          });
+          generatedIdTrx = rpcRes.id_trx || generatedIdTrx;
+          saldoAkhirBaru = rpcRes.saldo_akhir ?? (saldoSaatIni + nominalEfektif);
         }
+
+        closePinModal();
+
+        const trxObj = {
+          id_trx: generatedIdTrx,
+          waktu: waktuSimpelNow,
+          nis: selectedSantri.nis,
+          nama: selectedSantri.nama,
+          jenis: selectedJenis,
+          nominal: nominalEfektif,
+          nominal_kotor: nominalInput,
+          biaya_admin: biayaAdmin,
+          bulan_kas: isKas ? bulanLabels : [],
+          metode_bayar: isKas ? selectedMetodeKas : '',
+          saldo_akhir: saldoAkhirBaru,
+          petugas
+        };
+
+        openStrukModal(trxObj);
+
+        const pesanSukses = !isTarik && !isKas && biayaAdmin > 0
+          ? `Setor Tunai berhasil! Saldo masuk ${formatRp(nominalEfektif)} (biaya admin ${formatRp(biayaAdmin)}).`
+          : (isKas
+              ? `Bayar Syahriah (${bulanLabels.join(', ')}) via ${selectedMetodeKas} berhasil! Status Syahriah otomatis LUNAS.`
+              : 'Transaksi berhasil diproses & tersimpan ke Supabase.');
+        showKasirAlert(pesanSukses, 'ok');
+
+        document.getElementById('inputNominal').value = '';
+        selectedKasKeys = [];
+        await fetchKasirData();
+        renderBayarKasPanel();
+        updateSetorAdminPreview();
+
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-check-circle"></i> Proses Transaksi';
+        return { ok: true };
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-check-circle"></i> Proses Transaksi';
+        return { ok: false, message: err.message || 'Gagal memproses transaksi ke Supabase.' };
       }
-
-      saveSantriSession(selectedSantri);
-      const idx = santriList.findIndex(s => String(s.nis) === String(selectedSantri.nis));
-      if (idx !== -1) santriList[idx] = { ...selectedSantri };
-
-      const trxBaru = {
-        id_trx: 'TRX-' + Date.now(),
-        waktu: waktuSimpelNow,
-        nis: selectedSantri.nis,
-        nama: selectedSantri.nama,
-        jenis: selectedJenis,
-        nominal: nominalEfektif,
-        nominal_kotor: nominalInput,
-        biaya_admin: biayaAdmin,
-        bulan_kas: isKas ? bulanLabels : [],
-        metode_bayar: isKas ? selectedMetodeKas : '',
-        saldo_akhir: saldoBaru,
-        petugas
-      };
-
-      riwayatData.unshift(trxBaru);
-      selectedKasKeys = [];
-
-      renderSantriBox(selectedSantri);
-      renderRiwayat();
-      openStrukModal(trxBaru);
-      document.getElementById('inputNominal').value = '';
-      renderBayarKasPanel();
-      updateSetorAdminPreview();
-
-      const pesanLokal = !isTarik && !isKas && biayaAdmin > 0
-        ? `Setor Tunai berhasil! Saldo masuk ${formatRp(nominalEfektif)} (biaya admin ${formatRp(biayaAdmin)}).`
-        : (isKas
-            ? `Bayar Syahriah (${bulanLabels.join(', ')}) via ${selectedMetodeKas} berhasil! Limit harian tetap aman.`
-            : 'Transaksi berhasil diproses.');
-      showKasirAlert(pesanLokal, 'ok');
-      btn.disabled = false;
-      btn.innerHTML = '<i class="fa-solid fa-check-circle"></i> Proses Transaksi';
-      return { ok: true };
     }
 
     document.getElementById('btnReloadAll').addEventListener('click', fetchKasirData);
