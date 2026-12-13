@@ -1585,7 +1585,7 @@
 
       const combined = `${clean} ${String(rawLabel || '').toLowerCase()}`;
       for (const [key, idx] of Object.entries(BULAN_EN_MAP)) {
-        if (new RegExp(`\\b${key}\\b`, 'i').test(combined)) return idx + 1;
+        if (new RegExp(`(^|[^a-z])${key}($|[^a-z])`, 'i').test(combined)) return idx + 1;
       }
       return 99;
     }
@@ -1595,20 +1595,6 @@
       if (mTahun) return Number(mTahun[1]);
       const mLabel = String(rawLabel || '').match(/\b(20\d{2})\b/);
       if (mLabel) return Number(mLabel[1]);
-      return 0;
-    }
-
-    function getStartPeriodKeySantri(s) {
-      if (!s) return 0;
-      const rawDaftar = s.tanggal_daftar || s.tgl_daftar || s.created_at || s.tanggal_masuk || '';
-      const d = parseFlexibleDate(rawDaftar);
-      if (d) {
-        return d.getFullYear() * 12 + (d.getMonth() + 1);
-      }
-      const m = String(rawDaftar).match(/\b(20\d{2})[-/](\d{1,2})\b/);
-      if (m) {
-        return Number(m[1]) * 12 + Number(m[2]);
-      }
       return 0;
     }
 
@@ -1715,24 +1701,17 @@
     }
 
     function urutkanDanFilterKasMulaiDaftar(items, s, tarifDefault) {
-      const startKey = getStartPeriodKeySantri(s);
-
-      const enriched = items.map(item => {
-        const thnNum = getTahunAngka(item.tahun, item.label);
-        const blnNum = getBulanIndex1To12(item.bulan, item.label);
-        const periodKey = thnNum > 0 && blnNum <= 12 ? (thnNum * 12 + blnNum) : Number.MAX_SAFE_INTEGER;
-        return {
-          ...item,
-          nominal: parseRupiahNumber(item.nominal) || tarifDefault,
-          _periodKey: periodKey
-        };
-      });
-
-      const filtered = startKey > 0
-        ? enriched.filter(it => it._periodKey === Number.MAX_SAFE_INTEGER || it._periodKey >= startKey)
-        : enriched;
-
-      return filtered
+      return [...items]
+        .map(item => {
+          const thnNum = getTahunAngka(item.tahun, item.label);
+          const blnNum = getBulanIndex1To12(item.bulan, item.label);
+          const periodKey = thnNum > 0 && blnNum <= 12 ? (thnNum * 12 + blnNum) : Number.MAX_SAFE_INTEGER;
+          return {
+            ...item,
+            nominal: parseRupiahNumber(item.nominal) || tarifDefault,
+            _periodKey: periodKey
+          };
+        })
         .sort((a, b) => a._periodKey - b._periodKey)
         .map(({ _periodKey, ...rest }) => rest);
     }
@@ -2141,10 +2120,18 @@
 
     async function syncDatabaseFromSupabase() {
       try {
+        const nisAktif = String((selectedSantri && selectedSantri.nis) || readSantriFromSessionOrUrl().nis || '').trim();
+        const trxFilter = nisAktif
+          ? `/rest/v1/transaksi?select=*&nis=eq.${encodeURIComponent(nisAktif)}&order=waktu.desc&limit=50`
+          : '/rest/v1/transaksi?select=*&order=waktu.desc&limit=50';
+        const kasFilter = nisAktif
+          ? `/rest/v1/syahriah?select=*&nis=eq.${encodeURIComponent(nisAktif)}&order=tahun.asc,id.asc`
+          : '/rest/v1/syahriah?select=*&order=tahun.asc,id.asc';
+
         const [rowsSantri, rowsTrx, rowsSyahriah] = await Promise.all([
           sbFetchJson('/rest/v1/santri?select=*&order=nama.asc'),
-          sbFetchJson('/rest/v1/transaksi?select=*&order=waktu.desc&limit=50'),
-          sbFetchJson('/rest/v1/syahriah?select=*&order=tahun.asc,id.asc').catch(() => [])
+          sbFetchJson(trxFilter),
+          sbFetchJson(kasFilter).catch(() => [])
         ]);
 
         const santriMap = {};
@@ -2174,7 +2161,10 @@
         }
 
         if (Array.isArray(rowsTrx)) {
-          riwayatData = rowsTrx.map(t => normalizeTransaksiRow(t, santriMap));
+          const filteredTrx = nisAktif
+            ? rowsTrx.filter(t => String(t.nis || '').trim() === nisAktif)
+            : rowsTrx;
+          riwayatData = filteredTrx.map(t => normalizeTransaksiRow(t, santriMap));
         }
 
         return true;
@@ -2335,14 +2325,18 @@
     function renderRiwayat() {
       const el = document.getElementById('listRiwayatKasir');
       const recentEl = document.getElementById('listAktivitasTerbaru');
+      const nisAktif = String((selectedSantri && selectedSantri.nis) || '').trim();
+      const daftarSantriAktif = nisAktif
+        ? riwayatData.filter(t => String(t.nis || '').trim() === nisAktif)
+        : [];
 
-      if (!riwayatData.length) {
-        el.innerHTML = '<p class="row-sub">Belum ada transaksi tercatat.</p>';
-        recentEl.innerHTML = '<p class="row-sub">Belum ada transaksi tercatat.</p>';
+      if (!daftarSantriAktif.length) {
+        el.innerHTML = '<p class="row-sub">Belum ada transaksi tercatat untuk santri ini.</p>';
+        recentEl.innerHTML = '<p class="row-sub">Belum ada transaksi tercatat untuk santri ini.</p>';
         return;
       }
 
-      const mapRow = (t, idx) => {
+      const mapRow = (t) => {
         const isSetor = isSetorType(t.jenis);
         const isKas = isKasType(t.jenis);
         const jenisDisplay = formatJenisDisplay(t.jenis);
@@ -2374,7 +2368,7 @@
               <div style="font-size:13px; font-weight:800; color:${amountColor};">
                 ${tanda}${formatRp(t.nominal)}
               </div>
-              <button type="button" class="btn-nota-mini" data-riwayat-idx="${idx}">
+              <button type="button" class="btn-nota-mini" data-trx-id="${t.id_trx}">
                 <i class="fa-solid fa-file-lines"></i> Nota
               </button>
             </div>
@@ -2382,12 +2376,13 @@
         `;
       };
 
-      el.innerHTML = riwayatData.slice(0, 25).map((t, idx) => mapRow(t, idx)).join('');
-      recentEl.innerHTML = riwayatData.slice(0, 3).map((t, idx) => mapRow(t, idx)).join('');
+      el.innerHTML = daftarSantriAktif.slice(0, 25).map(mapRow).join('');
+      recentEl.innerHTML = daftarSantriAktif.slice(0, 3).map(mapRow).join('');
 
-      document.querySelectorAll('[data-riwayat-idx]').forEach(btn => {
+      document.querySelectorAll('[data-trx-id]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const item = riwayatData[Number(btn.dataset.riwayatIdx)];
+          const idTarget = String(btn.dataset.trxId || '');
+          const item = daftarSantriAktif.find(x => String(x.id_trx || '') === idTarget);
           if (item) openStrukModal(item);
         });
       });
