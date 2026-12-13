@@ -1707,6 +1707,28 @@
       return { bulan, tahun };
     }
 
+   function formatWaktuSingkat(waktuVal) {
+      const raw = String(waktuVal || "").trim();
+      if (!raw) return "-";
+      const dt = pisahTanggalDanJam(raw);
+      if (dt.tanggal !== "-" && dt.jam !== "-") {
+        return `${dt.tanggal} (${dt.jam})`;
+      }
+      const d = new Date(raw);
+      if (!isNaN(d.getTime())) {
+        const tgl = `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+        const jam = `${String(d.getHours()).padStart(2, "0")}.${String(d.getMinutes()).padStart(2, "0")}`;
+        return `${tgl} (${jam})`;
+      }
+      return raw;
+    }
+
+    function isKasRowJatuhTempo(k) {
+      const { bulan, tahun } = getKasBulanTahun(k);
+      if (!bulan && !tahun) return true;
+      return isTagihanJatuhTempo({ bulan, tahun });
+    }
+
     function renderAllViews() {
       const q = (document.getElementById("globalSearch")?.value || "").toLowerCase().trim();
       const fKamar = document.getElementById("filterKamar")?.value || "ALL";
@@ -1721,14 +1743,17 @@
 
       const santriAllSearch = getFilteredSantri(true);
 
-      const trxAllSearch = dbState.transaksi.filter(t =>
-        !q ||
-        String(t.id_trx || "").toLowerCase().includes(q) ||
-        String(t.nis).includes(q) ||
-        String(t.nama).toLowerCase().includes(q) ||
-        String(t.jenis).toLowerCase().includes(q) ||
-        String(t.petugas || "").toLowerCase().includes(q)
-      );
+      const trxAllSearch = dbState.transaksi.filter(t => {
+        const namaTrx = getTrxNama(t);
+        return (
+          !q ||
+          String(t.id_trx || "").toLowerCase().includes(q) ||
+          String(t.nis || "").includes(q) ||
+          String(namaTrx).toLowerCase().includes(q) ||
+          String(t.jenis || "").toLowerCase().includes(q) ||
+          String(t.petugas || "").toLowerCase().includes(q)
+        );
+      });
       const trxFiltered = trxAllSearch.filter(t =>
         !hasDropdownFilter || allowedNisSet.has(String(t.nis).trim())
       );
@@ -1736,9 +1761,9 @@
       const topupAllSearch = dbState.topup.filter(tp =>
         !q ||
         String(tp.id_topup || "").toLowerCase().includes(q) ||
-        String(tp.nis).includes(q) ||
-        String(tp.nama).toLowerCase().includes(q) ||
-        String(tp.status).toLowerCase().includes(q) ||
+        String(tp.nis || "").includes(q) ||
+        String(tp.nama || "").toLowerCase().includes(q) ||
+        String(tp.status || "").toLowerCase().includes(q) ||
         String(tp.catatan || "").toLowerCase().includes(q) ||
         String(tp.petugas || "").toLowerCase().includes(q)
       );
@@ -1746,16 +1771,19 @@
         !hasDropdownFilter || allowedNisSet.has(String(tp.nis).trim())
       );
 
-      const kasAllSearch = dbState.kas_bulanan.filter(k =>
-        !q ||
-        String(k.id_trx || "").toLowerCase().includes(q) ||
-        String(k.nis).includes(q) ||
-        String(k.nama).toLowerCase().includes(q) ||
-        String(k.bulan).toLowerCase().includes(q) ||
-        String(k.tahun || "").toLowerCase().includes(q)
-      );
+      const kasAllSearch = dbState.kas_bulanan.filter(k => {
+        const { bulan, tahun } = getKasBulanTahun(k);
+        return (
+          !q ||
+          String(k.id_trx || "").toLowerCase().includes(q) ||
+          String(k.nis || "").includes(q) ||
+          String(k.nama || "").toLowerCase().includes(q) ||
+          String(bulan).toLowerCase().includes(q) ||
+          String(tahun || "").toLowerCase().includes(q)
+        );
+      });
 
-      const kasJatuhTempoAll = kasAllSearch.filter(k => isTagihanJatuhTempo(k));
+      const kasJatuhTempoAll = kasAllSearch.filter(k => isKasRowJatuhTempo(k));
 
       // KPI Dashboard
       const totalSaldo = santriAllSearch.reduce((acc, s) => acc + Number(s.saldo || 0), 0);
@@ -1764,7 +1792,7 @@
       const pendingTopup = topupAllSearch.filter(tp => ["MENUNGGU", "PROSES"].includes(String(tp.status).toUpperCase()));
       const pendingSetorTunai = pendingTopup.filter(tp => !isKonfirmasiSyahriahItem(tp));
       const pendingKasKpi = pendingTopup.filter(tp => isKonfirmasiSyahriahItem(tp));
-      const kasLunasRows = kasJatuhTempoAll.filter(k => String(k.status).toLowerCase() === "lunas");
+      const kasLunasRows = kasJatuhTempoAll.filter(k => getKasStatus(k).toLowerCase() === "lunas");
       const totalKasLunas = kasLunasRows.reduce((acc, k) => acc + Number(k.nominal || 0), 0);
 
       document.getElementById("kpiTotalSaldo").textContent = formatRp(totalSaldo);
@@ -1816,6 +1844,7 @@
       }).join("") || `<p class="py-6 text-center text-slate-400">Tidak ada data santri.</p>`;
 
       document.getElementById("dashTrxList").innerHTML = trxAllSearch.slice(0, 5).map(t => {
+        const namaSantri = getTrxNama(t);
         const isTarik = String(t.jenis || "").toLowerCase().includes("tarik");
         const isSetor = ["setor", "topup"].some(k => String(t.jenis || "").toLowerCase().includes(k));
         const labelJenisDash = String(t.jenis || "").toLowerCase().includes("syahriah")
@@ -1824,8 +1853,8 @@
         return `
           <div class="py-2.5 flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <div class="font-bold text-slate-800 truncate">${t.nama} <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ml-1 ${getJenisBadgeClass(t.jenis)}">${labelJenisDash}</span></div>
-              <div class="text-[11px] text-slate-400">${t.waktu}</div>
+              <div class="font-bold text-slate-800 truncate">${namaSantri} <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ml-1 ${getJenisBadgeClass(t.jenis)}">${labelJenisDash}</span></div>
+              <div class="text-[11px] text-slate-400">${formatWaktuSingkat(t.waktu)}</div>
             </div>
             <div class="font-extrabold shrink-0 ${isTarik ? "text-red-600" : (isSetor ? "text-emerald-600" : "text-slate-800")}">
               ${formatRp(t.nominal)}
@@ -1887,6 +1916,7 @@
       // 2. TABLE TRANSAKSI
       lastRenderedTrxList = trxFiltered;
       document.getElementById("tableTrxBody").innerHTML = trxFiltered.map((t, idx) => {
+        const namaSantri = getTrxNama(t);
         const isTarik = String(t.jenis || "").toLowerCase().includes("tarik");
         const isSukses = String(t.status || "SUKSES").toUpperCase() !== "GAGAL" && String(t.status || "").toUpperCase() !== "DITOLAK";
         const labelJenisTrx = String(t.jenis || "").toLowerCase().includes("syahriah")
@@ -1895,12 +1925,12 @@
         return `
           <tr class="hover:bg-nu-50/40">
             <td class="py-2.5 px-3 font-mono text-[11px]">${t.id_trx}</td>
-            <td class="py-2.5 px-3">${t.waktu}</td>
-            <td class="py-2.5 px-3 font-bold">${t.nama} (${t.nis})</td>
+            <td class="py-2.5 px-3">${formatWaktuSingkat(t.waktu)}</td>
+            <td class="py-2.5 px-3 font-bold">${namaSantri} (${t.nis})</td>
             <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md font-bold text-[10px] ${getJenisBadgeClass(t.jenis)}">${labelJenisTrx}</span></td>
             <td class="py-2.5 px-3 font-bold ${isTarik ? "text-red-600" : "text-slate-900"}">${formatRp(t.nominal)}</td>
             <td class="py-2.5 px-3 font-semibold">${formatRp(t.saldo_akhir)}</td>
-            <td class="py-2.5 px-3 text-slate-500">${t.petugas}</td>
+            <td class="py-2.5 px-3 text-slate-500">${t.petugas || "-"}</td>
             <td class="py-2.5 px-3 text-right">
               ${isSukses ? `
                 <button type="button" onclick="bukaStrukTransaksiByIndex(${idx})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-nu-50 hover:bg-nu-100 text-nu-800 font-bold text-[11px] transition cursor-pointer">
@@ -1926,7 +1956,7 @@
         return `
           <tr class="hover:bg-nu-50/40">
             <td class="py-2.5 px-3 font-mono text-[11px]">${tp.id_topup}</td>
-            <td class="py-2.5 px-3">${tp.waktu}</td>
+            <td class="py-2.5 px-3">${formatWaktuSingkat(tp.waktu)}</td>
             <td class="py-2.5 px-3 font-bold">${tp.nama} (${tp.nis})</td>
             <td class="py-2.5 px-3">
               <div class="flex items-center gap-1.5">
@@ -1983,7 +2013,7 @@
           return `
             <tr class="hover:bg-sky-50/40">
               <td class="py-2.5 px-3 font-mono text-[11px]">${tp.id_topup}</td>
-              <td class="py-2.5 px-3">${tp.waktu}</td>
+              <td class="py-2.5 px-3">${formatWaktuSingkat(tp.waktu)}</td>
               <td class="py-2.5 px-3 font-bold">${tp.nama} (${tp.nis})</td>
               <td class="py-2.5 px-3">
                 <div class="flex items-center gap-1.5">
@@ -2028,13 +2058,15 @@
         const kasMilikSantri = dbState.kas_bulanan
           .filter(k => String(k.nis || "").trim() === nisStr)
           .sort((a, b) => {
-            if (Number(a.tahun) !== Number(b.tahun)) return Number(a.tahun) - Number(b.tahun);
-            const mA = BULAN_MAP[String(a.bulan || "").toLowerCase().trim()] || 99;
-            const mB = BULAN_MAP[String(b.bulan || "").toLowerCase().trim()] || 99;
+            const pA = getKasBulanTahun(a);
+            const pB = getKasBulanTahun(b);
+            if (pA.tahun !== pB.tahun) return pA.tahun - pB.tahun;
+            const mA = BULAN_MAP[String(pA.bulan || "").toLowerCase().trim()] || Number(pA.bulan) || 99;
+            const mB = BULAN_MAP[String(pB.bulan || "").toLowerCase().trim()] || Number(pB.bulan) || 99;
             return mA - mB;
           });
 
-        const jmlLunas = kasMilikSantri.filter(k => String(k.status || "").toLowerCase() === "lunas").length;
+        const jmlLunas = kasMilikSantri.filter(k => getKasStatus(k).toLowerCase() === "lunas").length;
         const totalBulan = kasMilikSantri.length;
 
         const detailBulanHtml = kasMilikSantri.length > 0 ? `
@@ -2062,22 +2094,24 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                   ${kasMilikSantri.map(k => {
-                    const isLunas = String(k.status || "").toLowerCase() === "lunas";
+                    const { bulan: blnTampil, tahun: thnTampil } = getKasBulanTahun(k);
+                    const stRaw = getKasStatus(k) || "BELUM";
+                    const isLunas = stRaw.toLowerCase() === "lunas";
                     const safeUrl = String(k.bukti_url || "").replace(/'/g, "\\'");
                     const safeNama = String(s.nama || "").replace(/'/g, "\\'");
-                    const safeBulan = String(k.bulan || "").replace(/'/g, "\\'");
-                    const periode = `${k.bulan} ${k.tahun}`;
+                    const safeBulan = String(blnTampil || "").replace(/'/g, "\\'");
+                    const periode = `${blnTampil} ${thnTampil}`.trim();
                     return `
                       <tr class="hover:bg-slate-50">
-                        <td class="py-2 px-3 font-medium">${k.tahun}</td>
-                        <td class="py-2 px-3 font-bold text-slate-800">${k.bulan}</td>
+                        <td class="py-2 px-3 font-medium">${thnTampil}</td>
+                        <td class="py-2 px-3 font-bold text-slate-800">${blnTampil || "-"}</td>
                         <td class="py-2 px-3 font-semibold">${formatRp(k.nominal)}</td>
                         <td class="py-2 px-3">
                           <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isLunas ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}">
-                            ${String(k.status || "BELUM").toUpperCase()}
+                            ${stRaw.toUpperCase()}
                           </span>
                         </td>
-                        <td class="py-2 px-3 text-slate-500">${k.tanggal_bayar || "-"}</td>
+                        <td class="py-2 px-3 text-slate-500">${k.tanggal_bayar ? formatWaktuSingkat(k.tanggal_bayar) : "-"}</td>
                         <td class="py-2 px-3">
                           ${k.bukti_url ? `
                             <button type="button" onclick="event.stopPropagation(); openBuktiModal('${safeUrl}', '${safeNama}', 'Periode ${periode}', 'Bukti Syahriah')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-nu-50 hover:bg-nu-100 text-nu-700 font-bold text-[11px] transition cursor-pointer">
@@ -2093,7 +2127,7 @@
                         </td>
                         <td class="py-2 px-3 text-right">
                           ${!isLunas ? `
-                            <button type="button" onclick="event.stopPropagation(); tandaiKasLunasCepat(this, '${nisStr}', ${Number(k.tahun)}, '${safeBulan}', '${safeNama}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-nu-700 hover:bg-nu-800 text-white font-bold text-[11px] transition cursor-pointer shadow-2xs">
+                            <button type="button" onclick="event.stopPropagation(); tandaiKasLunasCepat(this, '${nisStr}', ${Number(thnTampil)}, '${safeBulan}', '${safeNama}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-nu-700 hover:bg-nu-800 text-white font-bold text-[11px] transition cursor-pointer shadow-2xs">
                               <i class="fa-solid fa-check text-[10px]"></i>
                               <span>Lunas</span>
                             </button>
