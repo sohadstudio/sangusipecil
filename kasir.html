@@ -108,13 +108,13 @@
     }
 
     .brand-logo-img {
-  max-height: 56px; /* ubah dari 78px (misal: 50px–60px sesuai selera) */
-  width: auto;
-  max-width: 170px; /* ubah dari 230px (misal: 150px–190px) */
-  object-fit: contain;
-  display: block;
-  filter: drop-shadow(0 6px 14px rgba(6, 78, 59, 0.14));
-}
+      max-height: 56px;
+      width: auto;
+      max-width: 170px;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 6px 14px rgba(6, 78, 59, 0.14));
+    }
 
     .hero-subtitle {
       font-size: 12px;
@@ -555,16 +555,16 @@
   <main class="auth-page">
     <div class="mobile-frame">
       <!-- BAGIAN ATAS -->
- <header class="hero-banner">
-      <div class="brand-logo-wrap">
-        <img
-          id="logoSanguPecil"
-          class="brand-logo-img"
-          src="https://raw.githubusercontent.com/sohadstudio/asetsangupecil/main/kasirpecilhijau.png"
-          alt="Logo Sangu Pecil"
-        />
-      </div>
-    </header>
+      <header class="hero-banner">
+        <div class="brand-logo-wrap">
+          <img
+            id="logoSanguPecil"
+            class="brand-logo-img"
+            src="https://raw.githubusercontent.com/sohadstudio/asetsangupecil/main/kasirpecilhijau.png"
+            alt="Logo Sangu Pecil"
+          />
+        </div>
+      </header>
 
       <!-- KARTU PUTIH MELENGKUNG BAWAH + ORNAMEN GELOMBANG -->
       <section class="login-sheet">
@@ -686,7 +686,8 @@
   </div>
 
   <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzmF1tEUXWsAP6YNHXnj9mrXXZS12dzJ301GK_j3eawmDSsHnSQglh34PYY84Jajfp-/exec';
+    const SUPABASE_URL = 'https://ipxqiiiimtdhkvpelneb.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_imtT2W9OdoKxkGiIIZr0DA_t36xdHB1';
     const TRANSAKSI_SANTRI_KEY = 'sangu_pecil_transaksi_santri_v1';
 
     const formNisVerify = document.getElementById('formNisVerify');
@@ -757,23 +758,38 @@
       localStorage.setItem(TRANSAKSI_SANTRI_KEY, sessionPayload);
     }
 
-    // Verifikasi NIS ke Google Apps Script
+    // Verifikasi NIS langsung ke tabel santri di Supabase
     async function lookupSantriByNis(nis) {
-      const res = await fetch(SCRIPT_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'cekSantri',
-          nis
-        })
+      const endpoint = `${SUPABASE_URL}/rest/v1/santri?select=*&nis=eq.${encodeURIComponent(nis)}&limit=1`;
+      const res = await fetch(endpoint, {
+        method: 'GET',
+        headers: {
+          'apikey': SUPABASE_PUBLISHABLE_KEY,
+          'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+          'Content-Type': 'application/json'
+        }
       });
-      const json = await res.json();
 
-      if (!json || !json.ok) {
-        throw new Error((json && json.message) || `Data santri dengan NIS "${nis}" tidak ditemukan.`);
+      if (!res.ok) {
+        let errMsg = `Gagal mengambil data dari Supabase (HTTP ${res.status}).`;
+        try {
+          const errJson = await res.json();
+          if (errJson && errJson.message) errMsg = errJson.message;
+        } catch (_) {}
+        throw new Error(errMsg);
       }
 
-      return json.santri || json.data || { nis };
+      const rows = await res.json();
+      if (!Array.isArray(rows) || rows.length === 0) {
+        throw new Error(`Data santri dengan NIS "${nis}" tidak ditemukan.`);
+      }
+
+      const santri = rows[0];
+      if (santri.status && String(santri.status).toUpperCase() !== 'AKTIF') {
+        throw new Error(`Status santri "${santri.nama || nis}" sedang ${santri.status}.`);
+      }
+
+      return santri;
     }
 
     // Alur verifikasi langsung (untuk input NIS manual)
