@@ -3474,7 +3474,7 @@ function normalizePhotoUrl(rawUrl) {
             biaya_admin: 0,
             total_bayar: nominalKas,
             metode,
-            status: 'MENUNGGU',
+            status: 'PENDING',
             catatan: `[BAYAR SYAHRIAH ${periodeLabel}] via ${metode}`,
             link_bukti: compressedKasBuktiBase64,
             waktu: nowIso
@@ -3580,7 +3580,7 @@ function normalizePhotoUrl(rawUrl) {
           biaya_admin: biayaAdmin,
           total_bayar: totalTagihan,
           metode,
-          status: 'MENUNGGU',
+          status: 'PENDING',
           catatan: catatanLengkap,
           link_bukti: compressedBuktiBase64,
           waktu: new Date().toISOString()
