@@ -1676,6 +1676,36 @@
         return matchSearch && matchKamar && matchKelas;
       });
     }
+    function getTrxNama(t) {
+      return (
+        t.nama ||
+        t.nama_santri ||
+        t.santri_nama ||
+        t.nama_lengkap ||
+        (dbState.santri.find(s => String(s.nis || "").trim() === String(t.nis || "").trim())?.nama) ||
+        "-"
+      );
+    }
+
+    function getKasStatus(k) {
+      return String(k.status || k.status_bayar || k.status_kas || "").trim();
+    }
+
+    function getKasBulanTahun(k) {
+      let bulan = String(k.bulan || k.nama_bulan || "").trim();
+      let tahun = Number(k.tahun || 0);
+
+      if ((!bulan || !tahun) && k.periode) {
+        const p = String(k.periode || "").trim();
+        const m = p.match(/^([A-Za-z]+|\d{1,2})[\s/-]+(\d{4})$/);
+        if (m) {
+          if (!bulan) bulan = m[1];
+          if (!tahun) tahun = Number(m[2]);
+        }
+      }
+      if (!tahun) tahun = new Date().getFullYear();
+      return { bulan, tahun };
+    }
 
     function renderAllViews() {
       const q = (document.getElementById("globalSearch")?.value || "").toLowerCase().trim();
