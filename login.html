@@ -975,11 +975,10 @@ formWali.addEventListener('submit', async (e) => {
       throw new Error('Akun santri berstatus NONAKTIF. Silakan hubungi pengurus.');
     }
 
-    // Ambil riwayat, setor tunai, dan syahriah awal secara paralel (opsional bila gagal)
     const [riwayatRes, topupRes, kasRes] = await Promise.allSettled([
       sbSelect('transaksi', `select=*&nis=eq.${encodeURIComponent(nis)}&order=created_at.desc&limit=50`),
-      sbSelect('setor_tunai', `select=*&nis=eq.${encodeURIComponent(nis)}&order=created_at.desc&limit=50`),
-      sbSelect('syahriah', `select=*&nis=eq.${encodeURIComponent(nis)}&order=created_at.desc&limit=50`)
+      sbSelect('topup', `select=*&nis=eq.${encodeURIComponent(nis)}&order=created_at.desc&limit=50`),
+      sbSelect('kas_bulanan', `select=*&nis=eq.${encodeURIComponent(nis)}&order=created_at.desc&limit=50`)
     ]);
 
     localStorage.removeItem(ADMIN_SESSION_KEY);
@@ -1038,19 +1037,29 @@ formPengurus.addEventListener('submit', async (e) => {
     );
     const admin = adminRows[0];
 
-    const dbSecret = String((admin && (admin.password ?? admin.pin ?? '')) || '').trim();
+    const dbSecret = String(
+      (admin && (admin.password_hash ?? admin.password ?? admin.pin ?? '')) || ''
+    ).trim();
+
     if (!admin || !dbSecret || dbSecret !== password) {
       throw new Error('Username atau Password tidak sesuai.');
+    }
+
+    if (String(admin.status || 'AKTIF').toUpperCase() === 'NONAKTIF') {
+      throw new Error('Akun pengurus berstatus NONAKTIF. Silakan hubungi koordinator.');
     }
 
     localStorage.removeItem(WALI_SESSION_KEY);
     sessionStorage.removeItem(WALI_SESSION_KEY);
 
     const role = String(admin.role || 'ADMIN').toUpperCase();
+    const namaLengkap = admin.nama_lengkap || admin.nama || admin.name || admin.username || username;
     const userObj = {
       username: admin.username || username,
-      nama: admin.nama || admin.name || admin.username || username,
-      role
+      nama_lengkap: namaLengkap,
+      nama: namaLengkap,
+      role,
+      foto_url: admin.foto_url || ''
     };
 
     const payload = JSON.stringify({
