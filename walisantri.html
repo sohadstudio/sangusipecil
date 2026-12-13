@@ -3451,6 +3451,8 @@
 
         if (isPotongSaldo) {
           const saldoBaru = saldoSaatIni - nominalKas;
+          const idTrxFix = `TRX-${Date.now()}`;
+
           await sbPatch(
             'santri',
             `nis=eq.${encodeURIComponent(currentSession.nis)}`,
@@ -3458,7 +3460,7 @@
           );
 
           await sbInsert('transaksi', {
-            id_trx: idTrx,
+            id_trx: idTrxFix,
             nis: currentSession.nis,
             nama: s.nama || '-',
             jenis: 'BAYAR SYAHRIAH',
@@ -3475,11 +3477,10 @@
               status: 'LUNAS',
               metode_bayar: metode,
               tanggal_bayar: nowIso,
-              id_trx: idTrx
+              id_trx: idTrxFix
             }
           );
         }
-
           await sbInsert('transaksi', {
             id_trx: idTrx,
             nis: currentSession.nis,
