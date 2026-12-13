@@ -3451,7 +3451,6 @@
 
         if (isPotongSaldo) {
           const saldoBaru = saldoSaatIni - nominalKas;
-
           await sbPatch(
             'santri',
             `nis=eq.${encodeURIComponent(currentSession.nis)}`,
@@ -3474,6 +3473,8 @@
             `nis=eq.${encodeURIComponent(currentSession.nis)}&tahun=eq.${Number(selectedKasItem.tahun || 2026)}&bulan=ilike.${encodeURIComponent(String(selectedKasItem.bulan || '').trim())}`,
             {
               status: 'LUNAS',
+              metode_bayar: metode,
+              tanggal_bayar: nowIso,
               id_trx: idTrx
             }
           );
