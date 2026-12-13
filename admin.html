@@ -1248,17 +1248,22 @@
     }
 
     function isTagihanJatuhTempo(kasRow) {
+      if (!kasRow) return false;
+      const { bulan, tahun } = typeof getKasBulanTahun === "function"
+        ? getKasBulanTahun(kasRow)
+        : { bulan: kasRow.bulan, tahun: kasRow.tahun };
+
       const now = new Date();
       const currentYear = now.getFullYear();
       const currentMonth = now.getMonth() + 1;
 
-      const rowYear = Number(kasRow.tahun || 0);
+      const rowYear = Number(tahun || 0);
       if (!rowYear) return false;
 
       if (rowYear < currentYear) return true;
       if (rowYear > currentYear) return false;
 
-      const bulanStr = String(kasRow.bulan || "").toLowerCase().trim();
+      const bulanStr = String(bulan || "").toLowerCase().trim();
       const rowMonth = BULAN_MAP[bulanStr] || Number(bulanStr) || 0;
       if (!rowMonth) return true;
 
