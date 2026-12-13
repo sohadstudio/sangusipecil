@@ -2162,7 +2162,7 @@
         return cat.includes(periodeLabel) || (idTrx && String(tp.id_topup || '').trim() === idTrx);
       });
 
-      let metodeBayar = itemKas && itemKas.metode_bayar;
+      let metodeBayar = (trxMatch && trxMatch.metode_bayar) || (itemKas && itemKas.metode_bayar);
       if (!metodeBayar && setorMatch && setorMatch.metode) {
         metodeBayar = setorMatch.metode;
       }
@@ -3465,6 +3465,9 @@
             nominal_kotor: nominalKas,
             biaya_admin: 0,
             saldo_akhir: saldoBaru,
+            petugas_sumber: 'Portal Wali Santri',
+            bulan_kas: periodeLabel,
+            metode_bayar: metode,
             waktu: nowIso
           });
 
@@ -3473,7 +3476,6 @@
             `nis=eq.${encodeURIComponent(currentSession.nis)}&tahun=eq.${Number(selectedKasItem.tahun || 2026)}&bulan=ilike.${encodeURIComponent(String(selectedKasItem.bulan || '').trim())}`,
             {
               status: 'LUNAS',
-              metode_bayar: metode,
               tanggal_bayar: nowIso,
               id_trx: idTrx
             }
