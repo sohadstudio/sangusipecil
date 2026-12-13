@@ -2564,7 +2564,6 @@
         });
       }
     }
-
     function renderPaymentMethodDetail(config) {
       var selectEl = document.getElementById(config.selectId);
       var infoBox = document.getElementById(config.infoBoxId);
@@ -3447,11 +3446,10 @@
         const s = waliState.santri || {};
         const periodeLabel = `${selectedKasItem.bulan || '-'} ${selectedKasItem.tahun || '2026'}`;
         const nowIso = new Date().toISOString();
-        const idTrx = `SYH-${Date.now()}`;
+        const idTrx = `TRX-${Date.now()}`;
 
         if (isPotongSaldo) {
           const saldoBaru = saldoSaatIni - nominalKas;
-          const idTrxFix = `TRX-${Date.now()}`;
 
           await sbPatch(
             'santri',
@@ -3460,7 +3458,7 @@
           );
 
           await sbInsert('transaksi', {
-            id_trx: idTrxFix,
+            id_trx: idTrx,
             nis: currentSession.nis,
             nama: s.nama || '-',
             jenis: 'BAYAR SYAHRIAH',
@@ -3477,20 +3475,9 @@
               status: 'LUNAS',
               metode_bayar: metode,
               tanggal_bayar: nowIso,
-              id_trx: idTrxFix
+              id_trx: idTrx
             }
           );
-        }
-          await sbInsert('transaksi', {
-            id_trx: idTrx,
-            nis: currentSession.nis,
-            nama: s.nama || '-',
-            jenis: 'BAYAR SYAHRIAH',
-            nominal: nominalKas,
-            saldo_akhir: saldoBaru,
-            petugas: 'Portal Wali Santri',
-            waktu: nowIso
-          });
         } else {
           await sbInsert('setor_tunai', {
             id_topup: idTrx,
