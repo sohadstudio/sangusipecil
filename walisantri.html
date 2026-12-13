@@ -3451,11 +3451,23 @@
 
         if (isPotongSaldo) {
           const saldoBaru = saldoSaatIni - nominalKas;
+
           await sbPatch(
             'santri',
             `nis=eq.${encodeURIComponent(currentSession.nis)}`,
             { saldo: saldoBaru }
           );
+
+          await sbInsert('transaksi', {
+            id_trx: idTrx,
+            nis: currentSession.nis,
+            nama: s.nama || '-',
+            jenis: 'BAYAR SYAHRIAH',
+            nominal: nominalKas,
+            saldo_akhir: saldoBaru,
+            petugas: 'Portal Wali Santri',
+            waktu: nowIso
+          });
 
           await sbPatch(
             'syahriah',
@@ -3465,6 +3477,7 @@
               id_trx: idTrx
             }
           );
+        }
 
           await sbInsert('transaksi', {
             id_trx: idTrx,
