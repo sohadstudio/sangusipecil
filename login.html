@@ -105,10 +105,10 @@ textarea {
   z-index: 2;
 }
 
-    .brand-logo-img {
-  max-height: 56px; /* ubah dari 78px (misal: 50px–60px sesuai selera) */
+.brand-logo-img {
+  max-height: 56px;
   width: auto;
-  max-width: 170px; /* ubah dari 230px (misal: 150px–190px) */
+  max-width: 170px;
   object-fit: contain;
   display: block;
   filter: drop-shadow(0 6px 14px rgba(6, 78, 59, 0.14));
@@ -571,7 +571,7 @@ textarea {
 <main class="auth-page">
   <div class="mobile-frame">
     <!-- BAGIAN ATAS -->
- <header class="hero-banner">
+    <header class="hero-banner">
       <div class="brand-logo-wrap">
         <img
           id="logoSanguPecil"
@@ -790,18 +790,49 @@ textarea {
 </div>
 
 <script>
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzmF1tEUXWsAP6YNHXnj9mrXXZS12dzJ301GK_j3eawmDSsHnSQglh34PYY84Jajfp-/exec';
+// GANTI DENGAN URL & PUBLISHABLE KEY PROYEK SUPABASE KAMU
+const SUPABASE_URL = 'https://ipxqiiiimtdhkvpelneb.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'ISI_PUBLISHABLE_KEY_SUPABASE_KAMU';
+
 const WALI_SESSION_KEY = 'atm_santri_wali_session_v1';
 const ADMIN_SESSION_KEY = 'sangu_pecil_admin_session_v1';
 const ADMIN_WA_NUMBER = '6285111311421';
 
-// 1. AUTO-REDIRECT JIKA SUDAH PERNAH LOGIN (PERSISTEN SAAT KELUAR KE LAYAR UTAMA HP)
+function sbHeaders() {
+  return {
+    'Content-Type': 'application/json',
+    'apikey': SUPABASE_PUBLISHABLE_KEY,
+    'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+  };
+}
+
+async function sbSelect(table, queryString = '') {
+  const suffix = queryString ? `?${queryString}` : '';
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}${suffix}`, {
+    method: 'GET',
+    headers: sbHeaders()
+  });
+  const text = await res.text();
+  let data = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch (_) {
+    data = null;
+  }
+  if (!res.ok) {
+    const errMsg = (data && (data.message || data.error_description || data.hint)) || `HTTP ${res.status}`;
+    throw new Error(errMsg);
+  }
+  return Array.isArray(data) ? data : [];
+}
+
+// 1. AUTO-REDIRECT JIKA SUDAH PERNAH LOGIN
 (function checkExistingSessions() {
   try {
-    const waliRaw = localStorage.getItem(WALI_SESSION_KEY);
+    const waliRaw = localStorage.getItem(WALI_SESSION_KEY) || sessionStorage.getItem(WALI_SESSION_KEY);
     if (waliRaw) {
       const w = JSON.parse(waliRaw);
-      if (w && w.nis && (w.token || w.pin)) {
+      if (w && w.nis) {
         window.location.replace('walisantri.html');
         return;
       }
@@ -809,7 +840,7 @@ const ADMIN_WA_NUMBER = '6285111311421';
   } catch (_) {}
 
   try {
-    const admRaw = localStorage.getItem(ADMIN_SESSION_KEY);
+    const admRaw = localStorage.getItem(ADMIN_SESSION_KEY) || sessionStorage.getItem(ADMIN_SESSION_KEY);
     if (admRaw) {
       const a = JSON.parse(admRaw);
       const role = String((a && a.user && a.user.role) || '').toUpperCase();
@@ -911,7 +942,7 @@ window.closeHelpPopup = function () {
 
 helpPopup.addEventListener('click', closeHelpPopup);
 
-// LOGIN WALI SANTRI -> Simpan token & cache awal (tanpa simpan PIN mentah)
+// LOGIN WALI SANTRI KE SUPABASE
 formWali.addEventListener('submit', async (e) => {
   e.preventDefault();
   hideAlert();
@@ -930,30 +961,39 @@ formWali.addEventListener('submit', async (e) => {
   btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Memverifikasi...</span>';
 
   try {
-    const res = await fetch(SCRIPT_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'loginWali', nis, pin })
-    });
-    const json = await res.json();
+    const santriRows = await sbSelect(
+      'santri',
+      `select=*&nis=eq.${encodeURIComponent(nis)}&limit=1`
+    );
+    const santri = santriRows[0];
 
-    if (!json || !json.ok) {
-      throw new Error((json && json.message) || 'NIS atau PIN santri tidak sesuai.');
+    if (!santri || String(santri.pin || '').trim() !== pin) {
+      throw new Error('NIS atau PIN santri tidak sesuai.');
     }
 
-    // Bersihkan sesi pengurus agar peran tidak pernah tertukar
+    if (String(santri.status || '').toUpperCase() === 'NONAKTIF') {
+      throw new Error('Akun santri berstatus NONAKTIF. Silakan hubungi pengurus.');
+    }
+
+    // Ambil riwayat, setor tunai, dan syahriah awal secara paralel (opsional bila gagal)
+    const [riwayatRes, topupRes, kasRes] = await Promise.allSettled([
+      sbSelect('transaksi', `select=*&nis=eq.${encodeURIComponent(nis)}&order=created_at.desc&limit=50`),
+      sbSelect('setor_tunai', `select=*&nis=eq.${encodeURIComponent(nis)}&order=created_at.desc&limit=50`),
+      sbSelect('syahriah', `select=*&nis=eq.${encodeURIComponent(nis)}&order=created_at.desc&limit=50`)
+    ]);
+
     localStorage.removeItem(ADMIN_SESSION_KEY);
     sessionStorage.removeItem(ADMIN_SESSION_KEY);
 
     const payload = JSON.stringify({
-      nis,
-      token: json.session_token,
+      nis: String(santri.nis),
+      token: `sb_wali_${btoa(unescape(encodeURIComponent(String(santri.nis) + ':' + Date.now())))}`,
       remember,
       cachedData: {
-        santri: json.santri,
-        riwayat: json.riwayat || [],
-        topup: json.topup || [],
-        kas_bulanan: json.kas_bulanan || []
+        santri,
+        riwayat: riwayatRes.status === 'fulfilled' ? riwayatRes.value : [],
+        topup: topupRes.status === 'fulfilled' ? topupRes.value : [],
+        kas_bulanan: kasRes.status === 'fulfilled' ? kasRes.value : []
       }
     });
 
@@ -973,7 +1013,7 @@ formWali.addEventListener('submit', async (e) => {
   }
 });
 
-// LOGIN PENGURUS -> Routing otomatis ADMIN ke admin.html, KASIR ke kasir.html
+// LOGIN PENGURUS KE SUPABASE (tabel: admins)
 formPengurus.addEventListener('submit', async (e) => {
   e.preventDefault();
   hideAlert();
@@ -992,26 +1032,29 @@ formPengurus.addEventListener('submit', async (e) => {
   btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Memverifikasi...</span>';
 
   try {
-    const res = await fetch(SCRIPT_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'loginAdmin', username, password })
-    });
-    const json = await res.json();
+    const adminRows = await sbSelect(
+      'admins',
+      `select=*&username=eq.${encodeURIComponent(username)}&limit=1`
+    );
+    const admin = adminRows[0];
 
-    if (!json || !json.ok) {
-      throw new Error((json && json.message) || 'Username atau Password tidak sesuai.');
+    const dbSecret = String((admin && (admin.password ?? admin.pin ?? '')) || '').trim();
+    if (!admin || !dbSecret || dbSecret !== password) {
+      throw new Error('Username atau Password tidak sesuai.');
     }
 
-    // Bersihkan sesi wali agar peran tidak pernah tertukar
     localStorage.removeItem(WALI_SESSION_KEY);
     sessionStorage.removeItem(WALI_SESSION_KEY);
 
-    const userObj = json.user || { username, role: 'ADMIN' };
-    const role = String(userObj.role || 'ADMIN').toUpperCase();
+    const role = String(admin.role || 'ADMIN').toUpperCase();
+    const userObj = {
+      username: admin.username || username,
+      nama: admin.nama || admin.name || admin.username || username,
+      role
+    };
 
     const payload = JSON.stringify({
-      username: userObj.username || username,
+      username: userObj.username,
       user: userObj,
       remember
     });
