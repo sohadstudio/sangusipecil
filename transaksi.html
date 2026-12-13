@@ -1524,18 +1524,43 @@
       return `${hari}, ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
     }
 
+    function normalizeJam24(jamNum, menitNum) {
+      let h = Number(jamNum || 0);
+      let m = Number(menitNum || 0);
+      if (m >= 60) {
+        h += Math.floor(m / 60);
+        m = m % 60;
+      }
+      h = ((h % 24) + 24) % 24;
+      return `${String(h).padStart(2, '0')}.${String(m).padStart(2, '0')}`;
+    }
+
     function formatJamPolos(rawVal) {
-      const str = String(rawVal || '').trim();
-      const jamMatch = str.match(/\(?\b(\d{1,2})[:.](\d{2})(?::\d{2})?\s*(?:WIB|WITA|WIT)?\)?/i);
+      if (!rawVal) {
+        const now = new Date();
+        return normalizeJam24(now.getHours(), now.getMinutes());
+      }
+
+      if (rawVal instanceof Date && !isNaN(rawVal.getTime())) {
+        return normalizeJam24(rawVal.getHours(), rawVal.getMinutes());
+      }
+
+      const str = String(rawVal).trim();
+
+      if (/^\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}/.test(str)) {
+        const d = new Date(str);
+        if (!isNaN(d.getTime())) {
+          return normalizeJam24(d.getHours(), d.getMinutes());
+        }
+      }
+
+      const jamMatch = str.match(/\(?\b([01]?\d|2[0-3])[:.](\d{2})(?::\d{2})?\s*(?:WIB|WITA|WIT)?\)?/i);
       if (jamMatch) {
-        return `${String(jamMatch[1]).padStart(2, '0')}.${String(jamMatch[2]).padStart(2, '0')}`;
+        return normalizeJam24(jamMatch[1], jamMatch[2]);
       }
-      const d = parseFlexibleDate(str);
-      if (d) {
-        return `${String(d.getHours()).padStart(2, '0')}.${String(d.getMinutes()).padStart(2, '0')}`;
-      }
+
       const now = new Date();
-      return `${String(now.getHours()).padStart(2, '0')}.${String(now.getMinutes()).padStart(2, '0')}`;
+      return normalizeJam24(now.getHours(), now.getMinutes());
     }
 
     function formatJamWib(rawVal) {
