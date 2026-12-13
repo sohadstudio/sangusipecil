@@ -3482,16 +3482,15 @@
           );
         } else {
           await sbInsert('setor_tunai', {
-            id_topup: idTrx,
-            nis: currentSession.nis,
-            nama: s.nama || '-',
-            nominal: nominalKas,
-            metode,
-            status: 'MENUNGGU',
-            catatan: `[BAYAR SYAHRIAH ${periodeLabel}] via ${metode}`,
-            link_bukti: compressedKasBuktiBase64,
-            waktu: nowIso
-          });
+          id_topup: `TOP-${Date.now()}`,
+          nis: currentSession.nis,
+          nominal,
+          metode,
+          status: 'MENUNGGU',
+          catatan: catatanLengkap,
+          link_bukti: compressedBuktiBase64,
+          waktu: new Date().toISOString()
+        });
         }
 
         showAlert('kasBayarAlert', 'Pembayaran syahriah berhasil dikirim!', 'ok');
