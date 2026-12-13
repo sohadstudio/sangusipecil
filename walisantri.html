@@ -1236,8 +1236,8 @@
       background: var(--green-soft);
     }
   </style>
-  </head>
-  <body>
+</head>
+<body>
 
   <!-- ================= STICKY TOP HEADER (LOGO PUTIH) ================= -->
   <div class="sticky-header-wrap">
@@ -1656,7 +1656,7 @@
         <div class="f-group">
           <label class="f-label" for="kasMetodeBayar">Metode Pembayaran *</label>
           <select id="kasMetodeBayar" class="f-select" required>
-            <option value="Potong Saldo Sangu Pecil">Potong Saldo Sangu Pecil</option>
+            <option value="Potong Saldo">Potong Saldo</option>
             <option value="Transfer SeaBank">Transfer SeaBank</option>
             <option value="DANA / E-Wallet">DANA / E-Wallet</option>
             <option value="QRIS">QRIS</option>
@@ -2018,7 +2018,7 @@
       const kamarSantri = escapeXml(data.kamarSantri || '-');
       const kelasSantri = escapeXml(data.kelasSantri || '-');
       const periodeSyahriah = escapeXml(data.periodeSyahriah || '-');
-      const metodeBayar = escapeXml(data.metodeBayar || 'Potong Saldo Sangu Pecil');
+      const metodeBayar = escapeXml(data.metodeBayar || 'Potong Saldo');
       const tanggalBayar = escapeXml(data.tanggalBayar || '-');
       const nominalAngka = escapeXml(formatRp(data.nominal || 0));
       const nominalTerbilang = escapeXml(angkaKeTerbilang(data.nominal || 0));
@@ -2145,12 +2145,59 @@
       });
     }
 
+    function getDetailSyahriahTerkait(itemKas) {
+      const idTrx = String((itemKas && itemKas.id_trx) || '').trim();
+      const periodeLabel = `${(itemKas && itemKas.bulan) || '-'} ${(itemKas && itemKas.tahun) || '2026'}`;
+
+      const trxMatch = (waliState.riwayat || []).find(t => {
+        const j = String(t.jenis || '').toUpperCase();
+        const isKas = j.includes('KAS') || j.includes('SYAHRIAH');
+        if (!isKas) return false;
+        if (idTrx && String(t.id_trx || '').trim() === idTrx) return true;
+        return false;
+      });
+
+      const setorMatch = (waliState.topup || []).find(tp => {
+        const cat = String(tp.catatan || '');
+        return cat.includes(periodeLabel) || (idTrx && String(tp.id_topup || '').trim() === idTrx);
+      });
+
+      let metodeBayar = itemKas && itemKas.metode_bayar;
+      if (!metodeBayar && setorMatch && setorMatch.metode) {
+        metodeBayar = setorMatch.metode;
+      }
+      if (!metodeBayar && trxMatch) {
+        metodeBayar = 'Potong Saldo';
+      }
+      if (!metodeBayar) {
+        metodeBayar = (itemKas && itemKas.bukti_url) ? 'Transfer / E-Wallet' : 'Potong Saldo';
+      }
+
+      let tanggalBayar = itemKas && itemKas.tanggal_bayar;
+      if (!tanggalBayar && trxMatch && trxMatch.waktu) {
+        tanggalBayar = trxMatch.waktu;
+      }
+      if (!tanggalBayar && setorMatch && setorMatch.waktu) {
+        tanggalBayar = setorMatch.waktu;
+      }
+      if (!tanggalBayar) {
+        tanggalBayar = '-';
+      }
+
+      const buktiUrl = (itemKas && itemKas.bukti_url) || (setorMatch && setorMatch.link_bukti) || '';
+
+      return {
+        metodeBayar,
+        tanggalBayar,
+        buktiUrl
+      };
+    }
+
     async function bukaKwitansiSyahriah(itemKas) {
       const s = waliState.santri || currentSession || {};
       const periode = `${itemKas.bulan || '-'} ${itemKas.tahun || '2026'}`;
       const noKwitansi = itemKas.id_trx || `SYH-${s.nis || 'SN'}-${String(itemKas.bulan || 'BLN').toUpperCase()}-${itemKas.tahun || '2026'}`;
-      const metodeBayar = itemKas.metode_bayar || (itemKas.bukti_url ? 'Transfer / E-Wallet' : 'Potong Saldo Sangu Pecil');
-      const tanggalBayar = formatTanggalKwitansi(itemKas.tanggal_bayar);
+      const detail = getDetailSyahriahTerkait(itemKas);
 
       const svgString = buatStringSvgKwitansi({
         noKwitansi,
@@ -2159,8 +2206,8 @@
         kamarSantri: s.kamar || '-',
         kelasSantri: s.kelas_sekolah || s.kelas || '-',
         periodeSyahriah: periode,
-        metodeBayar,
-        tanggalBayar,
+        metodeBayar: detail.metodeBayar,
+        tanggalBayar: formatTanggalKwitansi(detail.tanggalBayar),
         nominal: Number(itemKas.nominal || 0)
       });
 
@@ -2599,11 +2646,11 @@
           '</div>' +
           rincianAdminHtml +
           '<p>Scan QRIS di bawah (Nominal otomatis terisi sesuai total tagihan Anda).</p>';
-      } else if (method === 'Potong Saldo Sangu Pecil') {
+      } else if (method === 'Potong Saldo') {
         var saldoSekarang = Number((waliState.santri && waliState.santri.saldo) || 0);
         infoBox.innerHTML =
-          '<h4>Potong Saldo Sangu Pecil</h4>' +
-          '<p>Saldo saat ini: <strong>' + formatRp(saldoSekarang) + '</strong> • Tagihan syahriah: <strong>' + formatRp(nominalPokok) + '</strong>. Saldo santri akan otomatis terpotong setelah dikonfirmasi.</p>';
+          '<h4>Potong Saldo</h4>' +
+          '<p>Saldo saat ini: <strong>' + formatRp(saldoSekarang) + '</strong> • Tagihan syahriah: <strong>' + formatRp(nominalPokok) + '</strong>. Saldo santri akan langsung terpotong setelah dikonfirmasi.</p>';
       }
 
       renderQRISWidget({
@@ -2631,7 +2678,7 @@
 
     function updateKasPaymentUI() {
       var metode = document.getElementById('kasMetodeBayar').value;
-      var isPotongSaldo = (metode === 'Potong Saldo Sangu Pecil');
+      var isPotongSaldo = (metode === 'Potong Saldo');
 
       var buktiGroup = document.getElementById('kasBuktiGroup');
       var waHint = document.getElementById('kasWaHint');
@@ -3148,7 +3195,7 @@
               </span>
               <div>
                 <div class="row-title">${judul}</div>
-                <div class="row-sub">${t.waktu || '-'} • ${t.petugas || 'Kasir Pondok'}</div>
+                <div class="row-sub">${formatTanggalPendek(t.waktu) || '-'} • ${t.petugas || 'Kasir Pondok'}</div>
               </div>
             </div>
             <div class="row-right">
@@ -3201,7 +3248,7 @@
           <div class="list-row">
             <div>
               <div class="row-title">${formatRp(tp.nominal)} • ${tp.metode || '-'}</div>
-              <div class="row-sub">${tp.waktu || '-'}${tp.catatan ? ' • ' + tp.catatan : ''}</div>
+              <div class="row-sub">${formatTanggalPendek(tp.waktu) || '-'}${tp.catatan ? ' • ' + tp.catatan : ''}</div>
               ${tp.catatan_admin ? `<div class="row-sub" style="color:var(--green-mid); font-weight:600;">Catatan: ${tp.catatan_admin}</div>` : ''}
               ${buktiLinkHtml}
             </div>
@@ -3268,7 +3315,8 @@
       el.innerHTML = list.map((k, idx) => {
         const isLunas = String(k.status || '').toLowerCase() === 'lunas';
         const bisaBayar = !isLunas && bolehBayarPeriodeSyahriah(k);
-        const metodeText = k.metode_bayar || (k.bukti_url ? 'Transfer / E-Wallet' : 'Potong Saldo Sangu Pecil');
+        const detail = getDetailSyahriahTerkait(k);
+        const metodeText = detail.metodeBayar;
 
         const badgeHtml = isLunas
           ? `<span class="pill ok">Lunas</span>`
@@ -3292,7 +3340,7 @@
                 ${badgeHtml}
               </div>
               ${isLunas
-                ? `<div class="row-sub" style="margin-top:4px;">${formatTanggalPendek(k.tanggal_bayar)}</div>
+                ? `<div class="row-sub" style="margin-top:4px;">${formatTanggalPendek(detail.tanggalBayar)}</div>
                    <div class="row-sub" style="margin-top:2px;">Metode: <strong style="color:#334155;">${metodeText}</strong></div>`
                 : ''}
             </div>
@@ -3322,22 +3370,23 @@
           const item = list[Number(btn.dataset.buktiKasIndex)];
           if (!item) return;
           const s = waliState.santri || currentSession || {};
+          const detail = getDetailSyahriahTerkait(item);
 
           document.getElementById('buktiKasIdTrx').textContent = item.id_trx ? `ID Transaksi: ${item.id_trx}` : 'Tercatat Lunas di Sistem';
           document.getElementById('buktiKasNama').textContent = s.nama || '-';
           document.getElementById('buktiKasNis').textContent = s.nis || '-';
           document.getElementById('buktiKasPeriode').textContent = `${item.bulan || '-'} ${item.tahun || '2026'}`;
           document.getElementById('buktiKasNominal').textContent = formatRp(item.nominal);
-          document.getElementById('buktiKasMetode').textContent = item.metode_bayar || (item.bukti_url ? 'Transfer / E-Wallet' : 'Potong Saldo Sangu Pecil');
-          document.getElementById('buktiKasTanggal').textContent = item.tanggal_bayar || '-';
+          document.getElementById('buktiKasMetode').textContent = detail.metodeBayar;
+          document.getElementById('buktiKasTanggal').textContent = formatTanggalPendek(detail.tanggalBayar);
 
           const fotoWrap = document.getElementById('buktiKasFotoWrap');
           const fotoImg = document.getElementById('buktiKasFotoImg');
           const driveLink = document.getElementById('buktiKasDriveLink');
 
-          if (item.bukti_url) {
-            fotoImg.src = normalizePhotoUrl(item.bukti_url);
-            driveLink.href = item.bukti_url;
+          if (detail.buktiUrl) {
+            fotoImg.src = normalizePhotoUrl(detail.buktiUrl);
+            driveLink.href = detail.buktiUrl;
             fotoWrap.classList.remove('hidden');
           } else {
             fotoImg.src = '';
@@ -3374,12 +3423,12 @@
       hideAlert('kasBayarAlert');
 
       const metode = document.getElementById('kasMetodeBayar').value;
-      const isPotongSaldo = (metode === 'Potong Saldo Sangu Pecil');
+      const isPotongSaldo = (metode === 'Potong Saldo');
       const nominalKas = Number(selectedKasItem.nominal || 0);
       const saldoSaatIni = Number((waliState.santri && waliState.santri.saldo) || 0);
 
       if (isPotongSaldo && saldoSaatIni < nominalKas) {
-        showAlert('kasBayarAlert', `Saldo Sangu Pecil (${formatRp(saldoSaatIni)}) tidak mencukupi untuk membayar syahriah sebesar ${formatRp(nominalKas)}.`, 'err');
+        showAlert('kasBayarAlert', `Saldo (${formatRp(saldoSaatIni)}) tidak mencukupi untuk membayar syahriah sebesar ${formatRp(nominalKas)}.`, 'err');
         return;
       }
 
@@ -3413,8 +3462,6 @@
             `nis=eq.${encodeURIComponent(currentSession.nis)}&tahun=eq.${Number(selectedKasItem.tahun || 2026)}&bulan=ilike.${encodeURIComponent(String(selectedKasItem.bulan || '').trim())}`,
             {
               status: 'LUNAS',
-              metode_bayar: metode,
-              tanggal_bayar: nowIso,
               id_trx: idTrx
             }
           );
@@ -3431,7 +3478,7 @@
           });
         } else {
           await sbInsert('setor_tunai', {
-            id_topup: `KAS-${Date.now()}`,
+            id_topup: idTrx,
             nis: currentSession.nis,
             nama: s.nama || '-',
             nominal: nominalKas,
