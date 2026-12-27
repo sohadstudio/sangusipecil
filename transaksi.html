@@ -1,3 +1,5 @@
+transaksi_10_struk_badge.html
+100%
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -1289,7 +1291,7 @@
     <section id="tabRiwayat" class="section-card hidden">
       <div class="section-head">
         <span class="section-title"><i class="fa-solid fa-clock-rotate-left" style="color:var(--green-main);"></i> Riwayat Transaksi Terbaru</span>
-        <span class="row-sub" style="margin:0;">Klik Nota untuk lihat ulang</span>
+        <span class="row-sub" style="margin:0;">Klik Struk untuk lihat ulang</span>
       </div>
       <div id="listRiwayatKasir"></div>
     </section>
@@ -1412,7 +1414,7 @@
   <div id="strukModal" class="struk-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="strukModalTitle">
     <div class="struk-modal-box">
       <div class="struk-top-bar">
-        <span id="strukModalTitle" class="struk-top-title"><i class="fa-solid fa-receipt"></i> STRUK NOTA</span>
+        <span id="strukModalTitle" class="struk-top-title"><i class="fa-solid fa-receipt"></i> STRUK</span>
         <div class="struk-top-actions">
           <button type="button" id="btnPrintStruk" class="btn-cetak-58">
             <i class="fa-solid fa-print"></i> Cetak 58mm
@@ -1903,7 +1905,7 @@
         <div class="nota-brand-sub">Layanan Keuangan &amp; Transaksi Harian SiPecil</div>
         <div class="nota-ponpes-name">PPS. NU Raden Keunyeup</div>
         <div class="nota-dash"></div>
-        <div class="nota-receipt-label">Bukti Transaksi Resmi SiPecil</div>
+        <div class="nota-receipt-label">Bukti Struk Resmi SiPecil</div>
         <div class="nota-trx-code">${trx.id_trx || '-'}</div>
         <div class="nota-dash"></div>
         <div class="nota-meta-grid">
@@ -2028,10 +2030,10 @@
           .replace(/\s+/g, ' ')
           .trim();
         const ketLineHtml = (isLainnya && rawKet)
-          ? `<div class="row-sub" style="color:var(--ink); font-weight:500; margin-top:3px;"><em style="font-style:italic;">Keterangan:</em> <span style="font-style:normal;">(${rawKet})</span></div>`
+          ? `<div class="row-sub" style="color:var(--muted); font-weight:500; margin-top:3px;"><em style="font-style:italic;">Keterangan:</em> <span style="font-style:normal;">(${rawKet})</span></div>`
           : '';
         const tanda = isCash ? '' : (isSetor ? '+' : '-');
-        const jenisBadgeText = isLainnya && isCash ? `${jenisDisplay} • CASH` : jenisDisplay;
+        const jenisBadgeText = isLainnya && isCash ? `${jenisDisplay} [CASH]` : jenisDisplay;
 
         return `
           <div class="list-row">
@@ -2050,7 +2052,7 @@
                 ${tanda}${formatRp(t.nominal)}
               </div>
               <button type="button" class="btn-nota-mini" data-riwayat-idx="${idx}">
-                <i class="fa-solid fa-file-lines"></i> Nota
+                <i class="fa-solid fa-file-lines"></i> Struk
               </button>
             </div>
           </div>
@@ -2428,3 +2430,4 @@
   </script>
 </body>
 </html>
+Menampilkan transaksi_10_struk_badge.html.
