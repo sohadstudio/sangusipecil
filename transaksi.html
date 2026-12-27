@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#146c49" />
-  <title>Transaksi SiPecil</title>
+  <title>Transaksi</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500;600;700;800&family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -2047,8 +2047,6 @@
         limitHarian,
         sisaLimit,
         nominalInput,
-        nominalEfektif,
-        biayaAdmin,
         keterangan,
         petugas
       } = ctx;
@@ -2059,16 +2057,22 @@
 
       const waktuSimpelNow = formatTanggalJamDatabase();
       const shouldDeductSaldo = isTarik || (isLainnya && !isCash);
-      const ketWithMethod = isLainnya && isCash ? `${keterangan} [CASH]` : (isLainnya ? keterangan : '');
+      const nominalPenuh = parseRupiahNumber(nominalInput);
+      const ketWithMethod = isLainnya
+        ? (isCash ? `${keterangan} [CASH]` : `${keterangan} [POTONG SALDO]`)
+        : '';
 
       const payloadTrx = {
         action: 'prosesTransaksiKasir',
         nis: selectedSantri.nis,
         nama: selectedSantri.nama,
         jenis: selectedJenis,
-        nominal: nominalEfektif,
-        nominal_kotor: nominalInput,
+        nominal: nominalPenuh,
+        nominal_kotor: nominalPenuh,
+        saldo_bersih: nominalPenuh,
         biaya_admin: 0,
+        potongan: 0,
+        admin: 0,
         keterangan: ketWithMethod,
         metode_pembayaran: isLainnya ? (metodePembayaran || 'POTONG SALDO') : '',
         potong_saldo: shouldDeductSaldo,
@@ -2088,8 +2092,8 @@
         if (json && json.ok) {
           closePinModal();
           const pesanSukses = isLainnya
-            ? `Pembayaran Lainnya (${keterangan}) via ${metodePembayaran} sebesar ${formatRp(nominalEfektif)} berhasil!`
-            : (json.message || 'Transaksi berhasil diproses & tersimpan ke Google Sheets.');
+            ? `Pembayaran Lainnya (${keterangan}) via ${metodePembayaran} sebesar ${formatRp(nominalPenuh)} berhasil!`
+            : `Transaksi ${formatJenisDisplay(selectedJenis)} sebesar ${formatRp(nominalPenuh)} berhasil!`;
           openSuccessModal(pesanSukses);
           document.getElementById('inputNominal').value = '';
           document.getElementById('inputKeterangan').value = '';
@@ -2109,11 +2113,11 @@
       closePinModal();
 
       const saldoBaru = shouldDeductSaldo
-        ? saldoSaatIni - nominalEfektif
-        : (isLainnya && isCash ? saldoSaatIni : saldoSaatIni + nominalEfektif);
+        ? saldoSaatIni - nominalPenuh
+        : (isLainnya && isCash ? saldoSaatIni : saldoSaatIni + nominalPenuh);
 
       const sisaLimitBaru = isTarik && limitHarian > 0
-        ? Math.max(0, sisaLimit - nominalEfektif)
+        ? Math.max(0, sisaLimit - nominalPenuh)
         : sisaLimit;
 
       selectedSantri.saldo = saldoBaru;
@@ -2129,8 +2133,7 @@
         nis: selectedSantri.nis,
         nama: selectedSantri.nama,
         jenis: selectedJenis,
-        nominal: nominalEfektif,
-        nominal_kotor: nominalInput,
+        nominal: nominalPenuh,
         biaya_admin: 0,
         keterangan: ketWithMethod,
         metode_pembayaran: isLainnya ? (metodePembayaran || 'POTONG SALDO') : '',
@@ -2147,8 +2150,8 @@
       updateSetorAdminPreview();
 
       const pesanLokal = isLainnya
-        ? `Pembayaran Lainnya (${keterangan}) via ${metodePembayaran} sebesar ${formatRp(nominalEfektif)} berhasil!`
-        : 'Transaksi berhasil diproses.';
+        ? `Pembayaran Lainnya (${keterangan}) via ${metodePembayaran} sebesar ${formatRp(nominalPenuh)} berhasil!`
+        : `Transaksi ${formatJenisDisplay(selectedJenis)} sebesar ${formatRp(nominalPenuh)} berhasil!`;
       openSuccessModal(pesanLokal);
       btn.disabled = false;
       btn.innerHTML = '<i class="fa-solid fa-check-circle"></i> Proses Transaksi';
@@ -2198,8 +2201,9 @@
         ? selectedSantri.sisa_limit
         : (limitHarian > 0 ? Math.min(saldoSaatIni, limitHarian) : saldoSaatIni);
 
-      let nominalEfektif = nominalInput;
-      let biayaAdmin = 0;
+      // Pastikan nominal selalu penuh tanpa potongan admin apapun
+      const nominalEfektif = nominalInput;
+      const biayaAdmin = 0;
 
       if (isTarik) {
         if (nominalInput > saldoSaatIni) {
@@ -2214,124 +2218,6 @@
         if (nominalInput > saldoSaatIni) {
           showKasirAlert(`Saldo santri tidak mencukupi untuk pembayaran (Saldo: ${formatRp(saldoSaatIni)}).`, 'err');
           return;
-        }
-      } else if (!isLainnya) {
-        const hasilAdmin = hitungAdminSetor(nominalInput);
-        biayaAdmin = hasilAdmin.biayaAdmin;
-        nominalEfektif = hasilAdmin.saldoBersih;
-      }
-
-      const trxContext = {
-        isTarik,
-        isLainnya,
-        isCash,
-        metodePembayaran,
-        saldoSaatIni,
-        limitHarian,
-        sisaLimit,
-        nominalInput,
-        nominalEfektif,
-        biayaAdmin,
-        keterangan,
-        petugas,
-        jenisLabel: isTarik ? 'Tarik Tunai' : (isLainnya ? `Pembayaran Lainnya (${metodePembayaran})` : 'Setor Tunai')
-      };
-
-      if (isTarik || (isLainnya && !isCash)) {
-        openPinModal(trxContext);
-        return;
-      }
-
-      const result = await executeTransaksi(trxContext, '');
-      if (result && !result.ok && result.message) {
-        showKasirAlert(result.message, 'err');
-      }
-    });
-
-    document.getElementById('pinVerifyForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!pendingTrxContext) return;
-
-      const pinEntered = String(document.getElementById('inputPinSantri').value || '').trim();
-      const pinAlert = document.getElementById('pinModalAlert');
-      const btnConfirm = document.getElementById('btnConfirmPin');
-
-      if (!pinEntered) {
-        pinAlert.textContent = 'PIN SiPecil wajib diisi.';
-        pinAlert.classList.remove('hidden');
-        return;
-      }
-
-      const storedPin = String(selectedSantri?.pin || '').trim();
-      if (storedPin && pinEntered !== storedPin) {
-        pinAlert.textContent = 'PIN SiPecil salah! Silakan coba lagi.';
-        pinAlert.classList.remove('hidden');
-        document.getElementById('inputPinSantri').value = '';
-        document.getElementById('inputPinSantri').focus();
-        return;
-      }
-
-      btnConfirm.disabled = true;
-      btnConfirm.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memverifikasi...';
-
-      const result = await executeTransaksi(pendingTrxContext, pinEntered);
-
-      btnConfirm.disabled = false;
-      btnConfirm.innerHTML = '<i class="fa-solid fa-shield-check"></i> Konfirmasi';
-
-      if (result && !result.ok) {
-        pinAlert.textContent = result.message || 'PIN SiPecil tidak valid atau transaksi gagal.';
-        pinAlert.classList.remove('hidden');
-        document.getElementById('inputPinSantri').value = '';
-        document.getElementById('inputPinSantri').focus();
-      }
-    });
-
-    document.getElementById('btnClosePinModal').addEventListener('click', closePinModal);
-    document.getElementById('btnCancelPin').addEventListener('click', closePinModal);
-    document.getElementById('pinModal').addEventListener('click', (e) => {
-      if (e.target.id === 'pinModal') closePinModal();
-    });
-
-    document.getElementById('btnPrintStruk').addEventListener('click', () => window.print());
-    document.getElementById('btnCloseStruk').addEventListener('click', closeStrukModal);
-    document.getElementById('strukModal').addEventListener('click', (e) => {
-      if (e.target.id === 'strukModal') closeStrukModal();
-    });
-
-    document.getElementById('btnCloseSuccessModal').addEventListener('click', closeSuccessModal);
-    document.getElementById('successModal').addEventListener('click', (e) => {
-      if (e.target.id === 'successModal') closeSuccessModal();
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        if (!document.getElementById('successModal').classList.contains('hidden')) closeSuccessModal();
-        if (!document.getElementById('pinModal').classList.contains('hidden')) closePinModal();
-        if (!document.getElementById('strukModal').classList.contains('hidden')) closeStrukModal();
-      }
-    });
-
-    window.addEventListener('DOMContentLoaded', async () => {
-      updateGreetingByTime();
-      const { nis, cachedSantri } = readSantriFromSessionOrUrl();
-
-      if (!nis) {
-        if (window.location.protocol !== 'blob:' && window.location.protocol !== 'data:') {
-          window.location.replace('kasir.html');
-        }
-        return;
-      }
-
-      if (cachedSantri) {
-        selectedSantri = cachedSantri;
-        renderSantriBox(selectedSantri);
-      } else {
-        const fetchedQuick = await fetchSingleSantriByNis(nis);
-        if (fetchedQuick) {
-          selectedSantri = fetchedQuick;
-          saveSantriSession(selectedSantri);
-          renderSantriBox(selectedSantri);
         }
       }
 
