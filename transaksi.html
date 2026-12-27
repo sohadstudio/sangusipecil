@@ -151,8 +151,20 @@
       background: rgba(255, 255, 255, 0.24);
     }
 
+    .header-status-pill.icon-only {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      font-size: 12px;
+    }
+
     .header-status-pill:active {
       transform: scale(0.96);
+    }
+
+    .header-status-pill:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
     }
 
     /* ================= CONTAINER UTAMA ================= */
@@ -1108,7 +1120,7 @@
 </head>
 <body>
 
-  <!-- ================= STICKY TOP HEADER (LOGO PUTIH + GANTI SANTRI) ================= -->
+  <!-- ================= STICKY TOP HEADER (LOGO PUTIH + GANTI SANTRI + REFRESH) ================= -->
   <div class="sticky-header-wrap">
     <header class="top-header">
       <img
@@ -1120,6 +1132,9 @@
         <a href="kasir.html" id="btnGantiSantri" class="header-status-pill ghost" title="Pilih santri lain">
           GANTI SANTRI
         </a>
+        <button type="button" id="btnRefreshData" class="header-status-pill ghost icon-only" title="Sinkronkan data dari database" aria-label="Sinkronkan data dari database">
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
       </div>
     </header>
   </div>
@@ -2035,6 +2050,54 @@
         }
         renderRiwayat();
       }
+      return ok;
+    }
+
+    async function handleManualRefresh() {
+      const btn = document.getElementById('btnRefreshData');
+      if (!btn || btn.disabled) return;
+      const icon = btn.querySelector('i');
+      btn.disabled = true;
+      if (icon) icon.classList.add('fa-spin');
+
+      try {
+        const sessionInfo = readSantriFromSessionOrUrl();
+        const targetNis = (selectedSantri && selectedSantri.nis) || sessionInfo.nis;
+
+        const [synced, singleSantri] = await Promise.all([
+          fetchKasirData(),
+          targetNis ? fetchSingleSantriByNis(targetNis) : Promise.resolve(null)
+        ]);
+
+        if (singleSantri) {
+          selectedSantri = singleSantri;
+          saveSantriSession(selectedSantri);
+          renderSantriBox(selectedSantri);
+        } else if (!selectedSantri && targetNis && santriList.length) {
+          const found = santriList.find(s => String(s.nis) === String(targetNis));
+          if (found) {
+            selectedSantri = found;
+            saveSantriSession(selectedSantri);
+            renderSantriBox(selectedSantri);
+          }
+        }
+
+        if (!synced && !singleSantri) {
+          showKasirAlert('Gagal menyinkronkan data dari database. Periksa koneksi internet Anda.', 'err');
+        } else {
+          showKasirAlert('', 'ok');
+        }
+      } catch (_) {
+        showKasirAlert('Terjadi kesalahan saat menyinkronkan data.', 'err');
+      } finally {
+        btn.disabled = false;
+        if (icon) icon.classList.remove('fa-spin');
+      }
+    }
+
+    const btnRefreshEl = document.getElementById('btnRefreshData');
+    if (btnRefreshEl) {
+      btnRefreshEl.addEventListener('click', handleManualRefresh);
     }
 
     async function executeTransaksi(ctx, pinInput = '') {
