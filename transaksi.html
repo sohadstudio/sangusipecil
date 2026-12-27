@@ -1642,7 +1642,7 @@
       const limitHarian = parseRupiahNumber(raw.limit_harian);
       const sisaLimit = raw.sisa_limit !== undefined && raw.sisa_limit !== ''
         ? parseRupiahNumber(raw.sisa_limit)
-        : (limitHarian > 0 ? Math.min(saldo, limitHarian) : saldo);
+        : (limitHarian > 0 ? Math.min(saldo, limitHarian) : 0);
 
       return {
         ...raw,
@@ -1765,7 +1765,7 @@
       const isLimitUnlimited = limitHarian === 0;
       const sisaLimit = typeof s.sisa_limit === 'number'
         ? s.sisa_limit
-        : (limitHarian > 0 ? Math.min(saldo, limitHarian) : saldo);
+        : (limitHarian > 0 ? Math.min(saldo, limitHarian) : 0);
 
       document.getElementById('valSaldo').textContent = formatRp(saldo);
       document.getElementById('valLimit').textContent = isLimitUnlimited ? 'Unlimited' : formatRp(limitHarian);
@@ -2227,6 +2227,44 @@
 
     document.getElementById('inputNominal').addEventListener('input', updateSetorAdminPreview);
 
+    document.getElementById('btnCloseSuccessModal').addEventListener('click', closeSuccessModal);
+    document.getElementById('btnClosePinModal').addEventListener('click', closePinModal);
+    document.getElementById('btnCancelPin').addEventListener('click', closePinModal);
+    document.getElementById('btnCloseStruk').addEventListener('click', closeStrukModal);
+    document.getElementById('btnPrintStruk').addEventListener('click', () => window.print());
+
+    document.getElementById('pinVerifyForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const alertEl = document.getElementById('pinModalAlert');
+      const inputPin = document.getElementById('inputPinSantri');
+      const pinVal = String(inputPin.value || '').trim();
+
+      if (!pendingTrxContext || !selectedSantri) {
+        alertEl.textContent = 'Konteks transaksi tidak ditemukan. Silakan ulangi.';
+        alertEl.classList.remove('hidden');
+        return;
+      }
+
+      if (!pinVal) {
+        alertEl.textContent = 'PIN SiPecil wajib diisi.';
+        alertEl.classList.remove('hidden');
+        return;
+      }
+
+      if (selectedSantri.pin && pinVal !== String(selectedSantri.pin).trim()) {
+        alertEl.textContent = 'PIN kartu santri tidak sesuai.';
+        alertEl.classList.remove('hidden');
+        return;
+      }
+
+      alertEl.classList.add('hidden');
+      const res = await executeTransaksi(pendingTrxContext, pinVal);
+      if (res && !res.ok) {
+        alertEl.textContent = res.message || 'Verifikasi PIN gagal.';
+        alertEl.classList.remove('hidden');
+      }
+    });
+
     document.getElementById('kasirForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!selectedSantri) {
@@ -2264,7 +2302,6 @@
         ? selectedSantri.sisa_limit
         : (limitHarian > 0 ? Math.min(saldoSaatIni, limitHarian) : saldoSaatIni);
 
-      // Pastikan nominal selalu penuh tanpa potongan admin apapun
       const nominalEfektif = nominalInput;
       const biayaAdmin = 0;
 
@@ -2284,14 +2321,73 @@
         }
       }
 
-      await fetchKasirData();
+      showKasirAlert('', 'ok');
 
-      if (!selectedSantri) {
-        if (window.location.protocol !== 'blob:' && window.location.protocol !== 'data:') {
-          window.location.replace('kasir.html');
-        }
+      const ctx = {
+        isTarik,
+        isLainnya,
+        isCash,
+        metodePembayaran,
+        jenisLabel: formatJenisDisplay(selectedJenis),
+        saldoSaatIni,
+        limitHarian,
+        sisaLimit,
+        nominalInput,
+        nominalEfektif,
+        biayaAdmin,
+        keterangan,
+        petugas
+      };
+
+      const perluPin = isTarik || (isLainnya && !isCash);
+      if (perluPin) {
+        openPinModal(ctx);
+        return;
+      }
+
+      const res = await executeTransaksi(ctx, '');
+      if (res && !res.ok) {
+        showKasirAlert(res.message || 'Transaksi gagal diproses.', 'err');
       }
     });
+
+    async function initKasirPage() {
+      updateGreetingByTime();
+      const { nis, cachedSantri } = readSantriFromSessionOrUrl();
+
+      if (cachedSantri) {
+        selectedSantri = cachedSantri;
+        renderSantriBox(selectedSantri);
+      } else if (!nis) {
+        document.getElementById('kasirDashboard').classList.add('hidden');
+        document.getElementById('emptySantriState').classList.remove('hidden');
+        return;
+      }
+
+      await syncDatabaseFromSheets();
+      const targetNis = (selectedSantri && selectedSantri.nis) || nis;
+      if (targetNis) {
+        const found = santriList.find(s => String(s.nis) === String(targetNis));
+        if (found) {
+          selectedSantri = { ...selectedSantri, ...found };
+          saveSantriSession(selectedSantri);
+          renderSantriBox(selectedSantri);
+        } else if (!selectedSantri) {
+          const single = await fetchSingleSantriByNis(targetNis);
+          if (single) {
+            selectedSantri = single;
+            saveSantriSession(selectedSantri);
+            renderSantriBox(selectedSantri);
+          } else {
+            document.getElementById('kasirDashboard').classList.add('hidden');
+            document.getElementById('emptySantriState').classList.remove('hidden');
+          }
+        }
+      }
+      renderRiwayat();
+    }
+
+    initKasirPage();
   </script>
 </body>
 </html>
