@@ -1973,8 +1973,26 @@
       setTimeout(() => inputPin.focus(), 50);
     }
 
+    function setPinConfirmLoading(isLoading, label = 'Memproses...') {
+      const btnConfirm = document.getElementById('btnConfirmPin');
+      const btnCancel = document.getElementById('btnCancelPin');
+      const btnClose = document.getElementById('btnClosePinModal');
+      const inputPin = document.getElementById('inputPinSantri');
+
+      if (btnConfirm) {
+        btnConfirm.disabled = isLoading;
+        btnConfirm.innerHTML = isLoading
+          ? `<i class="fa-solid fa-spinner fa-spin"></i> ${label}`
+          : '<i class="fa-solid fa-shield-check"></i> Konfirmasi';
+      }
+      if (btnCancel) btnCancel.disabled = isLoading;
+      if (btnClose) btnClose.disabled = isLoading;
+      if (inputPin) inputPin.readOnly = isLoading;
+    }
+
     function closePinModal() {
       pendingTrxContext = null;
+      setPinConfirmLoading(false);
       document.getElementById('pinModal').classList.add('hidden');
       document.getElementById('inputPinSantri').value = '';
     }
@@ -2255,10 +2273,19 @@
       }
 
       alertEl.classList.add('hidden');
-      const res = await executeTransaksi(pendingTrxContext, pinVal);
-      if (res && !res.ok) {
-        alertEl.textContent = res.message || 'Verifikasi PIN gagal.';
+      setPinConfirmLoading(true, 'Memproses...');
+
+      try {
+        const res = await executeTransaksi(pendingTrxContext, pinVal);
+        if (res && !res.ok) {
+          alertEl.textContent = res.message || 'Verifikasi PIN gagal.';
+          alertEl.classList.remove('hidden');
+          setPinConfirmLoading(false);
+        }
+      } catch (_) {
+        alertEl.textContent = 'Terjadi gangguan saat memproses transaksi.';
         alertEl.classList.remove('hidden');
+        setPinConfirmLoading(false);
       }
     });
 
