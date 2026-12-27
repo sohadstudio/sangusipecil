@@ -2019,10 +2019,11 @@
         const rawKet = String(t.keterangan || '').trim()
           .replace(/\s*\[(CASH|POTONG SALDO)\]\s*/gi, ' ')
           .replace(/\s*\((CASH|POTONG SALDO)\)\s*/gi, ' ')
+          .replace(/^\(+|\)+$/g, '')
           .replace(/\s+/g, ' ')
           .trim();
         const ketLineHtml = (isLainnya && rawKet)
-          ? `<div class="row-sub" style="color:var(--ink); font-weight:500; margin-top:3px;">Keterangan: <em style="font-style:italic;">${rawKet}</em></div>`
+          ? `<div class="row-sub" style="color:var(--ink); font-weight:500; margin-top:3px;"><em style="font-style:italic;">Keterangan:</em> <span style="font-style:normal;">(${rawKet})</span></div>`
           : '';
         const tanda = isCash ? '' : (isSetor ? '+' : '-');
         const jenisBadgeText = isLainnya && isCash ? `${jenisDisplay} • CASH` : jenisDisplay;
