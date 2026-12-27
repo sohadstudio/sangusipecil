@@ -626,6 +626,206 @@
       border-color: var(--green-main);
     }
 
+    /* ================= BADGE JENIS TRANSAKSI DI RIWAYAT ================= */
+    .trx-kind-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      vertical-align: middle;
+      margin-left: 4px;
+    }
+
+    .trx-kind-badge.in {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .trx-kind-badge.out {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .trx-kind-badge.lain {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .trx-kind-badge.cash {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    /* ================= METODE PEMBAYARAN (POTONG SALDO / CASH) ================= */
+    .method-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .method-btn {
+      padding: 10px 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+
+    .method-btn:hover {
+      border-color: var(--green-main);
+      background: var(--green-soft);
+    }
+
+    .method-btn.active {
+      background: var(--green-soft);
+      color: var(--green-dark);
+      border-color: var(--green-main);
+    }
+
+    /* ================= PROFIL SANTRI ================= */
+    .profile-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 10px 0 18px;
+      border-bottom: 1px solid #f1f5f9;
+      margin-bottom: 14px;
+    }
+
+    .profile-avatar-lg {
+      width: 84px;
+      height: 84px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      border: 2.5px solid var(--green-main);
+      color: var(--green-dark);
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      font-weight: 800;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .profile-avatar-lg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-name {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .profile-nis {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .profile-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .profile-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 9px 12px;
+      background: #f8fafc;
+      border: 1px solid #f1f5f9;
+      border-radius: 12px;
+      font-size: 12.5px;
+    }
+
+    .profile-item-label {
+      color: var(--muted);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .profile-item-val {
+      color: var(--ink);
+      font-weight: 700;
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+
+    .pill.ok { background: #dcfce7; color: #166534; }
+    .pill.err { background: #fee2e2; color: #991b1b; }
+
+    /* ================= POP-UP TRANSAKSI BERHASIL ================= */
+    .success-modal-box {
+      width: 100%;
+      max-width: 340px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 22px 20px;
+      text-align: center;
+      box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.35);
+      margin: auto;
+    }
+
+    .success-icon-circle {
+      width: 58px;
+      height: 58px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #16a34a;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      margin: 0 auto 12px;
+      border: 1.5px solid #bbf7d0;
+    }
+
+    .success-modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .success-modal-desc {
+      font-size: 13px;
+      color: #475569;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .success-modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
     /* ================= MODAL PIN & STRUK ================= */
     .struk-modal-backdrop {
       position: fixed;
@@ -836,7 +1036,7 @@
     .nota-thanks { text-align: center; margin-top: 12px; font-size: 11.5px; color: var(--muted); }
     .nota-thanks-brand { display: block; font-weight: 800; color: var(--ink); font-size: 13px; margin-top: 2px; }
 
-    /* ================= BOTTOM NAVIGATION (2 TAB) ================= */
+    /* ================= BOTTOM NAVIGATION (3 TAB) ================= */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -852,9 +1052,9 @@
       max-width: 540px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      padding: 8px 12px;
-      gap: 8px;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 10px;
+      gap: 6px;
     }
 
     .nav-btn {
@@ -961,8 +1161,7 @@
             <div class="hero-name-label">
               <i class="fa-solid fa-user"></i> Nama Santri:
             </div>
-            <div id="santriNama" class="hero-santri-name">-</div>
-            <div id="santriMetaLine" class="hero-santri-meta"><i class="fa-solid fa-id-card"></i> ID SiPecil: - &nbsp;•&nbsp; <i class="fa-solid fa-graduation-cap"></i> Kelas: -</div>
+            <div id="santriNama" class="hero-santri-name" style="margin-bottom:12px;">-</div>
 
             <div class="hero-saldo-label">
               <i class="fa-solid fa-wallet"></i> Saldo Sangu SiPecil
@@ -1029,6 +1228,20 @@
             <input type="text" id="inputKeterangan" class="f-input" placeholder="Contoh: Beli kitab, seragam, iuran kegiatan..." />
           </div>
 
+          <div id="metodeBayarFieldGroup" class="f-group hidden">
+            <label class="f-label">Metode Pembayaran *</label>
+            <div class="method-grid">
+              <button type="button" class="method-btn active" data-metode="POTONG SALDO">
+                <i class="fa-solid fa-wallet"></i>
+                <span>Potong Saldo</span>
+              </button>
+              <button type="button" class="method-btn" data-metode="CASH">
+                <i class="fa-solid fa-money-bill-wave"></i>
+                <span>Cash</span>
+              </button>
+            </div>
+          </div>
+
           <div class="f-group">
             <label for="inputPetugas" class="f-label">Nama Petugas / Kasir</label>
             <input type="text" id="inputPetugas" class="f-input" value="Pengurus" />
@@ -1061,7 +1274,51 @@
       <div id="listRiwayatKasir"></div>
     </section>
 
-    <!-- BOTTOM NAVIGATION (2 TAB) -->
+    <!-- TAB 3: PROFILE SANTRI -->
+    <section id="tabProfile" class="section-card hidden">
+      <div class="section-head">
+        <span class="section-title"><i class="fa-solid fa-user-graduate" style="color:var(--green-main);"></i> Profile Santri</span>
+        <span id="profStatusBadge" class="pill ok">AKTIF</span>
+      </div>
+
+      <div class="profile-hero">
+        <div class="profile-avatar-lg">
+          <img id="profFoto" src="" alt="Foto Santri" class="hidden" />
+          <span id="profInisial">SN</span>
+        </div>
+        <div id="profNamaHeader" class="profile-name">-</div>
+        <div id="profNisHeader" class="profile-nis">ID SiPecil: -</div>
+      </div>
+
+      <div class="profile-list">
+        <div class="profile-item">
+          <span class="profile-item-label">Limit Harian</span>
+          <span id="profLimitHarian" class="profile-item-val">-</span>
+        </div>
+        <div class="profile-item">
+          <span class="profile-item-label">Kelas Sekolah</span>
+          <span id="profKelas" class="profile-item-val">-</span>
+        </div>
+        <div class="profile-item">
+          <span class="profile-item-label">Nama Ayah</span>
+          <span id="profNamaAyah" class="profile-item-val">-</span>
+        </div>
+        <div class="profile-item">
+          <span class="profile-item-label">Nama Ibu</span>
+          <span id="profNamaIbu" class="profile-item-val">-</span>
+        </div>
+        <div class="profile-item">
+          <span class="profile-item-label">No. HP Ortu / Wali</span>
+          <span id="profNoHp" class="profile-item-val">-</span>
+        </div>
+        <div class="profile-item">
+          <span class="profile-item-label">Alamat</span>
+          <span id="profAlamat" class="profile-item-val">-</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM NAVIGATION (3 TAB) -->
     <nav class="bottom-nav" aria-label="Navigasi Kasir">
       <div class="bottom-nav-inner">
         <button type="button" class="nav-btn active" data-tab="beranda">
@@ -1072,9 +1329,32 @@
           <i class="fa-solid fa-clock-rotate-left"></i>
           <span>Riwayat</span>
         </button>
+        <button type="button" class="nav-btn" data-tab="profile">
+          <i class="fa-solid fa-user"></i>
+          <span>Profile</span>
+        </button>
       </div>
     </nav>
   </main>
+
+  <!-- Modal Pop-up Transaksi Berhasil -->
+  <div id="successModal" class="struk-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="successModalTitle">
+    <div class="success-modal-box">
+      <div class="success-icon-circle">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <h3 id="successModalTitle" class="success-modal-title">Transaksi Berhasil!</h3>
+      <p id="successModalDesc" class="success-modal-desc">Transaksi telah berhasil diproses.</p>
+      <div class="success-modal-actions">
+        <button type="button" id="btnLihatStrukFromSuccess" class="btn-primary">
+          <i class="fa-solid fa-receipt"></i> Lihat Struk Nota
+        </button>
+        <button type="button" id="btnCloseSuccessModal" class="btn-secondary">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Verifikasi PIN -->
   <div id="pinModal" class="struk-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
@@ -1156,6 +1436,8 @@
     let santriList = [];
     let selectedSantri = null;
     let selectedJenis = 'TARIK TUNAI';
+    let selectedMetodeLainnya = 'POTONG SALDO';
+    let lastSuccessTrx = null;
     let riwayatData = [];
     let pendingTrxContext = null;
 
@@ -1175,7 +1457,15 @@
       });
       document.getElementById('tabBeranda').classList.toggle('hidden', target !== 'beranda');
       document.getElementById('tabRiwayat').classList.toggle('hidden', target !== 'riwayat');
+      document.getElementById('tabProfile').classList.toggle('hidden', target !== 'profile');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectMetodeLainnya(metode) {
+      selectedMetodeLainnya = metode;
+      document.querySelectorAll('.method-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.metode === metode);
+      });
     }
 
     function selectJenisTransaksi(jenis) {
@@ -1185,10 +1475,12 @@
       });
 
       const ketGroup = document.getElementById('keteranganFieldGroup');
+      const metodeGroup = document.getElementById('metodeBayarFieldGroup');
       const labelNominal = document.getElementById('labelNominalTrx');
       const isLainnya = selectedJenis === 'PEMBAYARAN LAINNYA';
 
       ketGroup.classList.toggle('hidden', !isLainnya);
+      metodeGroup.classList.toggle('hidden', !isLainnya);
       if (isLainnya) {
         labelNominal.textContent = 'Nominal Uang (Rp)';
       } else if (selectedJenis === 'SETOR TUNAI') {
@@ -1200,9 +1492,14 @@
       document.getElementById('inputNominal').value = '';
       if (!isLainnya) {
         document.getElementById('inputKeterangan').value = '';
+        selectMetodeLainnya('POTONG SALDO');
       }
       updateSetorAdminPreview();
     }
+
+    document.querySelectorAll('.method-btn').forEach(btn => {
+      btn.addEventListener('click', () => selectMetodeLainnya(btn.dataset.metode));
+    });
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -1382,9 +1679,25 @@
 
     function showKasirAlert(msg, type = 'ok') {
       const el = document.getElementById('kasirAlert');
+      if (type === 'ok') {
+        el.classList.add('hidden');
+        return;
+      }
       el.textContent = msg;
       el.className = `alert-box ${type}`;
       el.classList.remove('hidden');
+    }
+
+    function openSuccessModal(msg, trxObj) {
+      lastSuccessTrx = trxObj || null;
+      document.getElementById('kasirAlert').classList.add('hidden');
+      document.getElementById('successModalDesc').textContent = msg || 'Transaksi berhasil diproses.';
+      document.getElementById('btnLihatStrukFromSuccess').classList.toggle('hidden', !lastSuccessTrx);
+      document.getElementById('successModal').classList.remove('hidden');
+    }
+
+    function closeSuccessModal() {
+      document.getElementById('successModal').classList.add('hidden');
     }
 
     function normalizePhotoUrl(rawUrl) {
@@ -1432,7 +1745,6 @@
 
       document.getElementById('santriNamaHeader').textContent = s.nama || '-';
       document.getElementById('santriNama').textContent = s.nama || '-';
-      document.getElementById('santriMetaLine').innerHTML = `<i class="fa-solid fa-id-card"></i> ID SiPecil: ${s.nis || '-'} &nbsp;•&nbsp; <i class="fa-solid fa-graduation-cap"></i> Kelas: ${s.kelas_sekolah || '-'}`;
 
       const badge = document.getElementById('santriStatusBadge');
       const st = String(s.status || 'AKTIF').toUpperCase();
@@ -1449,6 +1761,38 @@
       document.getElementById('valSaldo').textContent = formatRp(saldo);
       document.getElementById('valLimit').textContent = isLimitUnlimited ? 'Unlimited' : formatRp(limitHarian);
       document.getElementById('valSisaLimit').textContent = isLimitUnlimited ? 'Unlimited' : formatRp(sisaLimit);
+
+      // Update Tab Profile Santri
+      const profBadge = document.getElementById('profStatusBadge');
+      profBadge.textContent = st;
+      profBadge.className = `pill ${st === 'AKTIF' ? 'ok' : 'err'}`;
+
+      const profFotoEl = document.getElementById('profFoto');
+      const profInitEl = document.getElementById('profInisial');
+      profInitEl.textContent = initials || 'SN';
+      if (normFoto) {
+        profFotoEl.onload = () => {
+          profFotoEl.classList.remove('hidden');
+          profInitEl.classList.add('hidden');
+        };
+        profFotoEl.onerror = () => {
+          profFotoEl.classList.add('hidden');
+          profInitEl.classList.remove('hidden');
+        };
+        profFotoEl.src = normFoto;
+      } else {
+        profFotoEl.classList.add('hidden');
+        profInitEl.classList.remove('hidden');
+      }
+
+      document.getElementById('profNamaHeader').textContent = s.nama || '-';
+      document.getElementById('profNisHeader').textContent = `ID SiPecil: ${s.nis || '-'}`;
+      document.getElementById('profLimitHarian').textContent = isLimitUnlimited ? 'Unlimited' : formatRp(limitHarian);
+      document.getElementById('profKelas').textContent = s.kelas_sekolah || s.kelas || '-';
+      document.getElementById('profNamaAyah').textContent = s.nama_ayah || '-';
+      document.getElementById('profNamaIbu').textContent = s.nama_ibu || '-';
+      document.getElementById('profNoHp').textContent = s.no_hp_ortu || '-';
+      document.getElementById('profAlamat').textContent = s.alamat || '-';
 
       updateSetorAdminPreview();
     }
@@ -1621,7 +1965,7 @@
       inputPin.value = '';
 
       const detailExtra = ctx.isLainnya && ctx.keterangan
-        ? `<div>Keterangan: <strong>${ctx.keterangan}</strong></div>`
+        ? `<div>Keterangan: <strong>${ctx.keterangan}</strong></div><div>Metode: <strong>${ctx.metodePembayaran || 'POTONG SALDO'}</strong></div>`
         : '';
 
       summaryEl.innerHTML = `
@@ -1654,18 +1998,21 @@
       const mapRow = (t, idx) => {
         const isSetor = isSetorType(t.jenis);
         const isLainnya = isLainnyaType(t.jenis);
+        const isCash = String(t.metode_pembayaran || t.keterangan || '').toUpperCase().includes('CASH');
         const jenisDisplay = formatJenisDisplay(t.jenis);
         const kasirBersih = bersihkanNamaKasir(t.petugas);
         const viaAplikasi = isSumberAplikasi(t.petugas);
         const labelPetugas = viaAplikasi
           ? `Sumber: ${kasirBersih}`
           : `Kasir: ${kasirBersih}`;
-        const badgeClass = isLainnya ? 'lain' : (isSetor ? 'in' : 'out');
-        const iconClass = isLainnya ? 'fa-receipt' : (isSetor ? 'fa-arrow-down' : 'fa-arrow-up');
-        const amountColor = isLainnya ? 'var(--blue)' : (isSetor ? 'var(--green-mid)' : 'var(--danger)');
+        const badgeClass = isLainnya ? (isCash ? 'cash' : 'lain') : (isSetor ? 'in' : 'out');
+        const iconClass = isLainnya ? (isCash ? 'fa-money-bill-wave' : 'fa-receipt') : (isSetor ? 'fa-arrow-down' : 'fa-arrow-up');
+        const amountColor = isLainnya ? (isCash ? 'var(--warn)' : 'var(--blue)') : (isSetor ? 'var(--green-mid)' : 'var(--danger)');
         const waktuLengkap = `${formatTanggalLengkap(t.waktu)} ${formatJamKurungWib(t.waktu)}`;
-        const extraKet = isLainnya && t.keterangan ? ` • ${t.keterangan}` : '';
-        const tanda = isSetor ? '+' : '-';
+        const metodeText = isLainnya && t.metode_pembayaran ? ` (${t.metode_pembayaran})` : '';
+        const extraKet = isLainnya && t.keterangan ? ` • ${t.keterangan}${metodeText}` : (metodeText ? ` • ${t.metode_pembayaran}` : '');
+        const tanda = isCash ? '' : (isSetor ? '+' : '-');
+        const jenisBadgeText = isLainnya && isCash ? `${jenisDisplay} • CASH` : jenisDisplay;
 
         return `
           <div class="list-row">
@@ -1674,7 +2021,7 @@
                 <i class="fa-solid ${iconClass}"></i>
               </span>
               <div>
-                <div class="row-title">${t.nama || '-'} • ${jenisDisplay}</div>
+                <div class="row-title">${t.nama || '-'} <span class="trx-kind-badge ${badgeClass}">${jenisBadgeText}</span></div>
                 <div class="row-sub">${waktuLengkap} • ${labelPetugas}${extraKet}</div>
               </div>
             </div>
@@ -1720,6 +2067,8 @@
       const {
         isTarik,
         isLainnya,
+        isCash,
+        metodePembayaran,
         saldoSaatIni,
         limitHarian,
         sisaLimit,
@@ -1735,6 +2084,9 @@
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses...';
 
       const waktuSimpelNow = formatTanggalJamDatabase();
+      const shouldDeductSaldo = isTarik || (isLainnya && !isCash);
+      const ketWithMethod = isLainnya && isCash ? `${keterangan} [CASH]` : (isLainnya ? keterangan : '');
+
       const payloadTrx = {
         action: 'prosesTransaksiKasir',
         nis: selectedSantri.nis,
@@ -1743,7 +2095,9 @@
         nominal: nominalEfektif,
         nominal_kotor: nominalInput,
         biaya_admin: biayaAdmin,
-        keterangan: isLainnya ? keterangan : '',
+        keterangan: ketWithMethod,
+        metode_pembayaran: isLainnya ? (metodePembayaran || 'POTONG SALDO') : '',
+        potong_saldo: shouldDeductSaldo,
         potong_limit: isTarik,
         pin: pinInput,
         waktu: waktuSimpelNow,
@@ -1760,7 +2114,7 @@
         if (json && json.ok) {
           closePinModal();
           const saldoBaruServer = json.saldo_akhir ?? (
-            (isTarik || isLainnya) ? saldoSaatIni - nominalEfektif : saldoSaatIni + nominalEfektif
+            shouldDeductSaldo ? saldoSaatIni - nominalEfektif : (isLainnya && isCash ? saldoSaatIni : saldoSaatIni + nominalEfektif)
           );
           const serverTrx = json.transaksi || {};
           const trxObj = {
@@ -1772,17 +2126,17 @@
             nominal: serverTrx.nominal ?? nominalEfektif,
             nominal_kotor: serverTrx.nominal_kotor ?? nominalInput,
             biaya_admin: serverTrx.biaya_admin ?? biayaAdmin,
-            keterangan: serverTrx.keterangan || (isLainnya ? keterangan : ''),
+            keterangan: serverTrx.keterangan || ketWithMethod,
+            metode_pembayaran: serverTrx.metode_pembayaran || (isLainnya ? metodePembayaran : ''),
             saldo_akhir: serverTrx.saldo_akhir ?? saldoBaruServer,
             petugas: serverTrx.petugas || petugas
           };
-          openStrukModal(trxObj);
           const pesanSukses = !isTarik && !isLainnya && biayaAdmin > 0
             ? `Setor Tunai berhasil! Saldo masuk ${formatRp(nominalEfektif)} (biaya admin ${formatRp(biayaAdmin)}).`
             : (isLainnya
-                ? `Pembayaran Lainnya (${keterangan}) sebesar ${formatRp(nominalEfektif)} berhasil!`
+                ? `Pembayaran Lainnya (${keterangan}) via ${metodePembayaran} sebesar ${formatRp(nominalEfektif)} berhasil!`
                 : (json.message || 'Transaksi berhasil diproses & tersimpan ke Google Sheets.'));
-          showKasirAlert(pesanSukses, 'ok');
+          openSuccessModal(pesanSukses, trxObj);
           document.getElementById('inputNominal').value = '';
           document.getElementById('inputKeterangan').value = '';
           await fetchKasirData();
@@ -1800,9 +2154,9 @@
 
       closePinModal();
 
-      const saldoBaru = (isTarik || isLainnya)
+      const saldoBaru = shouldDeductSaldo
         ? saldoSaatIni - nominalEfektif
-        : saldoSaatIni + nominalEfektif;
+        : (isLainnya && isCash ? saldoSaatIni : saldoSaatIni + nominalEfektif);
 
       const sisaLimitBaru = isTarik && limitHarian > 0
         ? Math.max(0, sisaLimit - nominalEfektif)
@@ -1824,7 +2178,8 @@
         nominal: nominalEfektif,
         nominal_kotor: nominalInput,
         biaya_admin: biayaAdmin,
-        keterangan: isLainnya ? keterangan : '',
+        keterangan: ketWithMethod,
+        metode_pembayaran: isLainnya ? (metodePembayaran || 'POTONG SALDO') : '',
         saldo_akhir: saldoBaru,
         petugas
       };
@@ -1833,7 +2188,6 @@
 
       renderSantriBox(selectedSantri);
       renderRiwayat();
-      openStrukModal(trxBaru);
       document.getElementById('inputNominal').value = '';
       document.getElementById('inputKeterangan').value = '';
       updateSetorAdminPreview();
@@ -1841,9 +2195,9 @@
       const pesanLokal = !isTarik && !isLainnya && biayaAdmin > 0
         ? `Setor Tunai berhasil! Saldo masuk ${formatRp(nominalEfektif)} (biaya admin ${formatRp(biayaAdmin)}).`
         : (isLainnya
-            ? `Pembayaran Lainnya (${keterangan}) sebesar ${formatRp(nominalEfektif)} berhasil!`
+            ? `Pembayaran Lainnya (${keterangan}) via ${metodePembayaran} sebesar ${formatRp(nominalEfektif)} berhasil!`
             : 'Transaksi berhasil diproses.');
-      showKasirAlert(pesanLokal, 'ok');
+      openSuccessModal(pesanLokal, trxBaru);
       btn.disabled = false;
       btn.innerHTML = '<i class="fa-solid fa-check-circle"></i> Proses Transaksi';
       return { ok: true };
@@ -1870,6 +2224,8 @@
 
       const isTarik = selectedJenis === 'TARIK TUNAI';
       const isLainnya = selectedJenis === 'PEMBAYARAN LAINNYA';
+      const metodePembayaran = isLainnya ? selectedMetodeLainnya : '';
+      const isCash = isLainnya && metodePembayaran === 'CASH';
       const petugas = bersihkanNamaKasir(document.getElementById('inputPetugas').value);
       const keterangan = document.getElementById('inputKeterangan').value.trim();
 
@@ -1902,12 +2258,12 @@
           showKasirAlert(`Nominal melebihi sisa limit harian hari ini (Sisa limit: ${formatRp(sisaLimit)}).`, 'err');
           return;
         }
-      } else if (isLainnya) {
+      } else if (isLainnya && !isCash) {
         if (nominalInput > saldoSaatIni) {
           showKasirAlert(`Saldo santri tidak mencukupi untuk pembayaran (Saldo: ${formatRp(saldoSaatIni)}).`, 'err');
           return;
         }
-      } else {
+      } else if (!isLainnya) {
         const hasilAdmin = hitungAdminSetor(nominalInput);
         biayaAdmin = hasilAdmin.biayaAdmin;
         nominalEfektif = hasilAdmin.saldoBersih;
@@ -1916,6 +2272,8 @@
       const trxContext = {
         isTarik,
         isLainnya,
+        isCash,
+        metodePembayaran,
         saldoSaatIni,
         limitHarian,
         sisaLimit,
@@ -1924,10 +2282,10 @@
         biayaAdmin,
         keterangan,
         petugas,
-        jenisLabel: isTarik ? 'Tarik Tunai' : (isLainnya ? 'Pembayaran Lainnya' : 'Setor Tunai')
+        jenisLabel: isTarik ? 'Tarik Tunai' : (isLainnya ? `Pembayaran Lainnya (${metodePembayaran})` : 'Setor Tunai')
       };
 
-      if (isTarik || isLainnya) {
+      if (isTarik || (isLainnya && !isCash)) {
         openPinModal(trxContext);
         return;
       }
@@ -1989,8 +2347,19 @@
       if (e.target.id === 'strukModal') closeStrukModal();
     });
 
+    document.getElementById('btnCloseSuccessModal').addEventListener('click', closeSuccessModal);
+    document.getElementById('btnLihatStrukFromSuccess').addEventListener('click', () => {
+      const trx = lastSuccessTrx;
+      closeSuccessModal();
+      if (trx) openStrukModal(trx);
+    });
+    document.getElementById('successModal').addEventListener('click', (e) => {
+      if (e.target.id === 'successModal') closeSuccessModal();
+    });
+
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        if (!document.getElementById('successModal').classList.contains('hidden')) closeSuccessModal();
         if (!document.getElementById('pinModal').classList.contains('hidden')) closePinModal();
         if (!document.getElementById('strukModal').classList.contains('hidden')) closeStrukModal();
       }
