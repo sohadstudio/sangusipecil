@@ -2016,8 +2016,17 @@
         const iconClass = isLainnya ? (isCash ? 'fa-money-bill-wave' : 'fa-receipt') : (isSetor ? 'fa-arrow-down' : 'fa-arrow-up');
         const amountColor = isLainnya ? (isCash ? 'var(--warn)' : 'var(--blue)') : (isSetor ? 'var(--green-mid)' : 'var(--danger)');
         const waktuLengkap = `${formatTanggalLengkap(t.waktu)} ${formatJamKurungWib(t.waktu)}`;
-        const metodeText = isLainnya && t.metode_pembayaran ? ` (${t.metode_pembayaran})` : '';
-        const extraKet = isLainnya && t.keterangan ? ` • ${t.keterangan}${metodeText}` : (metodeText ? ` • ${t.metode_pembayaran}` : '');
+        const rawKet = String(t.keterangan || '').trim()
+          .replace(/\s*\[(CASH|POTONG SALDO)\]\s*/gi, '')
+          .replace(/\s*\((CASH|POTONG SALDO)\)\s*$/i, '')
+          .trim();
+        const metodeLabel = String(t.metode_pembayaran || (isCash ? 'CASH' : 'POTONG SALDO')).trim();
+        const ketLineText = isLainnya
+          ? (rawKet ? `${rawKet} (${metodeLabel})` : `(${metodeLabel})`)
+          : '';
+        const ketLineHtml = ketLineText
+          ? `<div class="row-sub" style="color:var(--ink); font-weight:600; margin-top:3px;">${ketLineText}</div>`
+          : '';
         const tanda = isCash ? '' : (isSetor ? '+' : '-');
         const jenisBadgeText = isLainnya && isCash ? `${jenisDisplay} • CASH` : jenisDisplay;
 
@@ -2029,7 +2038,8 @@
               </span>
               <div>
                 <div class="row-title">${t.nama || '-'} <span class="trx-kind-badge ${badgeClass}">${jenisBadgeText}</span></div>
-                <div class="row-sub">${waktuLengkap}${extraKet}</div>
+                <div class="row-sub">${waktuLengkap}</div>
+                ${ketLineHtml}
               </div>
             </div>
             <div class="row-right">
