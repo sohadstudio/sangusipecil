@@ -2017,15 +2017,12 @@
         const amountColor = isLainnya ? (isCash ? 'var(--warn)' : 'var(--blue)') : (isSetor ? 'var(--green-mid)' : 'var(--danger)');
         const waktuLengkap = `${formatTanggalLengkap(t.waktu)} ${formatJamKurungWib(t.waktu)}`;
         const rawKet = String(t.keterangan || '').trim()
-          .replace(/\s*\[(CASH|POTONG SALDO)\]\s*/gi, '')
-          .replace(/\s*\((CASH|POTONG SALDO)\)\s*$/i, '')
+          .replace(/\s*\[(CASH|POTONG SALDO)\]\s*/gi, ' ')
+          .replace(/\s*\((CASH|POTONG SALDO)\)\s*/gi, ' ')
+          .replace(/\s+/g, ' ')
           .trim();
-        const metodeLabel = String(t.metode_pembayaran || (isCash ? 'CASH' : 'POTONG SALDO')).trim();
-        const ketLineText = isLainnya
-          ? (rawKet ? `${rawKet} (${metodeLabel})` : `(${metodeLabel})`)
-          : '';
-        const ketLineHtml = ketLineText
-          ? `<div class="row-sub" style="color:var(--ink); font-weight:600; margin-top:3px;">${ketLineText}</div>`
+        const ketLineHtml = (isLainnya && rawKet)
+          ? `<div class="row-sub" style="color:var(--ink); font-weight:500; margin-top:3px;">Keterangan: <em style="font-style:italic;">${rawKet}</em></div>`
           : '';
         const tanda = isCash ? '' : (isSetor ? '+' : '-');
         const jenisBadgeText = isLainnya && isCash ? `${jenisDisplay} • CASH` : jenisDisplay;
