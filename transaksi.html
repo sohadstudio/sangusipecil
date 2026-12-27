@@ -667,9 +667,14 @@
       color: #1e40af;
     }
 
+    .tx-badge.cash {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
     .trx-kind-badge.cash {
-      background: #fef3c7;
-      color: #92400e;
+      background: #dbeafe;
+      color: #1e40af;
     }
 
     /* ================= METODE PEMBAYARAN (POTONG SALDO / CASH) ================= */
@@ -2012,9 +2017,9 @@
         const isLainnya = isLainnyaType(t.jenis);
         const isCash = String(t.metode_pembayaran || t.keterangan || '').toUpperCase().includes('CASH');
         const jenisDisplay = formatJenisDisplay(t.jenis);
-        const badgeClass = isLainnya ? (isCash ? 'cash' : 'lain') : (isSetor ? 'in' : 'out');
-        const iconClass = isLainnya ? (isCash ? 'fa-money-bill-wave' : 'fa-receipt') : (isSetor ? 'fa-arrow-down' : 'fa-arrow-up');
-        const amountColor = isLainnya ? (isCash ? 'var(--warn)' : 'var(--blue)') : (isSetor ? 'var(--green-mid)' : 'var(--danger)');
+        const badgeClass = isLainnya ? 'lain' : (isSetor ? 'in' : 'out');
+        const iconClass = isLainnya ? 'fa-money-bill-wave' : (isSetor ? 'fa-circle-chevron-down' : 'fa-circle-chevron-up');
+        const amountColor = isLainnya ? 'var(--blue)' : (isSetor ? 'var(--green-mid)' : 'var(--danger)');
         const waktuLengkap = `${formatTanggalLengkap(t.waktu)} ${formatJamKurungWib(t.waktu)}`;
         const rawKet = String(t.keterangan || '').trim()
           .replace(/\s*\[(CASH|POTONG SALDO)\]\s*/gi, ' ')
