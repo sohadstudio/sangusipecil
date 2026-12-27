@@ -930,12 +930,12 @@
         <div class="hero-top">
           <div class="hero-left-info">
             <div class="hero-name-label">
-              <i class="fa-solid fa-user"></i> Nama:
+              <i class="fa-solid fa-user"></i> Nama SiPecil:
             </div>
             <div id="waliCardNamaSantri" class="hero-santri-name">-</div>
 
             <div class="hero-saldo-label">
-              <i class="fa-solid fa-wallet"></i> Saldo Sangu Pecil
+              <i class="fa-solid fa-wallet"></i> Saldo SiPecil:
             </div>
             <div id="waliSaldo" class="hero-saldo-amount">Rp 0</div>
           </div>
@@ -1012,6 +1012,7 @@
 
       <div class="filter-pills">
         <button type="button" class="filter-pill active" data-riwayat-filter="ALL">Semua</button>
+        <button type="button" class="filter-pill" data-riwayat-filter="TOPUP">Topup</button>
         <button type="button" class="filter-pill" data-riwayat-filter="TARIK">Tarik Tunai</button>
       </div>
 
@@ -1033,21 +1034,13 @@
           <span id="profInisial">SN</span>
         </div>
         <div id="profNamaHeader" class="profile-name">-</div>
-        <div id="profNisHeader" class="profile-nis">NIS: -</div>
+        <div id="profNisHeader" class="profile-nis">ID SiPecil: -</div>
       </div>
 
       <div class="profile-list">
         <div class="profile-item">
-          <span class="profile-item-label">Nama Lengkap</span>
-          <span id="profNama" class="profile-item-val">-</span>
-        </div>
-        <div class="profile-item">
-          <span class="profile-item-label">NIS</span>
-          <span id="profNis" class="profile-item-val">-</span>
-        </div>
-        <div class="profile-item">
-          <span class="profile-item-label">Kamar</span>
-          <span id="profKamar" class="profile-item-val">-</span>
+          <span class="profile-item-label">Limit Harian</span>
+          <span id="profLimitHarian" class="profile-item-val">-</span>
         </div>
         <div class="profile-item">
           <span class="profile-item-label">Kelas Sekolah</span>
@@ -1072,7 +1065,7 @@
       </div>
 
       <div class="rekening-box" style="margin-top: 16px; margin-bottom: 0; text-align: center;">
-        Hubungi Pengurus untuk mengubah data profil santri dengan klik <strong>Bantuan Pengurus</strong> di menu.
+        Hubungi Pengurus untuk mengubah data profil santri<br>dengan klik <strong>Bantuan Pengurus</strong> di menu.
       </div>
 
       <button id="btnLogoutWali" type="button" class="btn-logout">
@@ -1103,23 +1096,25 @@
   <div id="modalLimit" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-head">
-        <span class="modal-title"><i class="fa-solid fa-sliders" style="color:var(--green-main);"></i> Ubah Limit Harian Anak</span>
+        <span class="modal-title"><i class="fa-solid fa-sliders" style="color:var(--green-main);"></i> Ubah Limit Harian SiPecil</span>
         <button type="button" class="modal-close" data-close-modal="modalLimit"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
       <div class="modal-info-pill">
-        Limit harian saat ini: <strong id="modalLimitCurrent">Rp 0</strong>
+        Limit harian saat ini: <strong id="modalLimitCurrent">-</strong>. Isi <strong>0</strong> jika ingin mengatur limit menjadi <strong>Unlimited</strong>.
       </div>
 
       <form id="formUbahLimit">
         <div class="f-group">
-          <label class="f-label" for="inputLimitBaru">Nominal Limit Harian Baru (Rp) *</label>
-          <input id="inputLimitBaru" class="f-input" type="number" min="0" step="1000" placeholder="Contoh: 25000" required />
+          <label class="f-label" for="inputLimitBaru">Limit Harian Baru (Rp) *</label>
+          <input id="inputLimitBaru" class="f-input" type="number" min="0" step="1000" placeholder="Contoh: 20000" required />
           <div class="quick-chips">
-            <button type="button" class="chip limit-chip" data-limit="15000">Rp 15.000</button>
-            <button type="button" class="chip limit-chip" data-limit="20000">Rp 20.000</button>
-            <button type="button" class="chip limit-chip" data-limit="30000">Rp 30.000</button>
-            <button type="button" class="chip limit-chip" data-limit="50000">Rp 50.000</button>
+            <button type="button" class="chip limit-chip" data-limit="0">Unlimited</button>
+            <button type="button" class="chip limit-chip" data-limit="10000">10rb</button>
+            <button type="button" class="chip limit-chip" data-limit="15000">15rb</button>
+            <button type="button" class="chip limit-chip" data-limit="20000">20rb</button>
+            <button type="button" class="chip limit-chip" data-limit="25000">25rb</button>
+            <button type="button" class="chip limit-chip" data-limit="50000">50rb</button>
           </div>
         </div>
 
@@ -1131,32 +1126,32 @@
     </div>
   </div>
 
-  <!-- ================= MODAL UBAH PIN ANAK ================= -->
+  <!-- ================= MODAL UBAH PIN SANTRI ================= -->
   <div id="modalPin" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-head">
-        <span class="modal-title"><i class="fa-solid fa-key" style="color:var(--danger);"></i> Ubah PIN Santri</span>
+        <span class="modal-title"><i class="fa-solid fa-key" style="color:var(--green-main);"></i> Ubah PIN SiPecil</span>
         <button type="button" class="modal-close" data-close-modal="modalPin"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
       <div class="modal-info-pill">
-        PIN digunakan santri untuk transaksi ATM dan login Portal Wali. Gunakan 4–6 digit angka yang mudah diingat.
+        PIN digunakan SiPecil untuk <strong>Penarikan Tunai</strong> dan <strong>Login Wali Santri</strong>. Gunakan tepat 4 digit angka yang mudah diingat.
       </div>
 
       <form id="formUbahPin">
         <div class="f-group">
-          <label class="f-label" for="inputPinLama">PIN Lama *</label>
-          <input id="inputPinLama" class="f-input" type="password" inputmode="numeric" maxlength="6" placeholder="Masukkan PIN saat ini" required />
+          <label class="f-label" for="inputPinLama">PIN Lama (4 Digit Angka) *</label>
+          <input id="inputPinLama" class="f-input" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" placeholder="Masukkan 4 digit PIN saat ini" required />
         </div>
 
         <div class="f-group">
-          <label class="f-label" for="inputPinBaru">PIN Baru (4–6 Digit Angka) *</label>
-          <input id="inputPinBaru" class="f-input" type="password" inputmode="numeric" pattern="\d{4,6}" maxlength="6" placeholder="Contoh: 123456" required />
+          <label class="f-label" for="inputPinBaru">PIN Baru (4 Digit Angka) *</label>
+          <input id="inputPinBaru" class="f-input" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" placeholder="Contoh: 1234" required />
         </div>
 
         <div class="f-group">
           <label class="f-label" for="inputPinKonfirmasi">Konfirmasi PIN Baru *</label>
-          <input id="inputPinKonfirmasi" class="f-input" type="password" inputmode="numeric" pattern="\d{4,6}" maxlength="6" placeholder="Ulangi PIN baru" required />
+          <input id="inputPinKonfirmasi" class="f-input" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" placeholder="Ulangi 4 digit PIN baru" required />
         </div>
 
         <button id="btnSimpanPin" type="submit" class="btn-primary">
@@ -1313,9 +1308,10 @@
     // ================= UBAH LIMIT HARIAN ANAK =================
     function openUbahLimitModal() {
       const s = waliState.santri || {};
+      const limitVal = Number(s.limit_harian || 0);
       hideAlert('limitAlert');
-      document.getElementById('modalLimitCurrent').textContent = formatRp(s.limit_harian || 0);
-      document.getElementById('inputLimitBaru').value = Number(s.limit_harian || 0) || '';
+      document.getElementById('modalLimitCurrent').textContent = limitVal === 0 ? 'Unlimited' : formatRp(limitVal);
+      document.getElementById('inputLimitBaru').value = limitVal;
       openModal('modalLimit');
     }
 
@@ -1391,8 +1387,8 @@
         showAlert('pinAlert', 'PIN lama wajib diisi.', 'err');
         return;
       }
-      if (!/^\d{4,6}$/.test(pinBaru)) {
-        showAlert('pinAlert', 'PIN baru harus terdiri dari 4 sampai 6 digit angka.', 'err');
+      if (!/^\d{4}$/.test(pinBaru)) {
+        showAlert('pinAlert', 'PIN baru harus tepat 4 digit angka (tidak boleh lebih atau kurang).', 'err');
         return;
       }
       if (pinBaru !== pinKonf) {
@@ -1446,8 +1442,8 @@
         `Assalamu'alaikum Ustadz / Pengurus PPS. NU Raden Keunyeup,`,
         `Saya wali santri dari:`,
         `• Nama Santri: ${s.nama || '-'}`,
-        `• NIS: ${s.nis || '-'}`,
-        `• Kamar / Kelas: ${s.kamar || '-'} / ${s.kelas_sekolah || s.kelas || '-'}`,
+        `• ID SiPecil: ${s.nis || '-'}`,
+        `• Kelas: ${s.kelas_sekolah || s.kelas || '-'}`,
         `Ingin meminta bantuan terkait layanan Portal Wali Santri. Terima kasih.`
       ].join('\n');
 
@@ -1525,15 +1521,15 @@
       document.getElementById('waliNamaSantri').textContent = s.nama || '-';
       document.getElementById('waliCardNamaSantri').textContent = s.nama || '-';
       document.getElementById('waliSaldo').textContent = formatRp(s.saldo);
-      document.getElementById('waliLimitHarian').textContent = formatRp(s.limit_harian);
-      document.getElementById('waliSisaLimit').textContent = formatRp(s.sisa_limit);
+
+      const isLimitUnlimited = Number(s.limit_harian || 0) === 0;
+      document.getElementById('waliLimitHarian').textContent = isLimitUnlimited ? 'Unlimited' : formatRp(s.limit_harian);
+      document.getElementById('waliSisaLimit').textContent = isLimitUnlimited ? 'Unlimited' : formatRp(s.sisa_limit);
 
       document.getElementById('profStatusBadge').textContent = s.status || 'AKTIF';
       document.getElementById('profNamaHeader').textContent = s.nama || '-';
-      document.getElementById('profNisHeader').textContent = `NIS: ${s.nis || '-'}`;
-      document.getElementById('profNama').textContent = s.nama || '-';
-      document.getElementById('profNis').textContent = s.nis || '-';
-      document.getElementById('profKamar').textContent = s.kamar || '-';
+      document.getElementById('profNisHeader').textContent = `ID SiPecil: ${s.nis || '-'}`;
+      document.getElementById('profLimitHarian').textContent = isLimitUnlimited ? 'Unlimited' : formatRp(s.limit_harian);
       document.getElementById('profKelas').textContent = s.kelas_sekolah || s.kelas || '-';
       document.getElementById('profNamaAyah').textContent = s.nama_ayah || '-';
       document.getElementById('profNamaIbu').textContent = s.nama_ibu || '-';
@@ -1555,8 +1551,10 @@
 
       const filteredList = allList.filter(t => {
         const j = String(t.jenis || '').toUpperCase();
+        const isSetor = j.includes('SETOR') || j.includes('TOPUP');
         const isTarik = j.includes('TARIK') || j.includes('JAJAN');
 
+        if (riwayatFilter === 'TOPUP') return isSetor;
         if (riwayatFilter === 'TARIK') return isTarik;
         return true;
       });
