@@ -2019,7 +2019,7 @@
         const jenisDisplay = formatJenisDisplay(t.jenis);
         const badgeClass = isLainnya ? 'lain' : (isSetor ? 'in' : 'out');
         const iconClass = isLainnya ? 'fa-money-bill-wave' : (isSetor ? 'fa-circle-chevron-down' : 'fa-circle-chevron-up');
-        const amountColor = isLainnya ? 'var(--blue)' : (isSetor ? 'var(--green-mid)' : 'var(--danger)');
+        const amountColor = 'var(--ink)';
         const waktuLengkap = `${formatTanggalLengkap(t.waktu)} ${formatJamKurungWib(t.waktu)}`;
         const rawKet = String(t.keterangan || '').trim()
           .replace(/\s*\[(CASH|POTONG SALDO)\]\s*/gi, ' ')
@@ -2031,7 +2031,7 @@
           ? `<div class="row-sub" style="color:var(--muted); font-weight:500; margin-top:3px;"><em style="font-style:italic;">Keterangan:</em> <span style="font-style:normal;">(${rawKet})</span></div>`
           : '';
         const tanda = isCash ? '' : (isSetor ? '+' : '-');
-        const jenisBadgeText = isLainnya ? (isCash ? `${jenisDisplay} [CASH]` : `${jenisDisplay} [POTONG SALDO]`) : jenisDisplay;
+        const jenisBadgeText = isLainnya ? 'BAYAR LAINNYA' : jenisDisplay;
 
         return `
           <div class="list-row">
