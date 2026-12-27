@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dashboard Admin</title>
 
-<!-- Geist & Geist Mono -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@400..700&display=swap" rel="stylesheet">
+  <!-- Geist & Geist Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@400..700&display=swap" rel="stylesheet">
 
   <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
@@ -16,59 +16,62 @@
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
+  <!-- html2canvas untuk Unduh PNG Struk 58mm -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
- <script>
-  tailwind.config = {
-    theme: {
-      extend: {
-        fontFamily: {
-          sans: ['"Geist"', 'sans-serif'],
-          mono: ['"Geist Mono"', 'monospace'],
-        },
-        colors: {
-          nu: {
-            50: '#ecfdf5',
-            100: '#d1fae5',
-            200: '#a7f3d0',
-            400: '#34d399',
-            500: '#10b981',
-            600: '#059669',
-            700: '#047857',
-            800: '#065f46',
-            900: '#064e3b',
-            950: '#022c22',
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Geist"', 'sans-serif'],
+            mono: ['"Geist Mono"', 'monospace'],
           },
-          limefresh: {
-            100: '#e9f7d9',
-            200: '#d5f0b5',
-            400: '#a3e635',
-            500: '#98df43',
-            600: '#84cc16',
+          colors: {
+            nu: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22',
+            },
+            limefresh: {
+              100: '#e9f7d9',
+              200: '#d5f0b5',
+              400: '#a3e635',
+              500: '#98df43',
+              600: '#84cc16',
+            }
           }
         }
       }
     }
-  }
-</script>
+  </script>
 
-<style>
-  @font-face {
-  font-family: 'CutePunch';
-  src: url('https://raw.githubusercontent.com/sohadstudio/Assets/main/cutepunch.woff2') format('woff2');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
+  <style>
+    @font-face {
+      font-family: 'CutePunch';
+      src: url('https://raw.githubusercontent.com/sohadstudio/Assets/main/cutepunch.woff2') format('woff2');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
 
-.font-cutepunch {
-  font-family: 'CutePunch', 'Geist', sans-serif;
-}
-  body {
-    font-family: 'Geist', sans-serif;
-    background-color: #f4f7f5;
-    color: #0f172a;
-  }
+    .font-cutepunch {
+      font-family: 'CutePunch', 'Geist', sans-serif;
+    }
+    body {
+      font-family: 'Geist', sans-serif;
+      background-color: #f4f7f5;
+      color: #0f172a;
+    }
     .sidebar-green {
       background: linear-gradient(180deg, #064e3b 0%, #022c22 100%);
     }
@@ -82,10 +85,104 @@
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #059669; }
+
+    /* ================= STRUK THERMAL 58MM (PREVIEW, PRINT, PNG) ================= */
+    #print-area {
+      width: 58mm;
+      margin: 0 auto;
+      padding: 4mm 3mm;
+      background: #ffffff;
+      color: #000000;
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 9px;
+      line-height: 1.35;
+      box-sizing: border-box;
+    }
+
+    #print-area * {
+      box-sizing: border-box;
+      color: #000000;
+    }
+
+    #print-area .struk-logo-bw {
+      display: block;
+      max-height: 36px;
+      max-width: 140px;
+      width: auto;
+      margin: 0 auto 4px;
+      object-fit: contain;
+      filter: grayscale(100%) contrast(220%) brightness(95%);
+    }
+
+    #print-area .struk-dash {
+      border: 0;
+      border-top: 1px dashed #000000;
+      margin: 6px 0;
+    }
+
+    #print-area .struk-mono {
+      font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    @media print {
+      @page {
+        size: 58mm auto;
+        margin: 0;
+      }
+
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      #mainDashboard,
+      #modalBukti,
+      #modalAdmin,
+      #modalSantri,
+      #modalKas,
+      .struk-modal-header,
+      .struk-modal-actions {
+        display: none !important;
+      }
+
+      #modalStrukAdmin {
+        position: static !important;
+        display: block !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        backdrop-filter: none !important;
+      }
+
+      #modalStrukAdmin > div {
+        max-width: none !important;
+        width: auto !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+      }
+
+      #strukAdminPrintArea {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+
+      #print-area {
+        width: 58mm !important;
+        margin: 0 !important;
+        padding: 2mm 2.5mm !important;
+        box-shadow: none !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen">
-  <!-- ==================== 2. DASHBOARD UTAMA ==================== -->
+  <!-- ==================== DASHBOARD UTAMA ==================== -->
   <div id="mainDashboard" class="hidden min-h-screen lg:h-screen lg:overflow-hidden flex bg-[#f4f7f5]">
 
     <!-- Mobile Sidebar Backdrop -->
@@ -99,13 +196,17 @@
           <button onclick="toggleSidebar()" class="lg:hidden absolute top-3.5 right-3.5 text-nu-200 hover:text-white p-1.5 cursor-pointer" aria-label="Tutup Menu">
             <i class="fa-solid fa-xmark text-lg"></i>
           </button>
-          <span class="font-extrabold text-xl tracking-tight text-white leading-tight">Sangu Pecil</span>
-          <span class="text-[11px] text-nu-100 font-semibold mt-0.5 leading-tight">ATM dan Syahriah Santri</span>
+          <img
+            src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/sanguputih.png"
+            alt="Sangu Pecil"
+            class="h-10 w-auto max-w-[165px] object-contain mx-auto mb-1"
+          />
+          <span class="text-[11px] text-nu-100 font-semibold mt-0.5 leading-tight">ATM Santri</span>
           <span class="text-[10px] text-nu-300 font-medium mt-1 leading-tight">PPS. NU Raden Keunyep</span>
           <span class="text-[10px] text-nu-300 font-medium leading-tight">Tahun 2026-2027</span>
         </div>
 
-<!-- Menu Navigasi -->
+        <!-- Menu Navigasi (Tanpa Bayar Syahriah) -->
         <nav class="p-3.5 space-y-1.5 text-sm">
           <button onclick="switchSection('dashboard')" data-nav="dashboard" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl bg-white text-nu-950 font-bold shadow-sm transition cursor-pointer">
             <i class="fa-solid fa-table-columns w-4 text-center"></i>
@@ -124,11 +225,6 @@
             <span>Setor Tunai</span>
             <span id="badgePendingTopup" class="ml-auto hidden px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-400 text-nu-950">0</span>
           </button>
-          <button onclick="switchSection('kas')" data-nav="kas" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-nu-100/80 hover:bg-nu-800/70 hover:text-white font-medium transition cursor-pointer">
-            <i class="fa-solid fa-calendar-check w-4 text-center"></i>
-            <span>Bayar Syahriah</span>
-            <span id="badgePendingKas" class="ml-auto hidden px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-400 text-nu-950">0</span>
-          </button>
         </nav>
       </div>
 
@@ -144,7 +240,7 @@
     <!-- AREA KANAN: TOPBAR + KONTEN SCROLLABLE -->
     <div class="flex-1 flex flex-col min-w-0 lg:h-screen lg:overflow-hidden">
 
-      <!-- TOPBAR -->
+      <!-- TOPBAR (Tanpa Tombol Notifikasi) -->
       <header class="bg-white border-b border-slate-200/80 px-4 sm:px-6 py-3.5 shrink-0 z-20">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           
@@ -163,7 +259,7 @@
             </div>
           </div>
 
-          <!-- Kanan: Search Bar + Izin Notif HP + Tombol Sync + Profil Admin -->
+          <!-- Kanan: Search Bar + Tombol Sync + Profil Admin -->
           <div class="flex items-center justify-between lg:justify-end gap-2 sm:gap-2.5 shrink-0">
             <div class="relative flex-1 lg:w-64 xl:w-72">
               <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
@@ -173,10 +269,6 @@
                 class="w-full pl-9 pr-3.5 py-2 bg-slate-50 border border-slate-200 rounded-full text-xs focus:outline-none focus:bg-white focus:border-nu-600 transition"
               />
             </div>
-
-            <button id="btnNotifStatus" onclick="requestNotifPermissionManual()" class="p-2.5 rounded-xl bg-amber-50 text-amber-700 hover:bg-amber-100 transition cursor-pointer shrink-0" title="Klik untuk Aktifkan Ringtone & Notif HP (Khusus Setor Tunai)">
-              <i id="notifStatusIcon" class="fa-solid fa-bell-slash text-sm"></i>
-            </button>
 
             <button onclick="refreshAllData()" class="p-2.5 rounded-xl bg-nu-50 text-nu-700 hover:bg-nu-100 transition cursor-pointer shrink-0" title="Sinkronisasi Data Sheet">
               <i id="refreshIcon" class="fa-solid fa-arrows-rotate text-sm"></i>
@@ -403,6 +495,7 @@
             </div>
           </div>
         </div>
+
         <!-- ==================== SECTION: DATA SANTRI ==================== -->
         <div id="section-santri" class="hidden bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -475,7 +568,7 @@
           </div>
         </div>
 
- <!-- ==================== SECTION: SYAHRIAH (ACCORDION PER SANTRI) ==================== -->
+        <!-- ==================== SECTION: SYAHRIAH (ACCORDION PER SANTRI) ==================== -->
         <div id="section-kas" class="hidden bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
@@ -538,25 +631,6 @@
     </div>
   </div>
 
-  <!-- Toast Notifikasi Khusus Pengajuan Setor Tunai Baru -->
-  <div id="alertToast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm w-full bg-white border-2 border-nu-600 rounded-2xl shadow-2xl p-4 flex items-start gap-3">
-    <div class="w-10 h-10 rounded-xl bg-nu-100 text-nu-800 flex items-center justify-center shrink-0">
-      <i class="fa-solid fa-wallet text-base"></i>
-    </div>
-    <div class="min-w-0 flex-1">
-      <div id="alertToastTitle" class="text-xs font-extrabold text-nu-950">Pengajuan Baru!</div>
-      <p id="alertToastBody" class="text-xs text-slate-600 mt-0.5 leading-relaxed"></p>
-      <div class="mt-2.5 flex items-center gap-2">
-        <button type="button" id="alertToastActionBtn" onclick="switchSection('topup'); hideAlertToast();" class="px-3 py-1 rounded-lg bg-nu-700 hover:bg-nu-800 text-white text-[11px] font-bold cursor-pointer">
-          Lihat Pengajuan
-        </button>
-        <button type="button" onclick="hideAlertToast()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold cursor-pointer">
-          Tutup
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- ==================== MODAL PRATINJAU BUKTI TRANSFER & PEMBAYARAN ==================== -->
   <div id="modalBukti" onclick="if(event.target===this) closeBuktiModal()" class="fixed inset-0 bg-black/65 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-100">
@@ -603,79 +677,103 @@
       </div>
     </div>
   </div>
-  <!-- ==================== MODAL STRUK BUKTI TRANSAKSI / SYAHRIAH ==================== -->
+
+  <!-- ==================== MODAL STRUK BUKTI TRANSAKSI 58MM ==================== -->
   <div id="modalStrukAdmin" onclick="if(event.target===this) closeStrukAdminModal()" class="fixed inset-0 bg-black/65 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border border-slate-100">
-      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+      <div class="struk-modal-header px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
-          <div class="w-7 h-7 rounded-lg bg-nu-50 text-nu-700 flex items-center justify-center shrink-0">
+          <div class="w-7 h-7 rounded-lg bg-slate-100 text-slate-900 flex items-center justify-center shrink-0">
             <i class="fa-solid fa-receipt text-xs"></i>
           </div>
-          <span class="text-xs font-extrabold text-slate-900 truncate">STRUK</span>
+          <span class="text-xs font-extrabold text-slate-900 truncate">STRUK 58MM</span>
         </div>
-        <div class="flex items-center gap-1.5">
-          <button type="button" onclick="cetakStrukAdmin()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold flex items-center gap-1.5 cursor-pointer">
-            <i class="fa-solid fa-print text-[10px]"></i>
-            <span>Cetak Struk</span>
-          </button>
-          <button type="button" onclick="closeStrukAdminModal()" class="w-7 h-7 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center cursor-pointer">
-            <i class="fa-solid fa-xmark text-xs"></i>
-          </button>
+        <button type="button" onclick="closeStrukAdminModal()" class="w-7 h-7 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+      </div>
+
+      <div id="strukAdminPrintArea" class="p-4 bg-slate-100 max-h-[68vh] overflow-y-auto flex justify-center">
+        <div id="print-area" class="shadow-md">
+          <div class="text-center">
+            <img
+              src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/logostruk.png"
+              alt="Sangu SiPecil"
+              crossorigin="anonymous"
+              class="struk-logo-bw"
+            />
+            <div style="font-size:11px; font-weight:800; letter-spacing:0.01em;">Sangu SiPecil</div>
+            <div style="font-size:8px; margin-top:1px;">PPS. NU Raden Keunyeup</div>
+          </div>
+
+          <hr class="struk-dash" />
+
+          <div class="text-center">
+            <div style="font-size:7.5px;">Bukti Transaksi Resmi SiPecil</div>
+            <div id="strukAdminId" class="struk-mono" style="font-size:9px; font-weight:700; margin-top:1px; word-break:break-all;">-</div>
+          </div>
+
+          <hr class="struk-dash" />
+
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:6px; font-size:8px; margin-bottom:2px;">
+            <span class="whitespace-nowrap">Tanggal : <strong id="strukAdminTanggal">-</strong></span>
+            <span class="whitespace-nowrap text-right"><span id="strukAdminKasirLabel">Kasir :</span> <strong id="strukAdminPetugas">-</strong></span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:6px; font-size:8px;">
+            <span class="whitespace-nowrap">Waktu : <strong id="strukAdminWaktu">-</strong></span>
+            <span class="whitespace-nowrap text-right">ID SiPecil : <strong id="strukAdminNis">-</strong></span>
+          </div>
+
+          <div class="text-center" style="margin-top:6px;">
+            <div style="font-size:7.5px;">Nama SiPecil:</div>
+            <div id="strukAdminNama" style="font-size:9.5px; font-weight:800;">-</div>
+          </div>
+
+          <hr class="struk-dash" />
+
+          <div id="strukAdminDetailBox" style="font-size:8px;">
+            <div id="strukAdminSubjudul" style="font-weight:800; text-transform:uppercase; margin-bottom:3px;">RINCIAN TRANSAKSI</div>
+            <div id="strukAdminRows" style="display:flex; flex-direction:column; gap:2px;"></div>
+          </div>
+
+          <hr class="struk-dash" />
+
+          <div style="display:flex; flex-direction:column; gap:2px; font-size:8px;">
+            <div style="display:flex; justify-content:space-between; gap:6px;">
+              <span>Jenis Layanan</span>
+              <span id="strukAdminJenis" style="font-weight:600; text-align:right;">-</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; gap:6px; font-size:9.5px; font-weight:800; margin-top:2px;">
+              <span>Nominal</span>
+              <span id="strukAdminNominal" style="text-align:right;">Rp0</span>
+            </div>
+            <div id="strukAdminSaldoRow" class="flex" style="display:flex; justify-content:space-between; gap:6px;">
+              <span>Saldo Akhir</span>
+              <strong id="strukAdminSaldo" style="text-align:right;">Rp0</strong>
+            </div>
+          </div>
+
+          <hr class="struk-dash" />
+
+          <div class="text-center" style="font-size:7.5px; line-height:1.35;">
+            <div>Terima kasih telah mempercayai</div>
+            <div style="font-weight:800; font-size:8.5px; margin-top:1px;">Sangu SiPecil</div>
+          </div>
         </div>
       </div>
 
-      <div id="strukAdminPrintArea" class="p-4 bg-nu-900/95 max-h-[75vh] overflow-y-auto">
-        <div class="bg-white rounded-2xl p-4 text-xs text-slate-800 shadow-lg space-y-3">
-          <div class="text-center border-b border-dashed border-slate-300 pb-3">
-            <div class="font-cutepunch text-[26px] text-slate-950 leading-tight">Sangu Pecil</div>
-            <div class="text-[10.5px] text-slate-500 mt-0.5">Layanan Keuangan &amp; Pembayaran Syahriah Santri</div>
-            <div class="font-extrabold text-[11px] text-slate-900 mt-0.5">PPS. NU Raden Keunyeup</div>
-          </div>
-
-          <div class="text-center border-b border-dashed border-slate-300 pb-2.5">
-            <div class="text-[10.5px] text-slate-500">Bukti Transaksi Resmi Santri</div>
-            <div id="strukAdminId" class="font-mono font-extrabold text-xs text-slate-900 mt-0.5">-</div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] border-b border-dashed border-slate-300 pb-2.5">
-            <div><span class="text-slate-400">Tanggal :</span> <strong id="strukAdminTanggal" class="text-slate-800">-</strong></div>
-            <div class="text-right"><span id="strukAdminKasirLabel" class="text-slate-400">Kasir :</span> <strong id="strukAdminPetugas" class="text-slate-800">-</strong></div>
-            <div><span class="text-slate-400">Waktu :</span> <strong id="strukAdminWaktu" class="text-slate-800">-</strong></div>
-            <div class="text-right"><span class="text-slate-400">NIS :</span> <strong id="strukAdminNis" class="text-slate-800">-</strong></div>
-            <div class="col-span-2 text-center mt-1.5">
-              <div class="text-[10px] text-slate-400">Nama Santri:</div>
-              <div id="strukAdminNama" class="font-extrabold text-xs text-slate-950">-</div>
-            </div>
-          </div>
-
-          <div id="strukAdminDetailBox" class="border-b border-dashed border-slate-300 pb-2.5 space-y-1 text-[11px]">
-            <div id="strukAdminSubjudul" class="font-extrabold text-[11px] uppercase text-slate-900 mb-1">RINCIAN TRANSAKSI</div>
-            <div id="strukAdminRows" class="space-y-1"></div>
-          </div>
-
-          <div class="space-y-1 text-[11px]">
-            <div class="flex justify-between gap-2">
-              <span class="text-slate-500">Jenis Layanan</span>
-              <span id="strukAdminJenis" class="font-semibold text-slate-800 text-right">-</span>
-            </div>
-            <div class="flex justify-between gap-2 text-xs">
-              <span class="font-extrabold text-slate-900">Nominal</span>
-              <span id="strukAdminNominal" class="font-extrabold text-slate-950 text-right">Rp0</span>
-            </div>
-            <div id="strukAdminSaldoRow" class="flex justify-between gap-2">
-              <span class="text-slate-500">Saldo Akhir</span>
-              <span id="strukAdminSaldo" class="font-bold text-slate-900 text-right">Rp0</span>
-            </div>
-          </div>
-
-          <div class="text-center pt-2 border-t border-dashed border-slate-300 text-[10.5px] text-slate-500 leading-snug">
-            <div>Terima kasih telah mempercayai</div>
-            <div class="font-extrabold text-slate-900 mt-0.5">Sangu Pecil</div>
-          </div>
-        </div>
+      <div class="struk-modal-actions px-4 py-3 bg-white border-t border-slate-100 grid grid-cols-2 gap-2">
+        <button type="button" onclick="cetakStrukAdmin()" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-print text-[11px]"></i>
+          <span>Cetak 58mm</span>
+        </button>
+        <button type="button" id="btnUnduhPngStruk" onclick="unduhStrukPng()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-download text-[11px]"></i>
+          <span>Unduh PNG</span>
+        </button>
       </div>
     </div>
-  </div>  
+  </div>
 
   <!-- ==================== MODAL PENGATURAN PROFIL ADMIN ==================== -->
   <div id="modalAdmin" onclick="if(event.target===this) closeAdminModal()" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
@@ -876,13 +974,13 @@
       </form>
     </div>
   </div>
+
   <!-- ==================== SCRIPT UTAMA ==================== -->
   <script>
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx3crwrA0u390sqqQpeE5j4goxj3bGCE4dLbK_IA-F2g0wdsvX9AWEJOhPnbv2ka3R5/exec";
     const SESSION_KEY = "sangu_pecil_admin_session_v1";
     const LEGACY_SESSION_KEY = "rk_admin_session";
     const DEFAULT_AVATAR = "";
-    const CUSTOM_RINGTONE_URL = "";
 
     function renderAvatarHTML(url, iconSizeClass = "text-sm") {
       const clean = String(url || "").trim();
@@ -917,12 +1015,6 @@
     };
     let trxChartInstance = null;
     let kasDonutInstance = null;
-
-    // --- NOTIFIKASI, RINGTONE & SUARA TTS KHUSUS PENGAJUAN SETOR TUNAI ---
-    let seenTopupAlertIds = new Set();
-    let isFirstTopupAlertSync = true;
-    let audioCtx = null;
-    let customAudioPlayer = null;
     let autoSyncTimer = null;
 
     function isKonfirmasiSyahriahItem(tp) {
@@ -939,195 +1031,6 @@
         /\[(BAYAR\s*KAS|SYAHRIAH)\s+([^\]]+)\]/gi,
         (_, _prefix, isi) => `[${String(isi || "").trim()}]`
       ).trim();
-    }
-
-    function updateNotifStatusIcon() {
-      const btn = document.getElementById("btnNotifStatus");
-      const icon = document.getElementById("notifStatusIcon");
-      if (!btn || !icon) return;
-
-      const isGranted = ("Notification" in window) && Notification.permission === "granted";
-      if (isGranted) {
-        btn.className = "p-2.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition cursor-pointer shrink-0";
-        icon.className = "fa-solid fa-bell text-sm";
-        btn.title = "Ringtone & Notif HP Aktif (Khusus Setor Tunai)";
-      } else {
-        btn.className = "p-2.5 rounded-xl bg-amber-50 text-amber-700 hover:bg-amber-100 transition cursor-pointer shrink-0";
-        icon.className = "fa-solid fa-bell-slash text-sm";
-        btn.title = "Klik untuk Aktifkan Ringtone & Notif HP (Khusus Setor Tunai)";
-      }
-    }
-
-    function unlockAudioContext() {
-      try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) {
-          if (!audioCtx) audioCtx = new AudioContextClass();
-          if (audioCtx.state === "suspended") audioCtx.resume();
-        }
-      } catch (e) {}
-    }
-
-    async function requestNotifPermissionManual() {
-      unlockAudioContext();
-      if ("Notification" in window) {
-        try {
-          await Notification.requestPermission();
-        } catch (e) {}
-      }
-      updateNotifStatusIcon();
-      playTopupRingtone();
-    }
-
-    function playFallbackChime() {
-      try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) return;
-        if (!audioCtx) audioCtx = new AudioContextClass();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-
-        const now = audioCtx.currentTime;
-        const notes = [
-          { freq: 659.25, start: 0.00, dur: 0.14 },
-          { freq: 783.99, start: 0.16, dur: 0.14 },
-          { freq: 1046.5, start: 0.32, dur: 0.28 }
-        ];
-
-        notes.forEach(n => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(n.freq, now + n.start);
-
-          gain.gain.setValueAtTime(0.0001, now + n.start);
-          gain.gain.exponentialRampToValueAtTime(0.18, now + n.start + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
-
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now + n.start);
-          osc.stop(now + n.start + n.dur + 0.02);
-        });
-      } catch (e) {
-        console.warn("Ringtone chime gagal diputar:", e);
-      }
-    }
-
-    function playTopupRingtone(onEndedCallback = null) {
-      const cleanUrl = String(CUSTOM_RINGTONE_URL || "").trim();
-      if (cleanUrl) {
-        try {
-          if (!customAudioPlayer || customAudioPlayer.src !== cleanUrl) {
-            customAudioPlayer = new Audio(cleanUrl);
-          }
-          customAudioPlayer.currentTime = 0;
-          if (typeof onEndedCallback === "function") {
-            customAudioPlayer.onended = () => {
-              customAudioPlayer.onended = null;
-              onEndedCallback();
-            };
-          }
-          customAudioPlayer.play().catch(() => {
-            playFallbackChime();
-            if (typeof onEndedCallback === "function") setTimeout(onEndedCallback, 650);
-          });
-          return;
-        } catch (e) {}
-      }
-
-      playFallbackChime();
-      if (typeof onEndedCallback === "function") {
-        setTimeout(onEndedCallback, 650);
-      }
-    }
-
-    function speakTopupAlert(text) {
-      try {
-        if (!("speechSynthesis" in window)) return;
-        window.speechSynthesis.cancel();
-
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = "id-ID";
-        utter.rate = 1.0;
-        utter.pitch = 1.0;
-        utter.volume = 1.0;
-
-        window.speechSynthesis.speak(utter);
-      } catch (e) {
-        console.warn("TTS tidak didukung:", e);
-      }
-    }
-
-    function showAlertToast(title, message, targetSec = "topup") {
-      const toast = document.getElementById("alertToast");
-      const titleEl = document.getElementById("alertToastTitle");
-      const bodyEl = document.getElementById("alertToastBody");
-      const actBtn = document.getElementById("alertToastActionBtn");
-      if (!toast || !titleEl || !bodyEl || !actBtn) return;
-
-      titleEl.textContent = title;
-      bodyEl.textContent = message;
-      actBtn.onclick = () => {
-        switchSection(targetSec);
-        hideAlertToast();
-      };
-      toast.classList.remove("hidden");
-    }
-
-    function hideAlertToast() {
-      const toast = document.getElementById("alertToast");
-      if (toast) toast.classList.add("hidden");
-    }
-
-    function triggerPhoneNotification(title, body) {
-      if (!("Notification" in window)) return;
-      if (Notification.permission === "granted") {
-        new Notification(title, {
-          body,
-          icon: "https://sohadstudio.github.io/sangusipecil.erka/Sangu%20SiPecil%20Putih.png",
-          tag: "sangu-pecil-topup-only",
-          renotify: true
-        });
-      }
-    }
-
-    function getTopupAlertKey(tp) {
-      const cleanId = String(tp.id_topup || "").trim();
-      if (cleanId) return cleanId;
-      return `${String(tp.nis || "").trim()}_${String(tp.metode || "").trim()}_${Number(tp.nominal || 0)}`;
-    }
-
-    function checkNewTopupOnlyAlerts(topupRows) {
-      const pendingTopups = (topupRows || []).filter(tp =>
-        ["MENUNGGU", "PROSES"].includes(String(tp.status || "").toUpperCase())
-      );
-
-      if (isFirstTopupAlertSync) {
-        pendingTopups.forEach(tp => seenTopupAlertIds.add(getTopupAlertKey(tp)));
-        isFirstTopupAlertSync = false;
-        return;
-      }
-
-      const newlyArrived = pendingTopups.filter(tp => !seenTopupAlertIds.has(getTopupAlertKey(tp)));
-      newlyArrived.forEach(tp => seenTopupAlertIds.add(getTopupAlertKey(tp)));
-
-      if (newlyArrived.length > 0) {
-        const first = newlyArrived[0];
-        const isKas = isKonfirmasiSyahriahItem(first);
-        const labelJenis = isKas ? "Pembayaran Syahriah" : "Setor Tunai";
-        const targetSec = isKas ? "kas" : "topup";
-        const msg = newlyArrived.length === 1
-          ? `${labelJenis} baru dari ${first.nama} (${first.nis}) sebesar ${formatRp(first.nominal)} (${first.metode || "-"}).`
-          : `Ada ${newlyArrived.length} pengajuan baru! Terbaru: ${first.nama} (${formatRp(first.nominal)}).`;
-
-        const voiceText = newlyArrived.length === 1
-          ? `Pengajuan ${isKas ? "pembayaran syahriah" : "setor tunai"} baru dari ${first.nama} sebesar ${Number(first.nominal || 0).toLocaleString("id-ID")} rupiah.`
-          : `Ada ${newlyArrived.length} pengajuan baru. Terbaru dari ${first.nama} sebesar ${Number(first.nominal || 0).toLocaleString("id-ID")} rupiah.`;
-
-        playTopupRingtone(() => speakTopupAlert(voiceText));
-        showAlertToast(`Pengajuan ${labelJenis} Baru!`, msg, targetSec);
-        triggerPhoneNotification(`Sangu Pecil • ${labelJenis} Baru`, msg);
-      }
     }
 
     function formatRp(num) {
@@ -1209,7 +1112,7 @@
       return Number(santriObj.tunggakan || 0);
     }
 
-// --- SESSION GUARD (TERINTEGRASI DENGAN LOGIN.HTML) ---
+    // --- SESSION GUARD (TERINTEGRASI DENGAN LOGIN.HTML) ---
     function extractSessionUser(parsed) {
       if (!parsed || typeof parsed !== "object") return null;
       if (parsed.user && parsed.user.username) {
@@ -1237,7 +1140,6 @@
       if (lbl) lbl.textContent = `(s.d. ${BULAN_NAMES[now.getMonth()]} ${now.getFullYear()})`;
 
       updateGreetingBanner();
-      updateNotifStatusIcon();
 
       const saved =
         localStorage.getItem(SESSION_KEY) ||
@@ -1251,7 +1153,7 @@
           const userObj = extractSessionUser(parsed);
           if (userObj && userObj.username) {
             if (userObj.role === "KASIR") {
-              window.location.replace("kasir.html");
+              safeRedirect("kasir.html");
               return;
             }
             if (userObj.role === "ADMIN") {
@@ -1269,8 +1171,14 @@
       }
 
       // Belum login -> langsung arahkan ke login.html
-      window.location.replace("login.html");
+      safeRedirect("login.html");
     });
+
+    function safeRedirect(target) {
+      if (window.location.protocol !== "blob:" && window.location.protocol !== "data:") {
+        window.location.replace(target);
+      }
+    }
 
     function saveSession(sessionObj, forceRemember = null) {
       const unifiedPayload = JSON.stringify({
@@ -1295,12 +1203,6 @@
     function enterDashboard(userObj) {
       currentUser = userObj;
       document.getElementById("mainDashboard").classList.remove("hidden");
-
-      unlockAudioContext();
-      if ("Notification" in window && Notification.permission === "default") {
-        Notification.requestPermission().then(() => updateNotifStatusIcon()).catch(() => {});
-      }
-      updateNotifStatusIcon();
 
       updateHeaderProfileUI();
       refreshAllData();
@@ -1335,7 +1237,7 @@
       sessionStorage.removeItem(SESSION_KEY);
       localStorage.removeItem(LEGACY_SESSION_KEY);
       sessionStorage.removeItem(LEGACY_SESSION_KEY);
-      window.location.replace("login.html");
+      safeRedirect("login.html");
     }
 
     // --- POP-UP PRATINJAU BUKTI TRANSFER & PEMBAYARAN ---
@@ -1377,6 +1279,7 @@
       m.classList.remove("flex");
       document.getElementById("buktiPreviewImg").src = "";
     }
+
     // --- POP-UP PENGATURAN ADMIN ---
     function openAdminModal() {
       if (!currentUser) return;
@@ -1554,8 +1457,6 @@
           dbState.kas_bulanan = data.kas_bulanan || [];
           dbState.users = data.users || [];
 
-          checkNewTopupOnlyAlerts(dbState.topup);
-
           updateHeaderProfileUI();
           populateFilterOptions();
           renderAllViews();
@@ -1642,7 +1543,6 @@
       const volumeTrx = trxAllSearch.reduce((acc, t) => acc + Number(t.nominal || 0), 0);
       const pendingTopup = topupAllSearch.filter(tp => ["MENUNGGU", "PROSES"].includes(String(tp.status).toUpperCase()));
       const pendingSetorTunai = pendingTopup.filter(tp => !isKonfirmasiSyahriahItem(tp));
-      const pendingKasKpi = pendingTopup.filter(tp => isKonfirmasiSyahriahItem(tp));
       const kasLunasRows = kasJatuhTempoAll.filter(k => String(k.status).toLowerCase() === "lunas");
       const totalKasLunas = kasLunasRows.reduce((acc, k) => acc + Number(k.nominal || 0), 0);
 
@@ -1662,16 +1562,6 @@
         badgeNav.classList.remove("hidden");
       } else {
         badgeNav.classList.add("hidden");
-      }
-
-      const badgeKasNav = document.getElementById("badgePendingKas");
-      if (badgeKasNav) {
-        if (pendingKasKpi.length > 0) {
-          badgeKasNav.textContent = pendingKasKpi.length;
-          badgeKasNav.classList.remove("hidden");
-        } else {
-          badgeKasNav.classList.add("hidden");
-        }
       }
 
       document.getElementById("kpiKasLunas").textContent = formatRp(totalKasLunas);
@@ -1792,7 +1682,7 @@
         `;
       }).join("") || `<tr><td colspan="8" class="py-8 text-center text-slate-400">Tidak ada riwayat transaksi yang cocok dengan filter.</td></tr>`;
 
-      // 3. TABLE SETOR TUNAI (KHUSUS SETOR TUNAI, BUKAN KONFIRMASI SYAHRIAH)
+      // 3. TABLE SETOR TUNAI
       const topupOnlySetor = topupFiltered.filter(tp => !isKonfirmasiSyahriahItem(tp));
       document.getElementById("tableTopupBody").innerHTML = topupOnlySetor.map(tp => {
         const st = String(tp.status || "").toUpperCase();
@@ -1836,7 +1726,7 @@
         `;
       }).join("") || `<tr><td colspan="9" class="py-8 text-center text-slate-400">Tidak ada pengajuan setor tunai yang cocok dengan filter.</td></tr>`;
 
-      // 3B. ANTREAN KONFIRMASI SYAHRIAH DARI WALI (DI TAB BAYAR SYAHRIAH)
+      // 3B. ANTREAN KONFIRMASI SYAHRIAH DARI WALI
       const kasKonfirmasiFiltered = topupFiltered.filter(tp => isKonfirmasiSyahriahItem(tp));
       const pendingKasKonfirmasi = kasKonfirmasiFiltered.filter(tp =>
         ["MENUNGGU", "PROSES"].includes(String(tp.status || "").toUpperCase())
@@ -1897,6 +1787,7 @@
           `;
         }).join("") || `<tr><td colspan="9" class="py-6 text-center text-slate-400">Belum ada konfirmasi pembayaran syahriah dari wali.</td></tr>`;
       }
+
       // 4. TABLE SYAHRIAH
       document.getElementById("tableKasBody").innerHTML = santriFiltered.map(s => {
         const nisStr = String(s.nis || "").trim();
@@ -2095,7 +1986,6 @@
 
     // --- AKSI POST KE GOOGLE APPS SCRIPT ---
     async function aksiTopup(id_topup, status) {
-      seenTopupAlertIds.add(String(id_topup || "").trim());
       try {
         const res = await fetch(GAS_WEB_APP_URL, {
           method: "POST",
@@ -2369,9 +2259,9 @@
 
       document.getElementById("strukAdminRows").innerHTML = (data.detailRows || [])
         .map(r => `
-          <div class="flex justify-between items-start gap-2">
-            <span class="text-slate-500 shrink-0">${r.label}</span>
-            <span class="font-bold text-slate-900 text-right">${r.val}</span>
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
+            <span style="flex-shrink:0;">${r.label}</span>
+            <strong style="text-align:right; word-break:break-word;">${r.val}</strong>
           </div>
         `)
         .join("");
@@ -2380,10 +2270,10 @@
       if (data.saldoAkhir !== null) {
         document.getElementById("strukAdminSaldo").textContent = data.saldoAkhir;
         saldoRow.classList.remove("hidden");
-        saldoRow.classList.add("flex");
+        saldoRow.style.display = "flex";
       } else {
         saldoRow.classList.add("hidden");
-        saldoRow.classList.remove("flex");
+        saldoRow.style.display = "none";
       }
 
       const m = document.getElementById("modalStrukAdmin");
@@ -2397,118 +2287,62 @@
       m.classList.remove("flex");
     }
 
-    function cetakStrukAdmin() {
-      const content = document.getElementById("strukAdminPrintArea")?.innerHTML || "";
-      const win = window.open("", "_blank", "width=360,height=640");
-      if (!win) {
-        window.print();
+    async function cetakStrukAdmin() {
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (_) {}
+      }
+      window.print();
+    }
+
+    async function unduhStrukPng() {
+      const area = document.getElementById("print-area");
+      const btn = document.getElementById("btnUnduhPngStruk");
+      if (!area) return;
+      if (typeof html2canvas === "undefined") {
+        alert("Library html2canvas belum termuat. Periksa koneksi internet.");
         return;
       }
-      win.document.write(`
-<!DOCTYPE html>
-        <html>
-        <head>
-          <meta charset="UTF-8" />
-          <title>Cetak Struk Sangu Pecil</title>
-          <link rel="preconnect" href="https://fonts.googleapis.com">
-          <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-          <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&family=Geist+Mono:wght@400;700&display=swap" rel="stylesheet">
-          <style>
-            @font-face {
-              font-family: 'CutePunch';
-              src: url('https://raw.githubusercontent.com/sohadstudio/Assets/main/cutepunch.woff2') format('woff2');
-              font-weight: normal;
-              font-style: normal;
-              font-display: swap;
-            }
-            @page {
-              size: 58mm auto;
-              margin: 2mm;
-            }
-            * {
-              box-sizing: border-box;
-            }
-            body {
-              width: 54mm;
-              margin: 0 auto;
-              padding: 3px;
-              font-family: 'Geist', Arial, sans-serif;
-              color: #0f172a;
-              font-size: 8px;
-              line-height: 1.3;
-              background: #ffffff;
-            }
-            body * {
-              font-size: inherit;
-              line-height: inherit;
-            }
-            .font-mono {
-              font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            }
-            .font-cutepunch {
-              font-family: 'CutePunch', Arial, sans-serif;
-              font-size: 15px;
-              font-weight: 700;
-              letter-spacing: 0.3px;
-            }
-            .text-center { text-align: center; }
-            .text-right { text-align: right; }
-            .font-bold, .font-extrabold { font-weight: 700; }
-            .hidden { display: none !important; }
-            .flex {
-              display: flex;
-              justify-content: space-between;
-              align-items: flex-start;
-              gap: 4px;
-              margin-bottom: 2px;
-            }
-            .grid {
-              display: grid;
-              grid-template-columns: 1.35fr 0.65fr;
-              gap: 2px 4px;
-              margin-bottom: 4px;
-            }
-            #strukAdminTanggal {
-              white-space: nowrap;
-            }
-            .col-span-2 {
-              grid-column: span 2;
-            }
-            .space-y-3 > * + *, .space-y-1 > * + * {
-              margin-top: 3px;
-            }
-            .border-b {
-              border-bottom: 1px dashed #94a3b8;
-              padding-bottom: 4px;
-              margin-bottom: 4px;
-            }
-            .border-t {
-              border-top: 1px dashed #94a3b8;
-              padding-top: 4px;
-              margin-top: 4px;
-            }
-            img {
-              display: none;
-            }
-          </style>
-        </head>
-        <body>
-          ${content}
-          <script>
-            (async function () {
-              if (document.fonts && document.fonts.ready) {
-                await document.fonts.ready;
-              }
-              setTimeout(function () {
-                window.print();
-                window.close();
-              }, 200);
-            })();
-          <\/script>
-        </body>
-        </html>
-      `);
-      win.document.close();
+
+      const origHtml = btn ? btn.innerHTML : "";
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin text-[11px]"></i><span>Memproses...</span>`;
+      }
+
+      try {
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+        const imgs = Array.from(area.querySelectorAll("img"));
+        await Promise.all(
+          imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => {
+            img.addEventListener("load", res, { once: true });
+            img.addEventListener("error", res, { once: true });
+          }))
+        );
+
+        const canvas = await html2canvas(area, {
+          scale: 4,
+          backgroundColor: "#ffffff",
+          useCORS: true,
+          allowTaint: false,
+          logging: false
+        });
+
+        const trxId = (document.getElementById("strukAdminId")?.textContent || "struk")
+          .replace(/[^a-zA-Z0-9_-]/g, "_");
+        const link = document.createElement("a");
+        link.download = `Struk-${trxId}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      } catch (err) {
+        alert("Gagal membuat gambar PNG struk. Pastikan koneksi internet aktif dan coba lagi.");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
+      }
     }
 
     function openSantriModal() {
