@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#146c49" />
-  <title>Transaksi SiPecil</title>
+  <title>Transaksi</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500;600;700;800&family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -25,7 +25,9 @@
       } catch (_) {}
 
       if (!fromKasirPage && !hasStoredSession) {
-        window.location.replace('kasir.html');
+        if (window.location.protocol !== 'blob:' && window.location.protocol !== 'data:') {
+          window.location.replace('kasir.html');
+        }
       }
     })();
   </script>
@@ -151,11 +153,6 @@
 
     .header-status-pill:active {
       transform: scale(0.96);
-    }
-
-    .header-status-pill:disabled {
-      opacity: 0.7;
-      cursor: not-allowed;
     }
 
     /* ================= CONTAINER UTAMA ================= */
@@ -450,12 +447,6 @@
       box-shadow: 0 0 0 3px rgba(27, 122, 88, 0.14);
     }
 
-    .f-input[readonly] {
-      background: #f1f5f9;
-      font-weight: 800;
-      color: var(--green-dark);
-    }
-
     .type-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -468,13 +459,14 @@
       border: 1.5px solid var(--line);
       background: #ffffff;
       color: var(--ink);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      text-align: center;
       gap: 5px;
       transition: all 0.15s ease;
     }
@@ -488,30 +480,6 @@
       background: var(--green-dark);
       color: #ffffff;
       border-color: var(--green-dark);
-    }
-
-    .quick-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .chip-amt {
-      padding: 6px 11px;
-      border-radius: 999px;
-      border: 1px solid #d1d5db;
-      background: #ffffff;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--ink);
-      cursor: pointer;
-    }
-
-    .chip-amt:hover {
-      border-color: var(--green-main);
-      background: var(--green-soft);
-      color: var(--green-dark);
     }
 
     .btn-primary {
@@ -559,159 +527,6 @@
       background: var(--green-soft);
       color: var(--green-dark);
       border: 1px solid var(--green-border);
-    }
-
-    /* ================= PANEL SYAHRIAH & SETOR ADMIN ================= */
-    .kas-panel {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .kas-panel-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .kas-tarif-badge {
-      background: var(--blue-soft);
-      color: var(--blue);
-      border: 1px solid #bfdbfe;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .kas-bulan-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 7px;
-      max-height: 230px;
-      overflow-y: auto;
-    }
-
-    .kas-bulan-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding: 8px 9px;
-      border-radius: 11px;
-      border: 1.5px solid var(--line);
-      background: #ffffff;
-      cursor: pointer;
-      min-width: 0;
-    }
-
-    .kas-bulan-item.selected {
-      border-color: var(--green-main);
-      background: var(--green-soft);
-    }
-
-    .kas-bulan-item.lunas {
-      background: #f1f5f9;
-      border-color: #cbd5e1;
-      opacity: 0.85;
-      cursor: default;
-    }
-
-    .kas-bulan-left {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      min-width: 0;
-    }
-
-    .kas-bulan-left input[type="checkbox"] {
-      width: 15px;
-      height: 15px;
-      accent-color: var(--green-main);
-      flex-shrink: 0;
-    }
-
-    .kas-bulan-title {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--ink);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .kas-bulan-sub {
-      font-size: 10.5px;
-      color: var(--muted);
-    }
-
-    .kas-status-tag {
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-      flex-shrink: 0;
-    }
-
-    .kas-status-tag.belum {
-      background: var(--warn-soft);
-      color: var(--warn);
-    }
-
-    .kas-status-tag.lunas {
-      background: #dcfce7;
-      color: #166534;
-    }
-
-    .metode-kas-row {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 7px;
-    }
-
-    .metode-btn {
-      padding: 9px 10px;
-      border-radius: 11px;
-      border: 1.5px solid var(--line);
-      background: #ffffff;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--ink);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .metode-btn.active {
-      background: var(--green-main);
-      color: #ffffff;
-      border-color: var(--green-main);
-    }
-
-    .kas-summary-box {
-      background: #ffffff;
-      border: 1px solid var(--line);
-      border-radius: 11px;
-      padding: 9px 11px;
-      font-size: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .kas-summary-line {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
     }
 
     .notice-box {
@@ -768,7 +583,7 @@
 
     .tx-badge.in { background: var(--green-soft); color: var(--green-dark); }
     .tx-badge.out { background: var(--danger-soft); color: var(--danger); }
-    .tx-badge.kas { background: var(--blue-soft); color: var(--blue); }
+    .tx-badge.lain { background: var(--blue-soft); color: var(--blue); }
 
     .row-title {
       font-size: 13px;
@@ -987,7 +802,15 @@
       font-size: 12.5px;
     }
 
-    .nota-brand-title { text-align: center; font-size: 16px; font-weight: 800; }
+    .nota-brand-logo {
+      display: block;
+      max-height: 44px;
+      max-width: 170px;
+      width: auto;
+      margin: 0 auto 6px;
+      object-fit: contain;
+    }
+
     .nota-brand-sub { text-align: center; font-size: 11px; color: var(--muted); }
     .nota-ponpes-name { text-align: center; font-size: 12px; font-weight: 800; margin-top: 3px; }
     .nota-dash { border-top: 1px dashed #94a3b8; margin: 10px 0; }
@@ -1056,7 +879,6 @@
     }
 
     @media (max-width: 420px) {
-      .kas-bulan-grid { grid-template-columns: 1fr; }
       .header-status-pill { padding: 5px 10px; font-size: 10px; }
     }
 
@@ -1084,23 +906,20 @@
     }
   </style>
 </head>
-  <body>
+<body>
 
-  <!-- ================= STICKY TOP HEADER (LOGO PUTIH + GANTI SANTRI + REFRESH) ================= -->
+  <!-- ================= STICKY TOP HEADER (LOGO PUTIH + GANTI SANTRI) ================= -->
   <div class="sticky-header-wrap">
     <header class="top-header">
       <img
         class="header-brand-logo"
-        src="https://raw.githubusercontent.com/sohadstudio/sangusipecil.erka/main/Kasir%20SiPecil%20Putih.png"
-        alt="Sangu Pecil"
+        src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/kasirputih.png"
+        alt="Kasir SiPecil"
       />
       <div class="header-actions">
         <a href="kasir.html" id="btnGantiSantri" class="header-status-pill ghost" title="Pilih santri lain">
           GANTI SANTRI
         </a>
-        <button type="button" id="btnReloadAll" class="header-status-pill" title="Sinkronisasi database">
-          REFRESH
-        </button>
       </div>
     </header>
   </div>
@@ -1121,7 +940,7 @@
     </div>
   </section>
 
-  <!-- ================= DASHBOARD KASIR SANGU PECIL ================= -->
+  <!-- ================= DASHBOARD KASIR SANGU SIPECIL ================= -->
   <main id="kasirDashboard" class="kasir-container">
 
     <!-- TAB 1: BERANDA KASIR -->
@@ -1129,7 +948,7 @@
       <!-- SAPAAN KASIR & STATUS SANTRI -->
       <div class="sapaan-bar">
         <div class="greet-text-wrap">
-          <div class="greet-sub">Kasir ATM Santri • PPS. NU Raden Keunyeup</div>
+          <div id="greetingWaktu" class="greet-sub">Selamat datang</div>
           <div id="santriNamaHeader" class="greet-name">Memuat data...</div>
         </div>
         <span id="santriStatusBadge" class="status-pill-mini">AKTIF</span>
@@ -1143,10 +962,10 @@
               <i class="fa-solid fa-user"></i> Nama Santri:
             </div>
             <div id="santriNama" class="hero-santri-name">-</div>
-            <div id="santriMetaLine" class="hero-santri-meta">NIS: - • Kamar: - • Kelas: -</div>
+            <div id="santriMetaLine" class="hero-santri-meta"><i class="fa-solid fa-id-card"></i> ID SiPecil: - &nbsp;•&nbsp; <i class="fa-solid fa-graduation-cap"></i> Kelas: -</div>
 
             <div class="hero-saldo-label">
-              <i class="fa-solid fa-wallet"></i> Saldo Sangu Pecil
+              <i class="fa-solid fa-wallet"></i> Saldo Sangu SiPecil
             </div>
             <div id="valSaldo" class="hero-saldo-amount">Rp 0</div>
           </div>
@@ -1173,10 +992,10 @@
         </div>
       </div>
 
-      <!-- INPUT TRANSAKSI SANTRI -->
+      <!-- INPUT TRANSAKSI -->
       <div id="cardInputTransaksi" class="section-card">
         <div class="section-head">
-          <span class="section-title"><i class="fa-solid fa-cash-register" style="color:var(--green-main);"></i> Input Transaksi Santri</span>
+          <span class="section-title"><i class="fa-solid fa-cash-register" style="color:var(--green-main);"></i> Input Transaksi</span>
         </div>
 
         <div id="kasirAlert" class="alert-box ok hidden"></div>
@@ -1193,59 +1012,21 @@
                 <i class="fa-solid fa-piggy-bank"></i>
                 <span>Setor Tunai</span>
               </button>
-              <button type="button" class="type-btn" data-jenis="BAYAR SYAHRIAH">
-                <i class="fa-solid fa-calendar-check"></i>
-                <span>Bayar Syahriah</span>
+              <button type="button" class="type-btn" data-jenis="PEMBAYARAN LAINNYA">
+                <i class="fa-solid fa-receipt"></i>
+                <span>Pembayaran Lainnya</span>
               </button>
-            </div>
-          </div>
-
-          <div id="bayarKasPanel" class="kas-panel hidden">
-            <div class="kas-panel-head">
-              <span class="f-label" style="margin:0;"><i class="fa-solid fa-list-check"></i> Pilih Bulan Syahriah</span>
-              <span id="kasTarifBadge" class="kas-tarif-badge">Nominal: Rp 25.000 / bln</span>
-            </div>
-
-            <div id="kasBulanList" class="kas-bulan-grid"></div>
-
-            <div>
-              <label class="f-label">Metode Pembayaran Syahriah</label>
-              <div class="metode-kas-row">
-                <button type="button" class="metode-btn active" data-metode="POTONG SALDO">
-                  <i class="fa-solid fa-wallet"></i> Potong Saldo
-                </button>
-                <button type="button" class="metode-btn" data-metode="CASH">
-                  <i class="fa-solid fa-money-bill-wave"></i> Cash
-                </button>
-              </div>
-              <div id="metodeKasNote" class="row-sub" style="margin-top:6px;"></div>
-            </div>
-
-            <div class="kas-summary-box">
-              <div class="kas-summary-line">
-                <span class="row-sub" style="margin:0;">Bulan dipilih:</span>
-                <strong id="kasBulanTerpilihText">Belum ada bulan dipilih</strong>
-              </div>
-              <div class="kas-summary-line">
-                <span class="row-sub" style="margin:0;">Total Tagihan:</span>
-                <strong id="kasTotalTagihanText" style="color:var(--green-dark);">Rp 0</strong>
-              </div>
             </div>
           </div>
 
           <div id="nominalFieldGroup" class="f-group">
             <label id="labelNominalTrx" for="inputNominal" class="f-label">Nominal Transaksi (Rp)</label>
-            <input type="number" id="inputNominal" class="f-input" placeholder="Masukkan nominal" min="0" step="500" />
-            <div id="quickAmountsBox" class="quick-chips"></div>
+            <input type="number" id="inputNominal" class="f-input" placeholder="Masukkan nominal uang" min="0" step="500" />
           </div>
 
-          <div id="setorAdminNotice" class="notice-box hidden">
-            <div>Biaya admin setor tunai: <strong>Rp 2.500</strong> per kelipatan Rp 50.000.</div>
-            <div id="setorAdminCalc" class="hidden">
-              <div class="calc-line"><span>Nominal Setor:</span><strong id="calcNominalSetor">Rp 0</strong></div>
-              <div class="calc-line"><span>Biaya Admin:</span><strong id="calcBiayaAdmin">Rp 0</strong></div>
-              <div class="calc-line"><span>Saldo Masuk Bersih:</span><strong id="calcSaldoMasuk">Rp 0</strong></div>
-            </div>
+          <div id="keteranganFieldGroup" class="f-group hidden">
+            <label for="inputKeterangan" class="f-label">Keterangan Pembayaran *</label>
+            <input type="text" id="inputKeterangan" class="f-input" placeholder="Contoh: Beli kitab, seragam, iuran kegiatan..." />
           </div>
 
           <div class="f-group">
@@ -1299,7 +1080,7 @@
   <div id="pinModal" class="struk-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
     <div class="pin-modal-box">
       <div class="pin-modal-head">
-        <span id="pinModalTitle" class="pin-modal-title"><i class="fa-solid fa-lock"></i> Verifikasi PIN Santri</span>
+        <span id="pinModalTitle" class="pin-modal-title"><i class="fa-solid fa-lock"></i> Verifikasi PIN SiPecil</span>
         <button type="button" id="btnClosePinModal" class="btn-close-pin" title="Batal">
           <i class="fa-solid fa-xmark"></i>
         </button>
@@ -1308,14 +1089,14 @@
       <div id="pinModalAlert" class="alert-box err hidden"></div>
       <form id="pinVerifyForm" style="display:flex; flex-direction:column; gap:12px;">
         <div>
-          <label for="inputPinSantri" class="f-label">Masukkan PIN Santri</label>
+          <label for="inputPinSantri" class="f-label">Masukkan PIN SiPecil</label>
           <input
             type="password"
             id="inputPinSantri"
             class="pin-input-field"
             inputmode="numeric"
             maxlength="8"
-            placeholder="••••••"
+            placeholder="••••"
             autocomplete="off"
             required
           />
@@ -1347,11 +1128,11 @@
       <div id="strukContent" class="nota-paper"></div>
     </div>
   </div>
-    <script>
+
+  <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx3crwrA0u390sqqQpeE5j4goxj3bGCE4dLbK_IA-F2g0wdsvX9AWEJOhPnbv2ka3R5/exec';
     const SANTRI_SESSION_KEY = 'sangu_pecil_transaksi_santri_v1';
 
-    const DEFAULT_KAS_TARIF = 25000;
     const HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
     const BULAN_ID = [
       'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -1373,13 +1154,20 @@
     };
 
     let santriList = [];
-    let allKasBulananRows = [];
     let selectedSantri = null;
     let selectedJenis = 'TARIK TUNAI';
-    let selectedMetodeKas = 'POTONG SALDO';
-    let selectedKasKeys = [];
     let riwayatData = [];
     let pendingTrxContext = null;
+
+    function updateGreetingByTime() {
+      const jam = new Date().getHours();
+      let sapaan = 'Selamat malam';
+      if (jam >= 4 && jam < 11) sapaan = 'Selamat pagi';
+      else if (jam >= 11 && jam < 15) sapaan = 'Selamat siang';
+      else if (jam >= 15 && jam < 18) sapaan = 'Selamat sore';
+      const el = document.getElementById('greetingWaktu');
+      if (el) el.textContent = sapaan;
+    }
 
     function switchTab(target) {
       document.querySelectorAll('.nav-btn').forEach(b => {
@@ -1395,11 +1183,24 @@
       document.querySelectorAll('.type-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.jenis === jenis);
       });
-      if (selectedJenis !== 'BAYAR SYAHRIAH') {
-        document.getElementById('inputNominal').value = '';
+
+      const ketGroup = document.getElementById('keteranganFieldGroup');
+      const labelNominal = document.getElementById('labelNominalTrx');
+      const isLainnya = selectedJenis === 'PEMBAYARAN LAINNYA';
+
+      ketGroup.classList.toggle('hidden', !isLainnya);
+      if (isLainnya) {
+        labelNominal.textContent = 'Nominal Uang (Rp)';
+      } else if (selectedJenis === 'SETOR TUNAI') {
+        labelNominal.textContent = 'Nominal Setor Tunai (Rp)';
+      } else {
+        labelNominal.textContent = 'Nominal Transaksi (Rp)';
       }
-      renderQuickAmounts();
-      renderBayarKasPanel();
+
+      document.getElementById('inputNominal').value = '';
+      if (!isLainnya) {
+        document.getElementById('inputKeterangan').value = '';
+      }
       updateSetorAdminPreview();
     }
 
@@ -1480,24 +1281,16 @@
       return isNaN(fallbackDate.getTime()) ? null : fallbackDate;
     }
 
-    // Format lengkap: Senin, 7 Desember 2026
     function formatTanggalLengkap(rawVal) {
       const d = parseFlexibleDate(rawVal) || new Date();
-      const hari = HARI_ID[d.getDay()];
-      const tgl = d.getDate();
-      const bulan = BULAN_ID[d.getMonth()];
-      const tahun = d.getFullYear();
-      return `${hari}, ${tgl} ${bulan} ${tahun}`;
+      return `${HARI_ID[d.getDay()]}, ${d.getDate()} ${BULAN_ID[d.getMonth()]} ${d.getFullYear()}`;
     }
 
-    // Format khusus Nota dengan hari: Senin, 7/12/2026
     function formatTanggalNota(rawVal) {
       const d = parseFlexibleDate(rawVal) || new Date();
-      const hari = HARI_ID[d.getDay()];
-      return `${hari}, ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+      return `${HARI_ID[d.getDay()]}, ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
     }
 
-    // Jam polos: 06.35
     function formatJamPolos(rawVal) {
       const str = String(rawVal || '').trim();
       const jamMatch = str.match(/\(?\b(\d{1,2})[:.](\d{2})(?::\d{2})?\s*(?:WIB|WITA|WIT)?\)?/i);
@@ -1512,12 +1305,10 @@
       return `${String(now.getHours()).padStart(2, '0')}.${String(now.getMinutes()).padStart(2, '0')}`;
     }
 
-    // Jam dengan WIB: 06.35 WIB
     function formatJamWib(rawVal) {
       return `${formatJamPolos(rawVal)} WIB`;
     }
 
-    // Jam dengan kurung & WIB: (06.35 WIB)
     function formatJamKurungWib(rawVal) {
       return `(${formatJamWib(rawVal)})`;
     }
@@ -1527,347 +1318,15 @@
       return `${formatTanggalLengkap(now)} ${formatJamKurungWib(now)}`;
     }
 
-    function buildKasKey(tahun, bulan) {
-      return `${String(tahun || '').trim()}|${String(bulan || '').trim().toLowerCase()}`;
-    }
-
-    function bersihkanItemBulanKas(rawItem) {
-      if (rawItem instanceof Date && !isNaN(rawItem.getTime())) {
-        return `${BULAN_ID[rawItem.getMonth()]} ${rawItem.getFullYear()}`;
-      }
-
-      let clean = String(rawItem || '').trim();
-      if (!clean) return '';
-
-      clean = clean
-        .replace(/\([^)]*\)/g, ' ')
-        .replace(/\b(?:Waktu\s+Indonesia\s+(?:Barat|Tengah|Timur)|WIB|WITA|WIT|GMT[+-]\d{2,4}|UTC[+-]\d{2,4})\b/gi, ' ')
-        .replace(/\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),?\s+/gi, '')
-        .replace(/\s{2,}/g, ' ')
-        .trim();
-
-      const jsDateMatch = clean.match(/^([A-Za-z]{3,12})\s+\d{1,2}\s+(\d{4})(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?$/i);
-      if (jsDateMatch) {
-        const monIdx = BULAN_EN_MAP[jsDateMatch[1].toLowerCase()];
-        const year = jsDateMatch[2];
-        if (monIdx !== undefined) return `${BULAN_ID[monIdx]} ${year}`;
-        return `${jsDateMatch[1]} ${year}`;
-      }
-
-      const isoDateMatch = clean.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s].*)?$/);
-      if (isoDateMatch) {
-        const year = isoDateMatch[1];
-        const monIdx = Number(isoDateMatch[2]) - 1;
-        if (monIdx >= 0 && monIdx < 12) return `${BULAN_ID[monIdx]} ${year}`;
-      }
-
-      const slashDateMatch = clean.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+.*)?$/);
-      if (slashDateMatch) {
-        const monIdx = Number(slashDateMatch[2]) - 1;
-        const year = slashDateMatch[3];
-        if (monIdx >= 0 && monIdx < 12) return `${BULAN_ID[monIdx]} ${year}`;
-      }
-
-      const indoMonthYearMatch = clean.match(/^([A-Za-z]+)(?:\s+\d{1,2})?\s+(\d{4})$/i);
-      if (indoMonthYearMatch) {
-        const rawMonth = indoMonthYearMatch[1].toLowerCase();
-        const year = indoMonthYearMatch[2];
-        const monIdx = BULAN_EN_MAP[rawMonth];
-        if (monIdx !== undefined) return `${BULAN_ID[monIdx]} ${year}`;
-        return `${indoMonthYearMatch[1]} ${year}`;
-      }
-
-      const currentYear = String(new Date().getFullYear());
-      const monOnlyIdx = BULAN_EN_MAP[clean.toLowerCase()];
-      if (monOnlyIdx !== undefined) return `${BULAN_ID[monOnlyIdx]} ${currentYear}`;
-      if (/\b\d{4}\b/.test(clean)) return clean;
-      return `${clean} ${currentYear}`;
-    }
-
-    function formatKasLabel(bulan, tahun) {
-      const blnBersih = bersihkanItemBulanKas(bulan);
-      const blnTanpaTahun = blnBersih.replace(/\s+\d{4}$/, '').trim();
-      const thn = String(tahun || '').trim();
-      if (!blnTanpaTahun) return bersihkanItemBulanKas(thn);
-      if (!thn) return blnBersih;
-      return blnTanpaTahun.toLowerCase().includes(thn.toLowerCase()) ? `${blnTanpaTahun} ${thn}` : `${blnTanpaTahun} ${thn}`;
-    }
-
-    function parseBulanArray(rawVal) {
-      if (!rawVal) return [];
-      if (Array.isArray(rawVal)) return rawVal.map(x => String(x || '').trim()).filter(Boolean);
-      const str = String(rawVal).trim();
-      if (!str) return [];
-      try {
-        const parsed = JSON.parse(str);
-        if (Array.isArray(parsed)) return parsed.map(x => String(x || '').trim()).filter(Boolean);
-      } catch (_) {}
-      return str.split(/[,;|]+/).map(x => x.trim()).filter(Boolean);
-    }
-
-    function formatBulanKasDisplay(rawBulanKas) {
-      if (!rawBulanKas) return '-';
-      const str = String(rawBulanKas).trim();
-
-      if (/\b(?:GMT|UTC|\(Western Indonesia Time\)|\(WIB\))\b/i.test(str) && str.includes(',')) {
-        const parts = str
-          .split(/\b(?:GMT[+-]\d{2,4}|UTC[+-]\d{2,4}|\([^)]*\))\s*,?\s*/gi)
-          .map(s => s.trim())
-          .filter(Boolean);
-        if (parts.length > 1) {
-          return parts.map(bersihkanItemBulanKas).filter(Boolean).join(', ');
-        }
-      }
-
-      const arr = parseBulanArray(rawBulanKas);
-      if (!arr.length) return '-';
-      return arr.map(bersihkanItemBulanKas).filter(Boolean).join(', ');
-    }
-
-    function isLunasStatus(st) {
-      const u = String(st || '').toUpperCase().trim();
-      return u === 'LUNAS' || u === 'SUDAH' || u === 'TERBAYAR' || u === 'PAID';
-    }
-
-    function getKasInfoSantri(s) {
-      if (!s) return { tarif: DEFAULT_KAS_TARIF, allItems: [], belumItems: [] };
-
-      const nisStr = String(s.nis || '').trim();
-      const tarifDefault = parseRupiahNumber(
-        s.tarif_kas || s.nominal_kas || s.kas_bulanan || s.biaya_kas || DEFAULT_KAS_TARIF
-      ) || DEFAULT_KAS_TARIF;
-
-      const rowsDariSheet = allKasBulananRows.filter(r => String(r.nis || '').trim() === nisStr);
-      if (rowsDariSheet.length > 0) {
-        const items = rowsDariSheet.map(r => {
-          const tahun = String(r.tahun || '').trim();
-          const bulan = String(r.bulan || '').trim();
-          const nominal = parseRupiahNumber(r.nominal) || tarifDefault;
-          const lunas = isLunasStatus(r.status);
-          return {
-            key: r.key || buildKasKey(tahun, bulan),
-            bulan,
-            tahun,
-            nominal,
-            status: lunas ? 'LUNAS' : 'BELUM',
-            label: r.label ? bersihkanItemBulanKas(r.label) : formatKasLabel(bulan, tahun)
-          };
-        });
-        const tarifAktif = (items.find(x => x.nominal > 0) || {}).nominal || tarifDefault;
-        return { tarif: tarifAktif, allItems: items, belumItems: items.filter(x => x.status !== 'LUNAS') };
-      }
-
-      if (Array.isArray(s.kas_tagihan) && s.kas_tagihan.length > 0) {
-        const items = s.kas_tagihan.map(item => {
-          const tahun = String(item.tahun || '').trim();
-          const bulan = String(item.bulan || '').trim();
-          const nominal = parseRupiahNumber(item.nominal) || tarifDefault;
-          const lunas = isLunasStatus(item.status);
-          return {
-            key: item.key || buildKasKey(tahun, bulan),
-            bulan,
-            tahun,
-            nominal,
-            status: lunas ? 'LUNAS' : 'BELUM',
-            label: item.label ? bersihkanItemBulanKas(item.label) : formatKasLabel(bulan, tahun)
-          };
-        });
-        const tarifAktif = (items.find(x => x.nominal > 0) || {}).nominal || tarifDefault;
-        return { tarif: tarifAktif, allItems: items, belumItems: items.filter(x => x.status !== 'LUNAS') };
-      }
-
-      const currentYear = String(new Date().getFullYear());
-      const belumArr = parseBulanArray(s.kas_belum_bayar || []);
-      const lunasArr = parseBulanArray(s.kas_terbayar || []);
-
-      const items = [
-        ...lunasArr.map(str => {
-          const m = str.match(/^(.*?)\s+(\d{4})$/);
-          const bulan = m ? m[1].trim() : str;
-          const tahun = m ? m[2].trim() : currentYear;
-          return { key: buildKasKey(tahun, bulan), bulan, tahun, nominal: tarifDefault, status: 'LUNAS', label: formatKasLabel(bulan, tahun) };
-        }),
-        ...belumArr.map(str => {
-          const m = str.match(/^(.*?)\s+(\d{4})$/);
-          const bulan = m ? m[1].trim() : str;
-          const tahun = m ? m[2].trim() : currentYear;
-          return { key: buildKasKey(tahun, bulan), bulan, tahun, nominal: tarifDefault, status: 'BELUM', label: formatKasLabel(bulan, tahun) };
-        })
-      ];
-
-      return { tarif: tarifDefault, allItems: items, belumItems: items.filter(x => x.status !== 'LUNAS') };
-    }
-
-    function renderBayarKasPanel() {
-      const panel = document.getElementById('bayarKasPanel');
-      const nominalGroup = document.getElementById('nominalFieldGroup');
-      const inputNominal = document.getElementById('inputNominal');
-      const labelNominal = document.getElementById('labelNominalTrx');
-
-      if (selectedJenis !== 'BAYAR SYAHRIAH') {
-        panel.classList.add('hidden');
-        nominalGroup.classList.remove('hidden');
-        labelNominal.textContent = 'Nominal Transaksi (Rp)';
-        inputNominal.readOnly = false;
-        return;
-      }
-
-      panel.classList.remove('hidden');
-      nominalGroup.classList.remove('hidden');
-      labelNominal.textContent = 'Total Nominal Bayar Syahriah (Rp)';
-      inputNominal.readOnly = true;
-
-      const { tarif, allItems, belumItems } = getKasInfoSantri(selectedSantri);
-      document.getElementById('kasTarifBadge').textContent = `Nominal: ${formatRp(tarif)} / bln`;
-
-      const validBelumKeys = new Set(belumItems.map(it => it.key));
-      selectedKasKeys = selectedKasKeys.filter(k => validBelumKeys.has(k));
-
-      const listEl = document.getElementById('kasBulanList');
-      if (!allItems.length) {
-        listEl.innerHTML = '<div class="row-sub" style="grid-column:1/-1; text-align:center; padding:10px;">Data syahriah bulanan santri belum tersedia.</div>';
-        selectedKasKeys = [];
-        syncKasSelectionSummary(belumItems);
-        return;
-      }
-
-      listEl.innerHTML = allItems.map((item) => {
-        const isLunas = item.status === 'LUNAS';
-        const isChecked = !isLunas && selectedKasKeys.includes(item.key);
-        const cls = isLunas ? 'kas-bulan-item lunas' : `kas-bulan-item ${isChecked ? 'selected' : ''}`;
-        const tagText = isLunas ? 'Lunas' : 'Belum';
-        const tagCls = isLunas ? 'kas-status-tag lunas' : 'kas-status-tag belum';
-
-        return `
-          <label class="${cls}" data-kas-key="${item.key}">
-            <span class="kas-bulan-left">
-              <input type="checkbox" ${isChecked ? 'checked' : ''} ${isLunas ? 'disabled' : ''} />
-              <span style="min-width:0;">
-                <div class="kas-bulan-title">${item.label}</div>
-                <div class="kas-bulan-sub">${formatRp(item.nominal)}</div>
-              </span>
-            </span>
-            <span class="${tagCls}">${tagText}</span>
-          </label>
-        `;
-      }).join('');
-
-      listEl.querySelectorAll('.kas-bulan-item:not(.lunas)').forEach((itemEl) => {
-        const checkbox = itemEl.querySelector('input[type="checkbox"]');
-        checkbox.addEventListener('change', () => {
-          const k = itemEl.dataset.kasKey;
-          if (checkbox.checked) {
-            if (!selectedKasKeys.includes(k)) selectedKasKeys.push(k);
-            itemEl.classList.add('selected');
-          } else {
-            selectedKasKeys = selectedKasKeys.filter(x => x !== k);
-            itemEl.classList.remove('selected');
-          }
-          syncKasSelectionSummary(belumItems);
-        });
-      });
-
-      syncKasSelectionSummary(belumItems);
-    }
-
-    function getSelectedKasObjects() {
-      const { belumItems } = getKasInfoSantri(selectedSantri);
-      return belumItems.filter(it => selectedKasKeys.includes(it.key));
-    }
-
-    function syncKasSelectionSummary(belumItemsCustom) {
-      const items = belumItemsCustom || getKasInfoSantri(selectedSantri).belumItems;
-      const terpilih = items.filter(it => selectedKasKeys.includes(it.key));
-      const totalKas = terpilih.reduce((sum, it) => sum + parseRupiahNumber(it.nominal), 0);
-
-      document.getElementById('kasBulanTerpilihText').textContent = terpilih.length
-        ? terpilih.map(it => it.label).join(', ')
-        : 'Belum ada bulan dipilih';
-      document.getElementById('kasTotalTagihanText').textContent = formatRp(totalKas);
-
-      if (selectedJenis === 'BAYAR SYAHRIAH') {
-        document.getElementById('inputNominal').value = totalKas > 0 ? totalKas : '';
-      }
-    }
-
-    function updateMetodeKasNote() {
-      const noteEl = document.getElementById('metodeKasNote');
-      if (!noteEl) return;
-      if (selectedMetodeKas === 'POTONG SALDO') {
-        noteEl.innerHTML = 'Potong Saldo mengurangi saldo santri, <strong>limit harian tidak terpotong</strong>.';
-      } else {
-        noteEl.innerHTML = 'Cash dibayar tunai ke kasir, <strong>saldo maupun limit harian tidak terpotong</strong>.';
-      }
-    }
-
     function hitungAdminSetor(nominal) {
       const nom = parseRupiahNumber(nominal);
       if (nom <= 0) return { nominalKotor: 0, biayaAdmin: 0, saldoBersih: 0 };
-      const kelipatan = Math.ceil(nom / 50000);
-      const biayaAdmin = kelipatan * 2500;
-      const saldoBersih = Math.max(0, nom - biayaAdmin);
-      return { nominalKotor: nom, biayaAdmin, saldoBersih };
-    }
-
-    function renderQuickAmounts() {
-      const box = document.getElementById('quickAmountsBox');
-      if (!box) return;
-
-      if (selectedJenis === 'BAYAR SYAHRIAH') {
-        box.innerHTML = '';
-        return;
-      }
-
-      let chips = [];
-      if (selectedJenis === 'TARIK TUNAI') {
-        const saldoSaatIni = selectedSantri ? parseRupiahNumber(selectedSantri.saldo) : 30000;
-        const limitHarian = selectedSantri ? parseRupiahNumber(selectedSantri.limit_harian) : 30000;
-        const sisaLimit = selectedSantri
-          ? (typeof selectedSantri.sisa_limit === 'number'
-              ? parseRupiahNumber(selectedSantri.sisa_limit)
-              : (limitHarian > 0 ? Math.min(saldoSaatIni, limitHarian) : saldoSaatIni))
-          : 30000;
-
-        const batasEfektif = Math.max(0, Math.min(sisaLimit, saldoSaatIni));
-        const maxKelipatan = Math.floor(batasEfektif / 5000) * 5000;
-
-        for (let amt = 5000; amt <= maxKelipatan; amt += 5000) {
-          chips.push(amt);
-        }
-      } else {
-        chips = [5000, 10000, 20000, 50000, 100000];
-      }
-
-      box.innerHTML = chips.length
-        ? chips.map(amt => `<button type="button" class="chip-amt" data-amt="${amt}">${formatRp(amt)}</button>`).join('')
-        : '<span class="row-sub">Sisa limit harian sudah habis atau saldo tidak mencukupi.</span>';
-
-      box.querySelectorAll('.chip-amt').forEach(chip => {
-        chip.addEventListener('click', () => {
-          document.getElementById('inputNominal').value = chip.dataset.amt;
-          updateSetorAdminPreview();
-        });
-      });
+      return { nominalKotor: nom, biayaAdmin: 0, saldoBersih: nom };
     }
 
     function updateSetorAdminPreview() {
       const box = document.getElementById('setorAdminNotice');
-      const calcBox = document.getElementById('setorAdminCalc');
-      if (selectedJenis !== 'SETOR TUNAI') {
-        box.classList.add('hidden');
-        return;
-      }
-      box.classList.remove('hidden');
-      const nom = parseRupiahNumber(document.getElementById('inputNominal').value);
-      if (nom <= 0) {
-        calcBox.classList.add('hidden');
-        return;
-      }
-      const { nominalKotor, biayaAdmin, saldoBersih } = hitungAdminSetor(nom);
-      document.getElementById('calcNominalSetor').textContent = formatRp(nominalKotor);
-      document.getElementById('calcBiayaAdmin').textContent = biayaAdmin > 0 ? `- ${formatRp(biayaAdmin)}` : 'Rp 0';
-      document.getElementById('calcSaldoMasuk').textContent = formatRp(saldoBersih);
-      calcBox.classList.remove('hidden');
+      if (box) box.classList.add('hidden');
     }
 
     function normalizeSantriRow(raw) {
@@ -1881,18 +1340,13 @@
         ...raw,
         nis: String(raw.nis || '').trim(),
         nama: String(raw.nama || '').trim(),
-        kamar: String(raw.kamar || '').trim(),
         kelas_sekolah: String(raw.kelas_sekolah || raw.kelas || '').trim(),
         limit_harian: limitHarian,
         sisa_limit: sisaLimit,
         saldo: saldo,
         pin: String(raw.pin || raw.pin_santri || raw.pin_kartu || '').trim(),
         status: String(raw.status || 'AKTIF').toUpperCase().trim(),
-        foto_url: String(raw.foto_url || '').trim(),
-        tarif_kas: parseRupiahNumber(raw.tarif_kas || raw.nominal_kas || raw.kas_bulanan || DEFAULT_KAS_TARIF) || DEFAULT_KAS_TARIF,
-        kas_tagihan: Array.isArray(raw.kas_tagihan) ? raw.kas_tagihan : null,
-        kas_belum_bayar: parseBulanArray(raw.kas_belum_bayar ?? raw.bulan_belum_bayar ?? raw.tunggakan_kas ?? raw.tagihan_kas ?? ''),
-        kas_terbayar: parseBulanArray(raw.kas_terbayar ?? raw.kas_lunas ?? raw.bulan_lunas ?? raw.bulan_terbayar ?? '')
+        foto_url: String(raw.foto_url || '').trim()
       };
     }
 
@@ -1978,7 +1432,7 @@
 
       document.getElementById('santriNamaHeader').textContent = s.nama || '-';
       document.getElementById('santriNama').textContent = s.nama || '-';
-      document.getElementById('santriMetaLine').textContent = `NIS: ${s.nis || '-'} • Kamar: ${s.kamar || '-'} • Kelas: ${s.kelas_sekolah || '-'}`;
+      document.getElementById('santriMetaLine').innerHTML = `<i class="fa-solid fa-id-card"></i> ID SiPecil: ${s.nis || '-'} &nbsp;•&nbsp; <i class="fa-solid fa-graduation-cap"></i> Kelas: ${s.kelas_sekolah || '-'}`;
 
       const badge = document.getElementById('santriStatusBadge');
       const st = String(s.status || 'AKTIF').toUpperCase();
@@ -1987,18 +1441,16 @@
 
       const saldo = parseRupiahNumber(s.saldo);
       const limitHarian = parseRupiahNumber(s.limit_harian);
+      const isLimitUnlimited = limitHarian === 0;
       const sisaLimit = typeof s.sisa_limit === 'number'
         ? s.sisa_limit
         : (limitHarian > 0 ? Math.min(saldo, limitHarian) : saldo);
 
       document.getElementById('valSaldo').textContent = formatRp(saldo);
-      document.getElementById('valLimit').textContent = formatRp(limitHarian);
-      document.getElementById('valSisaLimit').textContent = formatRp(sisaLimit);
+      document.getElementById('valLimit').textContent = isLimitUnlimited ? 'Unlimited' : formatRp(limitHarian);
+      document.getElementById('valSisaLimit').textContent = isLimitUnlimited ? 'Unlimited' : formatRp(sisaLimit);
 
-      renderQuickAmounts();
-      renderBayarKasPanel();
       updateSetorAdminPreview();
-      updateMetodeKasNote();
     }
 
     async function fetchSingleSantriByNis(nisTarget) {
@@ -2017,7 +1469,6 @@
         const resKasir = await fetch(`${SCRIPT_URL}?action=getKasirData${cacheBuster}`);
         const jsonKasir = await resKasir.json();
         if (jsonKasir && jsonKasir.ok) {
-          if (Array.isArray(jsonKasir.kas_bulanan)) allKasBulananRows = jsonKasir.kas_bulanan;
           if (Array.isArray(jsonKasir.santri_list) && jsonKasir.santri_list.length) {
             santriList = jsonKasir.santri_list.map(normalizeSantriRow);
           } else if (Array.isArray(jsonKasir.santri) && jsonKasir.santri.length) {
@@ -2033,7 +1484,6 @@
         const resAdmin = await fetch(`${SCRIPT_URL}?action=getAdminDashboard${cacheBuster}`);
         const jsonAdmin = await resAdmin.json();
         if (jsonAdmin && jsonAdmin.ok) {
-          if (Array.isArray(jsonAdmin.kas_bulanan)) allKasBulananRows = jsonAdmin.kas_bulanan;
           if (Array.isArray(jsonAdmin.santri) && jsonAdmin.santri.length) {
             santriList = jsonAdmin.santri.map(normalizeSantriRow);
           }
@@ -2044,19 +1494,20 @@
 
       return false;
     }
-      function isSetorType(jenis) {
+
+    function isSetorType(jenis) {
       return String(jenis || '').toUpperCase().includes('SETOR');
     }
 
-    function isKasType(jenis) {
+    function isLainnyaType(jenis) {
       const u = String(jenis || '').toUpperCase();
-      return u.includes('KAS') || u.includes('SYAHRIAH');
+      return u.includes('LAINNYA') || u.includes('PEMBAYARAN');
     }
 
     function formatJenisDisplay(jenis) {
       const u = String(jenis || '').toUpperCase();
       if (u.includes('SETOR')) return 'SETOR TUNAI';
-      if (u.includes('KAS') || u.includes('SYAHRIAH')) return 'BAYAR SYAHRIAH';
+      if (u.includes('LAINNYA') || u.includes('PEMBAYARAN')) return 'PEMBAYARAN LAINNYA';
       if (u.includes('TARIK')) return 'TARIK TUNAI';
       return jenis || 'TRANSAKSI';
     }
@@ -2066,7 +1517,7 @@
       const content = document.getElementById('strukContent');
 
       const isSetor = isSetorType(trx.jenis);
-      const isKas = isKasType(trx.jenis);
+      const isLainnya = isLainnyaType(trx.jenis);
       const jenisLabel = formatJenisDisplay(trx.jenis);
       const tgl = formatTanggalNota(trx.waktu);
       const jam = formatJamWib(trx.waktu);
@@ -2092,25 +1543,23 @@
         `
         : '';
 
-      const bulanKasStr = formatBulanKasDisplay(trx.bulan_kas);
-      const metodeBayarStr = String(trx.metode_bayar || 'POTONG SALDO').toUpperCase();
-      const potongSaldoKas = isKas && metodeBayarStr.includes('SALDO');
-
-      const rincianKasHtml = isKas
-        ? `
-          <div class="nota-row"><span>Bulan Syahriah</span><strong class="nota-row-val-right">${bulanKasStr}</strong></div>
-          <div class="nota-row"><span>Metode</span><span class="nota-row-val-right">${potongSaldoKas ? 'Potong Saldo' : 'Cash'}</span></div>
-        `
+      const ketStr = String(trx.keterangan || '').trim();
+      const rincianLainnyaHtml = isLainnya && ketStr
+        ? `<div class="nota-row"><span>Keterangan</span><strong class="nota-row-val-right">${ketStr}</strong></div>`
         : '';
 
-      const tandaNominal = isSetor ? '+' : (isKas && !potongSaldoKas ? '' : '-');
+      const tandaNominal = isSetor ? '+' : '-';
 
       content.innerHTML = `
-        <div class="nota-brand-title">Sangu Pecil</div>
-        <div class="nota-brand-sub">Layanan Keuangan &amp; Pembayaran Syahriah Santri</div>
+        <img
+          class="nota-brand-logo"
+          src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/logostruk.png"
+          alt="Sangu SiPecil"
+        />
+        <div class="nota-brand-sub">Layanan Keuangan &amp; Transaksi Harian SiPecil</div>
         <div class="nota-ponpes-name">PPS. NU Raden Keunyeup</div>
         <div class="nota-dash"></div>
-        <div class="nota-receipt-label">Bukti Transaksi Resmi Santri</div>
+        <div class="nota-receipt-label">Bukti Transaksi Resmi SiPecil</div>
         <div class="nota-trx-code">${trx.id_trx || '-'}</div>
         <div class="nota-dash"></div>
         <div class="nota-meta-grid">
@@ -2120,7 +1569,7 @@
           </div>
           <div class="nota-meta-right">
             <div>${labelSumberOrKasir}</div>
-            <div>NIS : <strong>${trx.nis || '-'}</strong></div>
+            <div>ID SiPecil : <strong>${trx.nis || '-'}</strong></div>
           </div>
         </div>
         <div class="nota-santri-box">
@@ -2130,15 +1579,15 @@
         <div class="nota-dash"></div>
         <div class="nota-item-title">${jenisLabel}</div>
         ${rincianSetorHtml}
-        ${rincianKasHtml}
+        ${rincianLainnyaHtml}
         <div class="nota-row">
-          <span>${isSetor ? 'Saldo Masuk' : (isKas ? 'Bayar Syahriah' : 'Penarikan')}</span>
+          <span>${isSetor ? 'Saldo Masuk' : (isLainnya ? 'Pembayaran' : 'Penarikan')}</span>
           <strong class="nota-row-val-right">${formatRp(nominalEfektif)}</strong>
         </div>
         <div class="nota-dash"></div>
         <div class="nota-row">
           <span>Jenis Layanan</span>
-          <span class="nota-row-val-right">${isSetor ? 'Setor Tunai' : (isKas ? 'Bayar Syahriah' : 'Tarik Tunai')}</span>
+          <span class="nota-row-val-right">${isSetor ? 'Setor Tunai' : (isLainnya ? 'Pembayaran Lainnya' : 'Tarik Tunai')}</span>
         </div>
         <div class="nota-row-bold">
           <span>Nominal</span>
@@ -2150,7 +1599,7 @@
         </div>
         <div class="nota-thanks">
           Terima kasih telah mempercayai
-          <span class="nota-thanks-brand">Sangu Pecil</span>
+          <span class="nota-thanks-brand">Sangu SiPecil</span>
         </div>
       `;
 
@@ -2171,8 +1620,8 @@
       alertEl.classList.add('hidden');
       inputPin.value = '';
 
-      const detailExtra = ctx.isKas
-        ? `<div>Bulan Syahriah: <strong>${ctx.bulanLabels.join(', ')}</strong></div>`
+      const detailExtra = ctx.isLainnya && ctx.keterangan
+        ? `<div>Keterangan: <strong>${ctx.keterangan}</strong></div>`
         : '';
 
       summaryEl.innerHTML = `
@@ -2204,20 +1653,19 @@
 
       const mapRow = (t, idx) => {
         const isSetor = isSetorType(t.jenis);
-        const isKas = isKasType(t.jenis);
+        const isLainnya = isLainnyaType(t.jenis);
         const jenisDisplay = formatJenisDisplay(t.jenis);
         const kasirBersih = bersihkanNamaKasir(t.petugas);
         const viaAplikasi = isSumberAplikasi(t.petugas);
         const labelPetugas = viaAplikasi
           ? `Sumber: ${kasirBersih}`
           : `Kasir: ${kasirBersih}`;
-        const badgeClass = isKas ? 'kas' : (isSetor ? 'in' : 'out');
-        const iconClass = isKas ? 'fa-calendar-check' : (isSetor ? 'fa-arrow-down' : 'fa-arrow-up');
-        const amountColor = isKas ? 'var(--blue)' : (isSetor ? 'var(--green-mid)' : 'var(--danger)');
+        const badgeClass = isLainnya ? 'lain' : (isSetor ? 'in' : 'out');
+        const iconClass = isLainnya ? 'fa-receipt' : (isSetor ? 'fa-arrow-down' : 'fa-arrow-up');
+        const amountColor = isLainnya ? 'var(--blue)' : (isSetor ? 'var(--green-mid)' : 'var(--danger)');
         const waktuLengkap = `${formatTanggalLengkap(t.waktu)} ${formatJamKurungWib(t.waktu)}`;
-        const bulanKasRapi = formatBulanKasDisplay(t.bulan_kas);
-        const extraKas = isKas ? ` • Bulan Syahriah: ${bulanKasRapi}` : '';
-        const tanda = isSetor ? '+' : (isKas && String(t.metode_bayar || '').toUpperCase().includes('CASH') ? '' : '-');
+        const extraKet = isLainnya && t.keterangan ? ` • ${t.keterangan}` : '';
+        const tanda = isSetor ? '+' : '-';
 
         return `
           <div class="list-row">
@@ -2227,7 +1675,7 @@
               </span>
               <div>
                 <div class="row-title">${t.nama || '-'} • ${jenisDisplay}</div>
-                <div class="row-sub">${waktuLengkap} • ${labelPetugas}${extraKas}</div>
+                <div class="row-sub">${waktuLengkap} • ${labelPetugas}${extraKet}</div>
               </div>
             </div>
             <div class="row-right">
@@ -2254,46 +1702,31 @@
     }
 
     async function fetchKasirData() {
-      const btnReload = document.getElementById('btnReloadAll');
-      if (btnReload) {
-        btnReload.disabled = true;
-        btnReload.textContent = 'MEMUAT...';
-      }
-
-      try {
-        const ok = await syncDatabaseFromSheets();
-        if (ok) {
-          if (selectedSantri) {
-            const updated = santriList.find(s => String(s.nis) === String(selectedSantri.nis));
-            if (updated) {
-              selectedSantri = { ...updated };
-              saveSantriSession(selectedSantri);
-              renderSantriBox(selectedSantri);
-            }
+      const ok = await syncDatabaseFromSheets();
+      if (ok) {
+        if (selectedSantri) {
+          const updated = santriList.find(s => String(s.nis) === String(selectedSantri.nis));
+          if (updated) {
+            selectedSantri = { ...updated };
+            saveSantriSession(selectedSantri);
+            renderSantriBox(selectedSantri);
           }
-          renderRiwayat();
         }
-      } finally {
-        if (btnReload) {
-          btnReload.disabled = false;
-          btnReload.textContent = 'REFRESH';
-        }
+        renderRiwayat();
       }
     }
 
     async function executeTransaksi(ctx, pinInput = '') {
       const {
         isTarik,
-        isKas,
-        potongSaldoKas,
+        isLainnya,
         saldoSaatIni,
         limitHarian,
         sisaLimit,
         nominalInput,
         nominalEfektif,
         biayaAdmin,
-        selectedKasObjs,
-        bulanLabels,
+        keterangan,
         petugas
       } = ctx;
 
@@ -2310,9 +1743,7 @@
         nominal: nominalEfektif,
         nominal_kotor: nominalInput,
         biaya_admin: biayaAdmin,
-        bulan_kas: isKas ? bulanLabels : [],
-        bulan_kas_items: isKas ? selectedKasObjs : [],
-        metode_bayar: isKas ? selectedMetodeKas : '',
+        keterangan: isLainnya ? keterangan : '',
         potong_limit: isTarik,
         pin: pinInput,
         waktu: waktuSimpelNow,
@@ -2329,9 +1760,7 @@
         if (json && json.ok) {
           closePinModal();
           const saldoBaruServer = json.saldo_akhir ?? (
-            isTarik
-              ? saldoSaatIni - nominalEfektif
-              : (potongSaldoKas ? saldoSaatIni - nominalEfektif : (isKas ? saldoSaatIni : saldoSaatIni + nominalEfektif))
+            (isTarik || isLainnya) ? saldoSaatIni - nominalEfektif : saldoSaatIni + nominalEfektif
           );
           const serverTrx = json.transaksi || {};
           const trxObj = {
@@ -2343,22 +1772,20 @@
             nominal: serverTrx.nominal ?? nominalEfektif,
             nominal_kotor: serverTrx.nominal_kotor ?? nominalInput,
             biaya_admin: serverTrx.biaya_admin ?? biayaAdmin,
-            bulan_kas: (serverTrx.bulan_kas && serverTrx.bulan_kas.length) ? serverTrx.bulan_kas : (isKas ? bulanLabels : []),
-            metode_bayar: serverTrx.metode_bayar || (isKas ? selectedMetodeKas : ''),
+            keterangan: serverTrx.keterangan || (isLainnya ? keterangan : ''),
             saldo_akhir: serverTrx.saldo_akhir ?? saldoBaruServer,
             petugas: serverTrx.petugas || petugas
           };
           openStrukModal(trxObj);
-          const pesanSukses = !isTarik && !isKas && biayaAdmin > 0
+          const pesanSukses = !isTarik && !isLainnya && biayaAdmin > 0
             ? `Setor Tunai berhasil! Saldo masuk ${formatRp(nominalEfektif)} (biaya admin ${formatRp(biayaAdmin)}).`
-            : (isKas
-                ? `Bayar Syahriah (${bulanLabels.join(', ')}) via ${selectedMetodeKas} berhasil! Status Syahriah otomatis LUNAS.`
+            : (isLainnya
+                ? `Pembayaran Lainnya (${keterangan}) sebesar ${formatRp(nominalEfektif)} berhasil!`
                 : (json.message || 'Transaksi berhasil diproses & tersimpan ke Google Sheets.'));
           showKasirAlert(pesanSukses, 'ok');
           document.getElementById('inputNominal').value = '';
-          selectedKasKeys = [];
+          document.getElementById('inputKeterangan').value = '';
           await fetchKasirData();
-          renderBayarKasPanel();
           updateSetorAdminPreview();
           btn.disabled = false;
           btn.innerHTML = '<i class="fa-solid fa-check-circle"></i> Proses Transaksi';
@@ -2373,9 +1800,9 @@
 
       closePinModal();
 
-      const saldoBaru = isTarik
+      const saldoBaru = (isTarik || isLainnya)
         ? saldoSaatIni - nominalEfektif
-        : (potongSaldoKas ? saldoSaatIni - nominalEfektif : (isKas ? saldoSaatIni : saldoSaatIni + nominalEfektif));
+        : saldoSaatIni + nominalEfektif;
 
       const sisaLimitBaru = isTarik && limitHarian > 0
         ? Math.max(0, sisaLimit - nominalEfektif)
@@ -2383,21 +1810,6 @@
 
       selectedSantri.saldo = saldoBaru;
       selectedSantri.sisa_limit = sisaLimitBaru;
-
-      if (isKas && selectedKasObjs.length) {
-        const paidKeys = new Set(selectedKasObjs.map(it => it.key));
-        allKasBulananRows = allKasBulananRows.map(row => {
-          if (String(row.nis) === String(selectedSantri.nis) && paidKeys.has(row.key)) {
-            return { ...row, status: 'LUNAS' };
-          }
-          return row;
-        });
-        if (Array.isArray(selectedSantri.kas_tagihan)) {
-          selectedSantri.kas_tagihan = selectedSantri.kas_tagihan.map(it =>
-            paidKeys.has(it.key) ? { ...it, status: 'LUNAS' } : it
-          );
-        }
-      }
 
       saveSantriSession(selectedSantri);
       const idx = santriList.findIndex(s => String(s.nis) === String(selectedSantri.nis));
@@ -2412,26 +1824,24 @@
         nominal: nominalEfektif,
         nominal_kotor: nominalInput,
         biaya_admin: biayaAdmin,
-        bulan_kas: isKas ? bulanLabels : [],
-        metode_bayar: isKas ? selectedMetodeKas : '',
+        keterangan: isLainnya ? keterangan : '',
         saldo_akhir: saldoBaru,
         petugas
       };
 
       riwayatData.unshift(trxBaru);
-      selectedKasKeys = [];
 
       renderSantriBox(selectedSantri);
       renderRiwayat();
       openStrukModal(trxBaru);
       document.getElementById('inputNominal').value = '';
-      renderBayarKasPanel();
+      document.getElementById('inputKeterangan').value = '';
       updateSetorAdminPreview();
 
-      const pesanLokal = !isTarik && !isKas && biayaAdmin > 0
+      const pesanLokal = !isTarik && !isLainnya && biayaAdmin > 0
         ? `Setor Tunai berhasil! Saldo masuk ${formatRp(nominalEfektif)} (biaya admin ${formatRp(biayaAdmin)}).`
-        : (isKas
-            ? `Bayar Syahriah (${bulanLabels.join(', ')}) via ${selectedMetodeKas} berhasil! Limit harian tetap aman.`
+        : (isLainnya
+            ? `Pembayaran Lainnya (${keterangan}) sebesar ${formatRp(nominalEfektif)} berhasil!`
             : 'Transaksi berhasil diproses.');
       showKasirAlert(pesanLokal, 'ok');
       btn.disabled = false;
@@ -2439,19 +1849,8 @@
       return { ok: true };
     }
 
-    document.getElementById('btnReloadAll').addEventListener('click', fetchKasirData);
-
     document.querySelectorAll('.type-btn').forEach(btn => {
       btn.addEventListener('click', () => selectJenisTransaksi(btn.dataset.jenis));
-    });
-
-    document.querySelectorAll('.metode-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        selectedMetodeKas = btn.dataset.metode;
-        document.querySelectorAll('.metode-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        updateMetodeKasNote();
-      });
     });
 
     document.getElementById('inputNominal').addEventListener('input', updateSetorAdminPreview);
@@ -2470,19 +1869,16 @@
       }
 
       const isTarik = selectedJenis === 'TARIK TUNAI';
-      const isKas = selectedJenis === 'BAYAR SYAHRIAH';
+      const isLainnya = selectedJenis === 'PEMBAYARAN LAINNYA';
       const petugas = bersihkanNamaKasir(document.getElementById('inputPetugas').value);
-      const selectedKasObjs = isKas ? getSelectedKasObjects() : [];
+      const keterangan = document.getElementById('inputKeterangan').value.trim();
 
-      if (isKas && !selectedKasObjs.length) {
-        showKasirAlert('Pilih minimal 1 bulan syahriah santri yang ingin dibayarkan.', 'err');
+      if (isLainnya && !keterangan) {
+        showKasirAlert('Keterangan pembayaran wajib diisi.', 'err');
         return;
       }
 
-      const nominalInput = isKas
-        ? selectedKasObjs.reduce((sum, it) => sum + parseRupiahNumber(it.nominal), 0)
-        : parseRupiahNumber(document.getElementById('inputNominal').value);
-
+      const nominalInput = parseRupiahNumber(document.getElementById('inputNominal').value);
       if (nominalInput <= 0) {
         showKasirAlert('Nominal transaksi harus lebih dari Rp 0.', 'err');
         return;
@@ -2496,7 +1892,6 @@
 
       let nominalEfektif = nominalInput;
       let biayaAdmin = 0;
-      const potongSaldoKas = isKas && selectedMetodeKas === 'POTONG SALDO';
 
       if (isTarik) {
         if (nominalInput > saldoSaatIni) {
@@ -2507,39 +1902,32 @@
           showKasirAlert(`Nominal melebihi sisa limit harian hari ini (Sisa limit: ${formatRp(sisaLimit)}).`, 'err');
           return;
         }
-      } else if (potongSaldoKas) {
+      } else if (isLainnya) {
         if (nominalInput > saldoSaatIni) {
-          showKasirAlert(`Saldo santri tidak mencukupi untuk bayar syahriah (Saldo: ${formatRp(saldoSaatIni)}).`, 'err');
+          showKasirAlert(`Saldo santri tidak mencukupi untuk pembayaran (Saldo: ${formatRp(saldoSaatIni)}).`, 'err');
           return;
         }
-      } else if (!isKas) {
+      } else {
         const hasilAdmin = hitungAdminSetor(nominalInput);
         biayaAdmin = hasilAdmin.biayaAdmin;
         nominalEfektif = hasilAdmin.saldoBersih;
-        if (nominalEfektif <= 0) {
-          showKasirAlert('Nominal setor terlalu kecil setelah dikurangi biaya admin.', 'err');
-          return;
-        }
       }
 
-      const bulanLabels = selectedKasObjs.map(it => it.label);
       const trxContext = {
         isTarik,
-        isKas,
-        potongSaldoKas,
+        isLainnya,
         saldoSaatIni,
         limitHarian,
         sisaLimit,
         nominalInput,
         nominalEfektif,
         biayaAdmin,
-        selectedKasObjs,
-        bulanLabels,
+        keterangan,
         petugas,
-        jenisLabel: isTarik ? 'Tarik Tunai' : (isKas ? 'Bayar Syahriah (Potong Saldo)' : 'Setor Tunai')
+        jenisLabel: isTarik ? 'Tarik Tunai' : (isLainnya ? 'Pembayaran Lainnya' : 'Setor Tunai')
       };
 
-      if (isTarik || potongSaldoKas) {
+      if (isTarik || isLainnya) {
         openPinModal(trxContext);
         return;
       }
@@ -2559,14 +1947,14 @@
       const btnConfirm = document.getElementById('btnConfirmPin');
 
       if (!pinEntered) {
-        pinAlert.textContent = 'PIN santri wajib diisi.';
+        pinAlert.textContent = 'PIN SiPecil wajib diisi.';
         pinAlert.classList.remove('hidden');
         return;
       }
 
       const storedPin = String(selectedSantri?.pin || '').trim();
       if (storedPin && pinEntered !== storedPin) {
-        pinAlert.textContent = 'PIN santri salah! Silakan coba lagi.';
+        pinAlert.textContent = 'PIN SiPecil salah! Silakan coba lagi.';
         pinAlert.classList.remove('hidden');
         document.getElementById('inputPinSantri').value = '';
         document.getElementById('inputPinSantri').focus();
@@ -2582,7 +1970,7 @@
       btnConfirm.innerHTML = '<i class="fa-solid fa-shield-check"></i> Konfirmasi';
 
       if (result && !result.ok) {
-        pinAlert.textContent = result.message || 'PIN santri tidak valid atau transaksi gagal.';
+        pinAlert.textContent = result.message || 'PIN SiPecil tidak valid atau transaksi gagal.';
         pinAlert.classList.remove('hidden');
         document.getElementById('inputPinSantri').value = '';
         document.getElementById('inputPinSantri').focus();
@@ -2609,10 +1997,13 @@
     });
 
     window.addEventListener('DOMContentLoaded', async () => {
+      updateGreetingByTime();
       const { nis, cachedSantri } = readSantriFromSessionOrUrl();
 
       if (!nis) {
-        window.location.replace('kasir.html');
+        if (window.location.protocol !== 'blob:' && window.location.protocol !== 'data:') {
+          window.location.replace('kasir.html');
+        }
         return;
       }
 
@@ -2631,7 +2022,9 @@
       await fetchKasirData();
 
       if (!selectedSantri) {
-        window.location.replace('kasir.html');
+        if (window.location.protocol !== 'blob:' && window.location.protocol !== 'data:') {
+          window.location.replace('kasir.html');
+        }
       }
     });
   </script>
