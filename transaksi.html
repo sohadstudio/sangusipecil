@@ -1135,28 +1135,42 @@
     }
 
     @media print {
-      body { background: #ffffff !important; padding: 0 !important; }
-      .sticky-header-wrap, #kasirDashboard, #emptySantriState, .bottom-nav, .struk-top-bar, #pinModal,
+      @page {
+        size: 58mm auto;
+        margin: 2mm;
+      }
+      body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
+      .sticky-header-wrap, #kasirDashboard, #emptySantriState, .bottom-nav, .struk-top-bar, #pinModal, #successModal,
       .zigzag-bottom,
       .btn-unduh-png {
         display: none !important;
       }
-      .struk-modal-backdrop,
+      .struk-modal-backdrop:not(#strukModal),
+      #successModal,
+      #pinModal {
+        display: none !important;
+      }
+      #strukModal.struk-modal-backdrop,
       .struk-modal-box,
       #area-struk-capture {
         position: static !important;
+        inset: auto !important;
         padding: 0 !important;
         margin: 0 !important;
         background: #ffffff !important;
+        backdrop-filter: none !important;
         box-shadow: none !important;
         display: block !important;
-        max-width: none !important;
+        width: 58mm !important;
+        max-width: 58mm !important;
+        overflow: visible !important;
       }
       .nota-paper {
         max-width: 58mm !important;
         width: 58mm !important;
         padding: 2mm !important;
         border-radius: 0 !important;
+        box-shadow: none !important;
       }
     }
   </style>
