@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#dff6ea" />
-<title>Login SiPecil</title>
+<title>Login</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -89,7 +89,7 @@ textarea {
   flex-shrink: 0;
   overflow: hidden;
   background-color: #dcf6e7;
-  background-image: url('https://raw.githubusercontent.com/sohadstudio/sangusipecil.erka/main/banneratas.png');
+  background-image: url('https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/banneratas.png');
   background-size: cover;
   background-position: center bottom;
   background-repeat: no-repeat;
@@ -105,10 +105,10 @@ textarea {
   z-index: 2;
 }
 
-    .brand-logo-img {
-  max-height: 56px; /* ubah dari 78px (misal: 50px–60px sesuai selera) */
+.brand-logo-img {
+  max-height: 56px;
   width: auto;
-  max-width: 170px; /* ubah dari 230px (misal: 150px–190px) */
+  max-width: 170px;
   object-fit: contain;
   display: block;
   filter: drop-shadow(0 6px 14px rgba(6, 78, 59, 0.14));
@@ -571,12 +571,12 @@ textarea {
 <main class="auth-page">
   <div class="mobile-frame">
     <!-- BAGIAN ATAS -->
- <header class="hero-banner">
+    <header class="hero-banner">
       <div class="brand-logo-wrap">
         <img
           id="logoSanguPecil"
           class="brand-logo-img"
-          src="https://raw.githubusercontent.com/sohadstudio/sangusipecil.erka/main/Sangu%20SiPecil%20Hijau.png"
+          src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/sanguhijau.png"
           alt="Logo Sangu Pecil"
         />
       </div>
@@ -626,7 +626,7 @@ textarea {
                 class="input-control"
                 type="text"
                 inputmode="numeric"
-                placeholder="NIS Santri"
+                placeholder="ID SiPecil"
                 required
               />
             </div>
@@ -642,7 +642,7 @@ textarea {
                 type="password"
                 inputmode="numeric"
                 maxlength="6"
-                placeholder="PIN Santri"
+                placeholder="PIN SiPecil"
                 required
               />
               <button
@@ -784,7 +784,6 @@ textarea {
       >
         <i class="fa-brands fa-whatsapp"></i> Hubungi pengurus pesantren
       </a>
-      <button type="button" class="btn-modal-ok" onclick="closeHelpPopup()">Mengerti</button>
     </div>
   </div>
 </div>
@@ -882,11 +881,11 @@ window.openHelpPopup = function (type) {
   let pesan = "Assalamu'alaikum Pengurus, saya butuh bantuan akses akun Sangu Pecil.";
 
   if (type === 'pin') {
-    helpPopupTitle.innerHTML = '<i class="fa-solid fa-lock"></i> Lupa PIN Santri';
-    helpPopupDesc.textContent = 'Lupa PIN kartu santri? Silakan hubungi pengurus pesantren untuk bantuan reset PIN.';
+    helpPopupTitle.innerHTML = '<i class="fa-solid fa-lock"></i> Lupa PIN SiPecil';
+    helpPopupDesc.textContent = 'Lupa PIN SiPecil? Silakan hubungi pengurus pesantren untuk bantuan reset PIN.';
     pesan = nisVal
-      ? `Assalamu'alaikum Pengurus, wali santri (NIS: ${nisVal}) lupa PIN dan butuh bantuan reset PIN Sangu Pecil.`
-      : "Assalamu'alaikum Pengurus, wali santri lupa PIN dan butuh bantuan reset PIN Sangu Pecil.";
+      ? `Assalamu'alaikum Pengurus, wali santri (ID SiPecil: ${nisVal}) lupa PIN dan butuh bantuan reset PIN SiPecil.`
+      : "Assalamu'alaikum Pengurus, wali santri lupa PIN dan butuh bantuan reset PIN SiPecil.";
   } else if (type === 'password') {
     helpPopupTitle.innerHTML = '<i class="fa-solid fa-key"></i> Lupa Password Pengurus';
     helpPopupDesc.textContent = 'Lupa password akun pengurus? Silakan hubungi koordinator pesantren untuk pengaturan ulang password.';
@@ -922,7 +921,7 @@ formWali.addEventListener('submit', async (e) => {
   const btn = document.getElementById('btnLoginWali');
 
   if (!nis || !pin) {
-    showAlert('NIS santri dan PIN wajib diisi.');
+    showAlert('ID SiPecil dan PIN SiPecil wajib diisi.');
     return;
   }
 
@@ -938,7 +937,7 @@ formWali.addEventListener('submit', async (e) => {
     const json = await res.json();
 
     if (!json || !json.ok) {
-      throw new Error((json && json.message) || 'NIS atau PIN santri tidak sesuai.');
+      throw new Error((json && json.message) || 'ID SiPecil atau PIN SiPecil tidak sesuai.');
     }
 
     // Bersihkan sesi pengurus agar peran tidak pernah tertukar
