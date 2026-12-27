@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#dff6ea" />
-  <title>Verifikasi Santri - Sangu Pecil</title>
+  <title>Verifikasi</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -91,7 +91,7 @@
       flex-shrink: 0;
       overflow: hidden;
       background-color: #dcf6e7;
-      background-image: url('https://raw.githubusercontent.com/sohadstudio/sangusipecil.erka/main/banneratas.png');
+      background-image: url('https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/banneratas.png');
       background-size: cover;
       background-position: center bottom;
       background-repeat: no-repeat;
@@ -108,13 +108,13 @@
     }
 
     .brand-logo-img {
-  max-height: 56px; /* ubah dari 78px (misal: 50px–60px sesuai selera) */
-  width: auto;
-  max-width: 170px; /* ubah dari 230px (misal: 150px–190px) */
-  object-fit: contain;
-  display: block;
-  filter: drop-shadow(0 6px 14px rgba(6, 78, 59, 0.14));
-}
+      max-height: 56px;
+      width: auto;
+      max-width: 170px;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 6px 14px rgba(6, 78, 59, 0.14));
+    }
 
     .hero-subtitle {
       font-size: 12px;
@@ -555,26 +555,26 @@
   <main class="auth-page">
     <div class="mobile-frame">
       <!-- BAGIAN ATAS -->
- <header class="hero-banner">
-      <div class="brand-logo-wrap">
-        <img
-          id="logoSanguPecil"
-          class="brand-logo-img"
-          src="https://sohadstudio.github.io/sangusipecil.erka/Kasir%20SiPecil%20Hijau.png"
-          alt="Logo Sangu Pecil"
-        />
-      </div>
-    </header>
+      <header class="hero-banner">
+        <div class="brand-logo-wrap">
+          <img
+            id="logoSanguPecil"
+            class="brand-logo-img"
+            src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/kasirhijau.png"
+            alt="Logo Sangu Pecil"
+          />
+        </div>
+      </header>
 
       <!-- KARTU PUTIH MELENGKUNG BAWAH + ORNAMEN GELOMBANG -->
       <section class="login-sheet">
         <div class="sheet-content">
           <div class="sheet-heading-wrap">
-            <h1 class="sheet-title">Cek Santri <span>&#128075;</span></h1>
-            <p class="sheet-desc">Masukkan NIS santri atau scan QR Code kartu untuk masuk ke transaksi</p>
+            <h1 class="sheet-title">Assalamu'alaikum SiPecil <span>&#128075;</span></h1>
+            <p class="sheet-desc">Masukkan ID SiPecil atau scan QR Code kartu untuk masuk ke transaksi</p>
           </div>
 
-          <!-- FORM CEK NIS (TANPA PIN) -->
+          <!-- FORM CEK ID SIPECIL (TANPA PIN) -->
           <form id="formNisVerify" autocomplete="off">
             <div class="field-group">
               <div class="input-pill">
@@ -585,7 +585,7 @@
                   class="input-control"
                   type="text"
                   inputmode="numeric"
-                  placeholder="Masukkan NIS Santri"
+                  placeholder="Masukkan ID SiPecil"
                   required
                 />
               </div>
@@ -641,7 +641,7 @@
     <div class="modal-card" onclick="event.stopPropagation()">
       <div class="modal-top">
         <span id="qrPopupTitle" class="modal-badge">
-          <i class="fa-solid fa-qrcode"></i> Scan Kartu Santri
+          <i class="fa-solid fa-qrcode"></i> Scan Kartu SiPecil
         </span>
         <button type="button" class="btn-modal-close" onclick="closeQrPopup()" aria-label="Tutup kamera">
           <i class="fa-solid fa-xmark"></i>
@@ -757,7 +757,7 @@
       localStorage.setItem(TRANSAKSI_SANTRI_KEY, sessionPayload);
     }
 
-    // Verifikasi NIS ke Google Apps Script
+    // Verifikasi ID SiPecil / NIS ke Google Apps Script
     async function lookupSantriByNis(nis) {
       const res = await fetch(SCRIPT_URL, {
         method: 'POST',
@@ -770,19 +770,19 @@
       const json = await res.json();
 
       if (!json || !json.ok) {
-        throw new Error((json && json.message) || `Data santri dengan NIS "${nis}" tidak ditemukan.`);
+        throw new Error((json && json.message) || `Data santri dengan ID SiPecil "${nis}" tidak ditemukan.`);
       }
 
       return json.santri || json.data || { nis };
     }
 
-    // Alur verifikasi langsung (untuk input NIS manual)
+    // Alur verifikasi langsung (untuk input ID SiPecil manual)
     async function verifyAndRedirect(rawNis, source = 'manual') {
       if (isVerifying) return;
       const nis = extractNis(rawNis);
 
       if (!nis) {
-        showAlert('NIS santri tidak valid atau kosong.');
+        showAlert('ID SiPecil tidak valid atau kosong.');
         return;
       }
 
@@ -798,7 +798,7 @@
         showAlert('Santri ditemukan! Mengalihkan ke transaksi...', 'ok');
         window.location.href = `transaksi.html?nis=${encodeURIComponent(nis)}`;
       } catch (err) {
-        showAlert(err.message || 'Gagal memverifikasi NIS santri.', 'err');
+        showAlert(err.message || 'Gagal memverifikasi ID SiPecil.', 'err');
         btnVerifyNis.disabled = false;
         btnOpenScan.disabled = false;
         btnVerifyNis.innerHTML = '<span>Verifikasi</span> <i class="fa-solid fa-arrow-right"></i>';
@@ -812,7 +812,7 @@
       const namaText = namaSantri ? escapeHtml(namaSantri) : 'Santri';
       const nisText = escapeHtml(nis);
 
-      qrDetectedMessage.innerHTML = `<strong>${namaText}</strong> dengan NIS <strong>${nisText}</strong> telah terdeteksi.`;
+      qrDetectedMessage.innerHTML = `<strong>${namaText}</strong> dengan ID SiPecil <strong>${nisText}</strong> telah terdeteksi.`;
       qrDetectedPopup.classList.remove('hidden');
     }
 
@@ -835,7 +835,7 @@
       window.location.href = `transaksi.html?nis=${encodeURIComponent(nis)}`;
     };
 
-    // Submit form manual NIS
+    // Submit form manual ID SiPecil
     formNisVerify.addEventListener('submit', (e) => {
       e.preventDefault();
       verifyAndRedirect(inputNis.value, 'manual');
@@ -879,7 +879,7 @@
                 openQrDetectedPopup(detectedNis, namaSantri, santriData);
               } catch (err) {
                 isVerifying = false;
-                showAlert(err.message || `Data santri dengan NIS "${detectedNis}" tidak ditemukan.`, 'err');
+                showAlert(err.message || `Data santri dengan ID SiPecil "${detectedNis}" tidak ditemukan.`, 'err');
               }
             },
             () => {}
