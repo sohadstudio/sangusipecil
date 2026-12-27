@@ -2121,10 +2121,7 @@
       const waktuSimpelNow = formatTanggalJamDatabase();
       const shouldDeductSaldo = isTarik || (isLainnya && !isCash);
       const nominalPenuh = parseRupiahNumber(nominalInput);
-      const ketWithMethod = isLainnya
-        ? (isCash ? `${keterangan} [CASH]` : `${keterangan} [POTONG SALDO]`)
-        : '';
-
+      const ketWithMethod = isLainnya ? keterangan : '';
       const payloadTrx = {
         action: 'prosesTransaksiKasir',
         nis: selectedSantri.nis,
