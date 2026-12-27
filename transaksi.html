@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#146c49" />
-  <title>Transaksi</title>
+  <title>Transaksi SiPecil</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500;600;700;800&family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1346,10 +1346,7 @@
       <h3 id="successModalTitle" class="success-modal-title">Transaksi Berhasil!</h3>
       <p id="successModalDesc" class="success-modal-desc">Transaksi telah berhasil diproses.</p>
       <div class="success-modal-actions">
-        <button type="button" id="btnLihatStrukFromSuccess" class="btn-primary">
-          <i class="fa-solid fa-receipt"></i> Lihat Struk Nota
-        </button>
-        <button type="button" id="btnCloseSuccessModal" class="btn-secondary">
+        <button type="button" id="btnCloseSuccessModal" class="btn-primary">
           Tutup
         </button>
       </div>
@@ -1437,7 +1434,6 @@
     let selectedSantri = null;
     let selectedJenis = 'TARIK TUNAI';
     let selectedMetodeLainnya = 'POTONG SALDO';
-    let lastSuccessTrx = null;
     let riwayatData = [];
     let pendingTrxContext = null;
 
@@ -1688,11 +1684,9 @@
       el.classList.remove('hidden');
     }
 
-    function openSuccessModal(msg, trxObj) {
-      lastSuccessTrx = trxObj || null;
+    function openSuccessModal(msg) {
       document.getElementById('kasirAlert').classList.add('hidden');
       document.getElementById('successModalDesc').textContent = msg || 'Transaksi berhasil diproses.';
-      document.getElementById('btnLihatStrukFromSuccess').classList.toggle('hidden', !lastSuccessTrx);
       document.getElementById('successModal').classList.remove('hidden');
     }
 
@@ -1873,20 +1867,6 @@
         ? `Sumber : <strong>Aplikasi</strong>`
         : `Kasir : <strong>${namaPetugasBersih}</strong>`;
 
-      let biayaAdmin = parseRupiahNumber(trx.biaya_admin || 0);
-      if (!biayaAdmin && isSetor) {
-        const matchAdmin = String(trx.petugas || '').match(/Admin\s*Rp\s*([0-9.]+)/i);
-        if (matchAdmin) biayaAdmin = parseRupiahNumber(matchAdmin[1]);
-      }
-      const uangDisetor = parseRupiahNumber(trx.nominal_kotor || (nominalEfektif + biayaAdmin));
-
-      const rincianSetorHtml = isSetor && biayaAdmin > 0
-        ? `
-          <div class="nota-row"><span>Uang Disetor</span><span class="nota-row-val-right">${formatRp(uangDisetor)}</span></div>
-          <div class="nota-row"><span>Biaya Admin</span><span class="nota-row-val-right">-${formatRp(biayaAdmin)}</span></div>
-        `
-        : '';
-
       const ketStr = String(trx.keterangan || '').trim();
       const rincianLainnyaHtml = isLainnya && ketStr
         ? `<div class="nota-row"><span>Keterangan</span><strong class="nota-row-val-right">${ketStr}</strong></div>`
@@ -1922,7 +1902,6 @@
         </div>
         <div class="nota-dash"></div>
         <div class="nota-item-title">${jenisLabel}</div>
-        ${rincianSetorHtml}
         ${rincianLainnyaHtml}
         <div class="nota-row">
           <span>${isSetor ? 'Saldo Masuk' : (isLainnya ? 'Pembayaran' : 'Penarikan')}</span>
@@ -2000,11 +1979,6 @@
         const isLainnya = isLainnyaType(t.jenis);
         const isCash = String(t.metode_pembayaran || t.keterangan || '').toUpperCase().includes('CASH');
         const jenisDisplay = formatJenisDisplay(t.jenis);
-        const kasirBersih = bersihkanNamaKasir(t.petugas);
-        const viaAplikasi = isSumberAplikasi(t.petugas);
-        const labelPetugas = viaAplikasi
-          ? `Sumber: ${kasirBersih}`
-          : `Kasir: ${kasirBersih}`;
         const badgeClass = isLainnya ? (isCash ? 'cash' : 'lain') : (isSetor ? 'in' : 'out');
         const iconClass = isLainnya ? (isCash ? 'fa-money-bill-wave' : 'fa-receipt') : (isSetor ? 'fa-arrow-down' : 'fa-arrow-up');
         const amountColor = isLainnya ? (isCash ? 'var(--warn)' : 'var(--blue)') : (isSetor ? 'var(--green-mid)' : 'var(--danger)');
@@ -2022,7 +1996,7 @@
               </span>
               <div>
                 <div class="row-title">${t.nama || '-'} <span class="trx-kind-badge ${badgeClass}">${jenisBadgeText}</span></div>
-                <div class="row-sub">${waktuLengkap} • ${labelPetugas}${extraKet}</div>
+                <div class="row-sub">${waktuLengkap}${extraKet}</div>
               </div>
             </div>
             <div class="row-right">
@@ -2094,7 +2068,7 @@
         jenis: selectedJenis,
         nominal: nominalEfektif,
         nominal_kotor: nominalInput,
-        biaya_admin: biayaAdmin,
+        biaya_admin: 0,
         keterangan: ketWithMethod,
         metode_pembayaran: isLainnya ? (metodePembayaran || 'POTONG SALDO') : '',
         potong_saldo: shouldDeductSaldo,
@@ -2113,30 +2087,10 @@
         const json = await res.json();
         if (json && json.ok) {
           closePinModal();
-          const saldoBaruServer = json.saldo_akhir ?? (
-            shouldDeductSaldo ? saldoSaatIni - nominalEfektif : (isLainnya && isCash ? saldoSaatIni : saldoSaatIni + nominalEfektif)
-          );
-          const serverTrx = json.transaksi || {};
-          const trxObj = {
-            id_trx: serverTrx.id_trx || json.id_trx || ('TRX-' + Date.now()),
-            waktu: serverTrx.waktu || waktuSimpelNow,
-            nis: serverTrx.nis || selectedSantri.nis,
-            nama: serverTrx.nama || selectedSantri.nama,
-            jenis: serverTrx.jenis || selectedJenis,
-            nominal: serverTrx.nominal ?? nominalEfektif,
-            nominal_kotor: serverTrx.nominal_kotor ?? nominalInput,
-            biaya_admin: serverTrx.biaya_admin ?? biayaAdmin,
-            keterangan: serverTrx.keterangan || ketWithMethod,
-            metode_pembayaran: serverTrx.metode_pembayaran || (isLainnya ? metodePembayaran : ''),
-            saldo_akhir: serverTrx.saldo_akhir ?? saldoBaruServer,
-            petugas: serverTrx.petugas || petugas
-          };
-          const pesanSukses = !isTarik && !isLainnya && biayaAdmin > 0
-            ? `Setor Tunai berhasil! Saldo masuk ${formatRp(nominalEfektif)} (biaya admin ${formatRp(biayaAdmin)}).`
-            : (isLainnya
-                ? `Pembayaran Lainnya (${keterangan}) via ${metodePembayaran} sebesar ${formatRp(nominalEfektif)} berhasil!`
-                : (json.message || 'Transaksi berhasil diproses & tersimpan ke Google Sheets.'));
-          openSuccessModal(pesanSukses, trxObj);
+          const pesanSukses = isLainnya
+            ? `Pembayaran Lainnya (${keterangan}) via ${metodePembayaran} sebesar ${formatRp(nominalEfektif)} berhasil!`
+            : (json.message || 'Transaksi berhasil diproses & tersimpan ke Google Sheets.');
+          openSuccessModal(pesanSukses);
           document.getElementById('inputNominal').value = '';
           document.getElementById('inputKeterangan').value = '';
           await fetchKasirData();
@@ -2177,7 +2131,7 @@
         jenis: selectedJenis,
         nominal: nominalEfektif,
         nominal_kotor: nominalInput,
-        biaya_admin: biayaAdmin,
+        biaya_admin: 0,
         keterangan: ketWithMethod,
         metode_pembayaran: isLainnya ? (metodePembayaran || 'POTONG SALDO') : '',
         saldo_akhir: saldoBaru,
@@ -2192,12 +2146,10 @@
       document.getElementById('inputKeterangan').value = '';
       updateSetorAdminPreview();
 
-      const pesanLokal = !isTarik && !isLainnya && biayaAdmin > 0
-        ? `Setor Tunai berhasil! Saldo masuk ${formatRp(nominalEfektif)} (biaya admin ${formatRp(biayaAdmin)}).`
-        : (isLainnya
-            ? `Pembayaran Lainnya (${keterangan}) via ${metodePembayaran} sebesar ${formatRp(nominalEfektif)} berhasil!`
-            : 'Transaksi berhasil diproses.');
-      openSuccessModal(pesanLokal, trxBaru);
+      const pesanLokal = isLainnya
+        ? `Pembayaran Lainnya (${keterangan}) via ${metodePembayaran} sebesar ${formatRp(nominalEfektif)} berhasil!`
+        : 'Transaksi berhasil diproses.';
+      openSuccessModal(pesanLokal);
       btn.disabled = false;
       btn.innerHTML = '<i class="fa-solid fa-check-circle"></i> Proses Transaksi';
       return { ok: true };
@@ -2348,11 +2300,6 @@
     });
 
     document.getElementById('btnCloseSuccessModal').addEventListener('click', closeSuccessModal);
-    document.getElementById('btnLihatStrukFromSuccess').addEventListener('click', () => {
-      const trx = lastSuccessTrx;
-      closeSuccessModal();
-      if (trx) openStrukModal(trx);
-    });
     document.getElementById('successModal').addEventListener('click', (e) => {
       if (e.target.id === 'successModal') closeSuccessModal();
     });
