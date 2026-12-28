@@ -799,7 +799,7 @@
     .pill.ok { background: #dcfce7; color: #166534; }
     .pill.err { background: #fee2e2; color: #991b1b; }
 
-    /* ================= POP-UP TRANSAKSI BERHASIL ================= */
+    /* ================= POP-UP TRANSAKSI BERHASIL & PERINGATAN ================= */
     .success-modal-box {
       width: 100%;
       max-width: 340px;
@@ -822,6 +822,19 @@
       font-size: 26px;
       margin: 0 auto 12px;
       border: 1.5px solid #bbf7d0;
+    }
+
+    .warning-icon-circle {
+      width: 58px;
+      height: 58px;
+      border-radius: 999px;
+      background: #fee2e2;
+      color: #dc2626;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      margin: 0 auto 12px;
+      border: 1.5px solid #fecaca;
     }
 
     .success-modal-title {
@@ -1145,13 +1158,14 @@
         margin: 2mm;
       }
       body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
-      .sticky-header-wrap, #kasirDashboard, #emptySantriState, .bottom-nav, .struk-top-bar, #pinModal, #successModal,
+      .sticky-header-wrap, #kasirDashboard, #emptySantriState, .bottom-nav, .struk-top-bar, #pinModal, #successModal, #warningModal,
       .zigzag-bottom,
       .btn-unduh-png {
         display: none !important;
       }
       .struk-modal-backdrop:not(#strukModal),
       #successModal,
+      #warningModal,
       #pinModal {
         display: none !important;
       }
@@ -1413,6 +1427,22 @@
       </div>
     </nav>
   </main>
+
+  <!-- Modal Pop-up Peringatan -->
+  <div id="warningModal" class="struk-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="warningModalTitle">
+    <div class="success-modal-box">
+      <div class="warning-icon-circle">
+        <i class="fa-solid fa-exclamation"></i>
+      </div>
+      <h3 id="warningModalTitle" class="success-modal-title">Peringatan!</h3>
+      <p id="warningModalDesc" class="success-modal-desc">Terjadi peringatan.</p>
+      <div class="success-modal-actions">
+        <button type="button" id="btnCloseWarningModal" class="btn-primary">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Pop-up Transaksi Berhasil -->
   <div id="successModal" class="struk-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="successModalTitle">
@@ -1757,10 +1787,22 @@
       return { nis: '', cachedSantri: null };
     }
 
+    function openWarningModal(msg) {
+      document.getElementById('kasirAlert').classList.add('hidden');
+      document.getElementById('warningModalDesc').textContent = msg || 'Terjadi peringatan.';
+      document.getElementById('warningModal').classList.remove('hidden');
+    }
+
+    function closeWarningModal() {
+      document.getElementById('warningModal').classList.add('hidden');
+    }
+
     function showKasirAlert(msg, type = 'ok') {
       const el = document.getElementById('kasirAlert');
-      if (type === 'ok') {
-        el.classList.add('hidden');
+      el.classList.add('hidden');
+      if (!msg || type === 'ok') return;
+      if (type === 'err') {
+        openWarningModal(msg);
         return;
       }
       el.textContent = msg;
@@ -1769,6 +1811,7 @@
     }
 
     function openSuccessModal(msg) {
+      closeWarningModal();
       document.getElementById('kasirAlert').classList.add('hidden');
       document.getElementById('successModalDesc').textContent = msg || 'Transaksi berhasil diproses.';
       document.getElementById('successModal').classList.remove('hidden');
@@ -1984,6 +2027,7 @@
 
     function openStrukModal(trx) {
       closeSuccessModal();
+      closeWarningModal();
       const modal = document.getElementById('strukModal');
       const content = document.getElementById('strukContent');
 
@@ -2021,10 +2065,6 @@
         : '';
       const ketLainnyaHtml = isLainnya && ketStr
         ? `<div class="nota-row"><span>Keterangan</span><strong class="nota-row-val-right">${ketStr}</strong></div>`
-        : '';
-      
-      const ringkasanMetodeHtml = metodeLabel
-        ? `<div class="nota-row"><span>Metode Pembayaran</span><span class="nota-row-val-right">${metodeLabel}</span></div>`
         : '';
 
       const isCash = isLainnya && metodeLabel?.toUpperCase() === 'CASH';
@@ -2410,6 +2450,7 @@
 
     document.getElementById('inputNominal').addEventListener('input', updateSetorAdminPreview);
 
+    document.getElementById('btnCloseWarningModal').addEventListener('click', closeWarningModal);
     document.getElementById('btnCloseSuccessModal').addEventListener('click', closeSuccessModal);
     document.getElementById('btnClosePinModal').addEventListener('click', closePinModal);
     document.getElementById('btnCancelPin').addEventListener('click', closePinModal);
