@@ -1466,9 +1466,6 @@
       <div class="struk-top-bar">
         <span id="strukModalTitle" class="struk-top-title"><i class="fa-solid fa-receipt"></i> STRUK</span>
         <div class="struk-top-actions">
-          <button type="button" id="btnPrintStruk" class="btn-cetak-58">
-            <i class="fa-solid fa-print"></i> Cetak 58mm
-          </button>
           <button type="button" class="btn-unduh-png" onclick="unduhStrukPNG()">
             <i class="fa-solid fa-download"></i> Unduh PNG
           </button>
@@ -1481,7 +1478,7 @@
         <div id="strukContent" class="nota-paper"></div>
         <div class="zigzag-bottom">
           <svg viewBox="0 0 300 12" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M0,0 L300,0 L300,12 L287.5,6 L275,12 L262.5,6 L250,12 L237.5,6 L225,12 L212.5,6 L200,12 L187.5,6 L175,12 L162.5,6 L150,12 L137.5,6 L125,12 L112.5,6 L100,12 L87.5,6 L75,12 L62.5,6 L50,12 L37.5,6 L25,12 L12.5,6 L0,12 Z" fill="#ffffff"/>
+            <path d="M0,0 L300,0 L300,12 L288,6 L276,12 L264,6 L252,12 L240,6 L228,12 L216,6 L204,12 L192,6 L180,12 L168,6 L156,12 L144,6 L132,12 L120,6 L108,12 L96,6 L84,12 L72,6 L60,12 L48,6 L36,12 L24,6 L12,12 L0,6 Z" fill="#ffffff" />
           </svg>
         </div>
       </div>
@@ -1932,6 +1929,24 @@
       return jenis || 'TRANSAKSI';
     }
 
+    function resolveTrxNis(trx) {
+      const direct = String(
+        (trx && (trx.nis ?? trx.id_sipecil ?? trx.id_santri ?? trx.nis_santri)) || ''
+      ).trim();
+      if (direct) return direct;
+
+      if (selectedSantri && selectedSantri.nis && (!trx || !trx.nama || String(trx.nama).trim() === String(selectedSantri.nama).trim())) {
+        return String(selectedSantri.nis).trim();
+      }
+
+      if (trx && trx.nama && Array.isArray(santriList) && santriList.length) {
+        const matched = santriList.find(s => String(s.nama || '').trim().toLowerCase() === String(trx.nama).trim().toLowerCase());
+        if (matched && matched.nis) return String(matched.nis).trim();
+      }
+
+      return '-';
+    }
+
     async function unduhStrukPNG() {
       const target = document.getElementById('area-struk-capture');
       if (!target) return;
@@ -1952,8 +1967,24 @@
     }
 
     function openStrukModal(trx) {
+      closeSuccessModal();
       const modal = document.getElementById('strukModal');
       const content = document.getElementById('strukContent');
+
+      const namaSantriStr = String(trx.nama || (selectedSantri && selectedSantri.nama) || '-').trim() || '-';
+      const matchedSantri = santriList.find(
+        s => String(s.nama || '').trim().toLowerCase() === namaSantriStr.toLowerCase()
+      );
+      const resolvedNis = String(
+        trx.nis ||
+        trx.id_sipecil ||
+        trx.id_santri ||
+        trx.nis_santri ||
+        (matchedSantri && matchedSantri.nis) ||
+        (selectedSantri && selectedSantri.nama === trx.nama ? selectedSantri.nis : '') ||
+        (selectedSantri && selectedSantri.nis) ||
+        '-'
+      ).trim() || '-';
 
       const isSetor = isSetorType(trx.jenis);
       const isLainnya = isLainnyaType(trx.jenis);
@@ -1994,12 +2025,12 @@
           </div>
           <div class="nota-meta-right">
             <div>${labelSumberOrKasir}</div>
-            <div>ID SiPecil : <strong>${trx.nis || '-'}</strong></div>
+            <div>ID SiPecil : <strong>${resolvedNis}</strong></div>
           </div>
         </div>
         <div class="nota-santri-box">
           <div class="nota-santri-label">Nama Santri:</div>
-          <div class="nota-santri-name">${trx.nama || '-'}</div>
+          <div class="nota-santri-name">${namaSantriStr}</div>
         </div>
         <div class="nota-dash"></div>
         <div class="nota-item-title">${jenisLabel}</div>
@@ -2340,7 +2371,6 @@
     document.getElementById('btnClosePinModal').addEventListener('click', closePinModal);
     document.getElementById('btnCancelPin').addEventListener('click', closePinModal);
     document.getElementById('btnCloseStruk').addEventListener('click', closeStrukModal);
-    document.getElementById('btnPrintStruk').addEventListener('click', () => window.print());
 
     document.getElementById('pinVerifyForm').addEventListener('submit', async (e) => {
       e.preventDefault();
