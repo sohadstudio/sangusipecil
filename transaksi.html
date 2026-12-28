@@ -1813,7 +1813,7 @@
     function openSuccessModal(msg) {
       closeWarningModal();
       document.getElementById('kasirAlert').classList.add('hidden');
-      document.getElementById('successModalDesc').textContent = msg || 'Transaksi berhasil diproses.';
+      document.getElementById('successModalDesc').innerHTML = msg || 'Transaksi berhasil diproses.';
       document.getElementById('successModal').classList.remove('hidden');
     }
 
@@ -1974,6 +1974,12 @@
       if (u.includes('LAINNYA') || u.includes('PEMBAYARAN')) return 'PEMBAYARAN LAINNYA';
       if (u.includes('TARIK')) return 'TARIK TUNAI';
       return jenis || 'TRANSAKSI';
+    }
+
+    function formatJenisTitle(jenis) {
+      return String(formatJenisDisplay(jenis) || '')
+        .toLowerCase()
+        .replace(/\b\w/g, (c) => c.toUpperCase());
     }
 
     function formatMetodePembayaranLabel(trx) {
@@ -2374,6 +2380,9 @@
         petugas
       };
 
+      const jenisTitle = formatJenisTitle(selectedJenis);
+      const nominalBold = `<strong>${formatRp(nominalPenuh)}</strong>`;
+
       try {
         const res = await fetch(SCRIPT_URL, {
           method: 'POST',
@@ -2384,8 +2393,8 @@
         if (json && json.ok) {
           closePinModal();
           const pesanSukses = isLainnya
-            ? `Pembayaran Lainnya (${keterangan}) via ${metodePembayaran} sebesar ${formatRp(nominalPenuh)} berhasil!`
-            : `Transaksi ${formatJenisDisplay(selectedJenis)} sebesar ${formatRp(nominalPenuh)} berhasil!`;
+            ? `<strong>${jenisTitle}</strong> (${keterangan}) via ${metodePembayaran} sebesar ${nominalBold} berhasil!`
+            : `Transaksi <strong>${jenisTitle}</strong> sebesar ${nominalBold} berhasil!`;
           openSuccessModal(pesanSukses);
           document.getElementById('inputNominal').value = '';
           document.getElementById('inputKeterangan').value = '';
@@ -2442,8 +2451,8 @@
       updateSetorAdminPreview();
 
       const pesanLokal = isLainnya
-        ? `Pembayaran Lainnya (${keterangan}) via ${metodePembayaran} sebesar ${formatRp(nominalPenuh)} berhasil!`
-        : `Transaksi ${formatJenisDisplay(selectedJenis)} sebesar ${formatRp(nominalPenuh)} berhasil!`;
+        ? `<strong>${jenisTitle}</strong> (${keterangan}) via ${metodePembayaran} sebesar ${nominalBold} berhasil!`
+        : `Transaksi <strong>${jenisTitle}</strong> sebesar ${nominalBold} berhasil!`;
       openSuccessModal(pesanLokal);
       btn.disabled = false;
       btn.innerHTML = '<i class="fa-solid fa-check-circle"></i> Proses Transaksi';
