@@ -1091,7 +1091,8 @@
     .nota-row-bold { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; font-weight: 800; margin: 5px 0; }
     .nota-thanks { text-align: center; margin-top: 12px; font-size: 11.5px; color: var(--muted); }
     .nota-thanks-brand { display: block; font-weight: 800; color: var(--ink); font-size: 13px; margin-top: 2px; }
-
+    .nota-item-label { text-align: center; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+    .nota-item-title { font-size: 12px; font-weight: 800; margin-bottom: 6px; text-transform: uppercase; text-align: center; }
     /* ================= BOTTOM NAVIGATION (3 TAB) ================= */
     .bottom-nav {
       position: fixed;
@@ -2067,10 +2068,11 @@
           </div>
         </div>
         <div class="nota-santri-box">
-          <div class="nota-santri-label">Nama Santri:</div>
+          <div class="nota-santri-label">Nama Santri</div>
           <div class="nota-santri-name">${namaSantriStr}</div>
         </div>
         <div class="nota-dash"></div>
+        <div class="nota-item-label">Jenis Transaksi</div>
         <div class="nota-item-title">${jenisLabel}</div>
         ${metodeLainnyaHtml}
         <div class="nota-row">
@@ -2085,7 +2087,7 @@
         </div>
         <div class="nota-row">
           <span>Nominal Transaksi</span>
-          <span>${tandaNominal}${formatRp(nominalEfektif)}</span>
+          <strong>${tandaNominal}${formatRp(nominalEfektif)}</strong>
         </div>
         <div class="nota-row">
           <span>Saldo Akhir</span>
