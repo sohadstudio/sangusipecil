@@ -1839,7 +1839,6 @@
       document.getElementById('valLimit').textContent = isLimitUnlimited ? 'Unlimited' : formatRp(limitHarian);
       document.getElementById('valSisaLimit').textContent = isLimitUnlimited ? 'Unlimited' : formatRp(sisaLimit);
 
-      // Update Tab Profile Santri
       const profBadge = document.getElementById('profStatusBadge');
       profBadge.textContent = st;
       profBadge.className = `pill ${st === 'AKTIF' ? 'ok' : 'err'}`;
@@ -1933,6 +1932,18 @@
       return jenis || 'TRANSAKSI';
     }
 
+    function formatMetodePembayaranLabel(trx) {
+      const raw = String((trx && trx.metode_pembayaran) || '').trim().toUpperCase();
+      if (raw === 'CASH') return 'Cash';
+      if (raw === 'POTONG SALDO' || raw === 'SALDO') return 'Potong Saldo';
+      if (raw) return trx.metode_pembayaran;
+
+      const ketUpper = String((trx && trx.keterangan) || '').toUpperCase();
+      if (ketUpper.includes('CASH')) return 'Cash';
+      if (isLainnyaType(trx && trx.jenis)) return 'Potong Saldo';
+      return '';
+    }
+
     function resolveTrxNis(trx) {
       const direct = String(
         (trx && (trx.nis ?? trx.id_sipecil ?? trx.id_santri ?? trx.nis_santri)) || ''
@@ -2002,9 +2013,17 @@
       const labelSumberOrKasir = viaAplikasi ? 'Sumber' : 'Kasir';
       const valSumberOrKasir = viaAplikasi ? 'Aplikasi' : namaPetugasBersih;
 
+      const metodeLabel = formatMetodePembayaranLabel(trx);
       const ketStr = String(trx.keterangan || '').trim();
-      const rincianLainnyaHtml = isLainnya && ketStr
-        ? `<div class="nota-row"><span>Keterangan</span><strong class="nota-row-val-right">${ketStr}</strong></div>`
+      const rincianLainnyaHtml = isLainnya
+        ? `
+          ${ketStr ? `<div class="nota-row"><span>Keterangan</span><strong class="nota-row-val-right">${ketStr}</strong></div>` : ''}
+          ${metodeLabel ? `<div class="nota-row"><span>Metode Pembayaran</span><strong class="nota-row-val-right">${metodeLabel}</strong></div>` : ''}
+        `
+        : '';
+
+      const ringkasanMetodeHtml = metodeLabel
+        ? `<div class="nota-row"><span>Metode Pembayaran</span><span class="nota-row-val-right">${metodeLabel}</span></div>`
         : '';
 
       const tandaNominal = isSetor ? '+' : '-';
@@ -2059,6 +2078,7 @@
           <span>Jenis Layanan</span>
           <span class="nota-row-val-right">${isSetor ? 'Setor Tunai' : (isLainnya ? 'Pembayaran Lainnya' : 'Tarik Tunai')}</span>
         </div>
+        ${ringkasanMetodeHtml}
         <div class="nota-row-bold">
           <span>Nominal</span>
           <span>${tandaNominal}${formatRp(nominalEfektif)}</span>
@@ -2067,7 +2087,7 @@
           <span>Saldo Akhir</span>
           <strong>${formatRp(saldoAkhir)}</strong>
         </div>
-                <div class="nota-dash"></div>
+        <div class="nota-dash"></div>
 
         <div class="nota-thanks">
           Terima kasih telah mempercayai
