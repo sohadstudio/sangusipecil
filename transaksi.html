@@ -2038,7 +2038,7 @@
           src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/logostruk.png"
           alt="Sangu SiPecil"
         />
-        <div class="nota-brand-sub">Layanan Keuangan &amp; Transaksi Harian SiPecil</div>
+        <div class="nota-brand-sub">Layanan Keuangan &amp; Tabungan SiPecil</div>
         <div class="nota-ponpes-name">PPS. NU Raden Keunyeup</div>
         <div class="nota-dash"></div>
         <div class="nota-receipt-label">Bukti Struk Resmi SiPecil</div>
@@ -2074,7 +2074,7 @@
         <div class="nota-item-title">${jenisLabel}</div>
         ${metodeLainnyaHtml}
         <div class="nota-row">
-          <span>${isSetor ? 'Saldo Masuk' : (isLainnya ? 'Pembayaran' : 'Penarikan')}</span>
+          <span>${isSetor ? 'Saldo Masuk' : (isLainnya ? 'Nominal Pembayaran' : 'Nominal Penarikan')}</span>
           <strong class="nota-row-val-right">${formatRp(nominalEfektif)}</strong>
         </div>
         ${ketLainnyaHtml}
@@ -2084,7 +2084,7 @@
           <strong>${formatRp(saldoAwal)}</strong>
         </div>
         <div class="nota-row-bold">
-          <span>Nominal</span>
+          <span>Nominal Transaksi</span>
           <span>${tandaNominal}${formatRp(nominalEfektif)}</span>
         </div>
         <div class="nota-row">
