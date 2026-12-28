@@ -2026,8 +2026,11 @@
         ? `<div class="nota-row"><span>Metode Pembayaran</span><span class="nota-row-val-right">${metodeLabel}</span></div>`
         : '';
 
-      const isCash = isLainnya && metodeLabel.toUpperCase() === 'CASH';
+      const isCash = isLainnya && metodeLabel?.toUpperCase() === 'CASH';
       const tandaNominal = isCash ? '' : (isSetor ? '+' : '-');
+      const saldoAwal = isCash
+        ? saldoAkhir
+        : (isSetor ? saldoAkhir - nominalEfektif : saldoAkhir + nominalEfektif);
 
       content.innerHTML = `
         <img
@@ -2080,6 +2083,10 @@
           <span class="nota-row-val-right">${isSetor ? 'Setor Tunai' : (isLainnya ? 'Pembayaran Lainnya' : 'Tarik Tunai')}</span>
         </div>
         ${ringkasanMetodeHtml}
+        <div class="nota-row">
+          <span>Saldo Awal</span>
+          <strong>${formatRp(saldoAwal)}</strong>
+        </div>
         <div class="nota-row-bold">
           <span>Nominal</span>
           <span>${tandaNominal}${formatRp(nominalEfektif)}</span>
