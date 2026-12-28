@@ -2158,15 +2158,21 @@
       alertEl.classList.add('hidden');
       inputPin.value = '';
 
+      const toTitleCase = (str) => String(str || '')
+        .toLowerCase()
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+
+      const jenisTitle = toTitleCase(ctx.jenisLabel);
       const detailExtra = ctx.isLainnya && ctx.keterangan
-        ? `<div>Keterangan: <strong>${ctx.keterangan}</strong></div><div>Metode: <strong>${ctx.metodePembayaran || 'POTONG SALDO'}</strong></div>`
+        ? `<div>Keterangan: <strong>${ctx.keterangan}</strong></div><div>Metode: <strong>${toTitleCase(ctx.metodePembayaran || 'Potong Saldo')}</strong></div>`
         : '';
 
       summaryEl.innerHTML = `
-        <div>Santri: <strong>${selectedSantri.nama} (${selectedSantri.nis})</strong></div>
-        <div>Transaksi: <strong>${ctx.jenisLabel}</strong></div>
+        <div>Nama Santri: <strong>${selectedSantri.nama}</strong></div>
+        <div>ID SiPecil: <strong>${selectedSantri.nis}</strong></div>
+        <div>Transaksi: <strong>${jenisTitle}</strong></div>
         ${detailExtra}
-        <div>Nominal Potong Saldo: <strong>${formatRp(ctx.nominalEfektif)}</strong></div>
+        <div>Nominal: <strong>${formatRp(ctx.nominalEfektif)}</strong></div>
       `;
 
       modal.classList.remove('hidden');
