@@ -2026,7 +2026,8 @@
         ? `<div class="nota-row"><span>Metode Pembayaran</span><span class="nota-row-val-right">${metodeLabel}</span></div>`
         : '';
 
-      const tandaNominal = isSetor ? '+' : '-';
+      const isCash = isLainnya && metodeLabel.toUpperCase() === 'CASH';
+      const tandaNominal = isCash ? '' : (isSetor ? '+' : '-');
 
       content.innerHTML = `
         <img
