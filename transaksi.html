@@ -1078,6 +1078,10 @@
     }
     .nota-meta-grid { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; }
     .nota-meta-right { text-align: right; }
+    .nota-meta-item { margin-bottom: 6px; }
+    .nota-meta-item:last-child { margin-bottom: 0; }
+    .nota-meta-label { color: var(--muted); font-size: 11px; }
+    .nota-meta-val { font-weight: 800; color: #0f172a; margin-top: 1px; word-break: break-word; }
     .nota-santri-box { text-align: center; margin-top: 8px; }
     .nota-santri-label { font-size: 11px; color: var(--muted); }
     .nota-santri-name { font-size: 13.5px; font-weight: 800; }
@@ -1995,9 +1999,8 @@
       const saldoAkhir = parseRupiahNumber(trx.saldo_akhir);
       const namaPetugasBersih = bersihkanNamaKasir(trx.petugas);
       const viaAplikasi = isSumberAplikasi(trx.petugas);
-      const labelSumberOrKasir = viaAplikasi
-        ? `Sumber : <strong>Aplikasi</strong>`
-        : `Kasir : <strong>${namaPetugasBersih}</strong>`;
+      const labelSumberOrKasir = viaAplikasi ? 'Sumber' : 'Kasir';
+      const valSumberOrKasir = viaAplikasi ? 'Aplikasi' : namaPetugasBersih;
 
       const ketStr = String(trx.keterangan || '').trim();
       const rincianLainnyaHtml = isLainnya && ketStr
@@ -2019,13 +2022,25 @@
         <div class="nota-trx-code">${trx.id_trx || '-'}</div>
         <div class="nota-dash"></div>
         <div class="nota-meta-grid">
-          <div>
-            <div>Tanggal : <strong>${tgl}</strong></div>
-            <div>Waktu : <strong>${jam}</strong></div>
+          <div class="nota-meta-item">
+            <div class="nota-meta-item">
+              <div class="nota-meta-label">Tanggal</div>
+              <div class="nota-meta-val">${tgl}</div>
+            </div>
+            <div class="nota-meta-item">
+              <div class="nota-meta-label">Waktu</div>
+              <div class="nota-meta-val">${jam}</div>
+            </div>
           </div>
           <div class="nota-meta-right">
-            <div>${labelSumberOrKasir}</div>
-            <div>ID SiPecil : <strong>${resolvedNis}</strong></div>
+            <div class="nota-meta-item">
+              <div class="nota-meta-label">${labelSumberOrKasir}</div>
+              <div class="nota-meta-val">${valSumberOrKasir}</div>
+            </div>
+            <div class="nota-meta-item">
+              <div class="nota-meta-label">ID SiPecil</div>
+              <div class="nota-meta-val">${resolvedNis}</div>
+            </div>
           </div>
         </div>
         <div class="nota-santri-box">
