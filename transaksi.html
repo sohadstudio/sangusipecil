@@ -2169,16 +2169,20 @@
         .replace(/\b\w/g, (c) => c.toUpperCase());
 
       const jenisTitle = toTitleCase(ctx.jenisLabel);
-      const detailExtra = ctx.isLainnya && ctx.keterangan
-        ? `<div>Keterangan: <strong>${ctx.keterangan}</strong></div><div>Metode: <strong>${toTitleCase(ctx.metodePembayaran || 'Potong Saldo')}</strong></div>`
+      const metodeLine = ctx.isLainnya
+        ? `<div>Metode: <strong>${toTitleCase(ctx.metodePembayaran || 'Potong Saldo')}</strong></div>`
+        : '';
+      const ketLine = ctx.isLainnya && ctx.keterangan
+        ? `<div>Keterangan: <strong>${ctx.keterangan}</strong></div>`
         : '';
 
       summaryEl.innerHTML = `
         <div>Nama Santri: <strong>${selectedSantri.nama}</strong></div>
         <div>ID SiPecil: <strong>${selectedSantri.nis}</strong></div>
         <div>Transaksi: <strong>${jenisTitle}</strong></div>
-        ${detailExtra}
+        ${metodeLine}
         <div>Nominal: <strong>${formatRp(ctx.nominalEfektif)}</strong></div>
+        ${ketLine}
       `;
 
       modal.classList.remove('hidden');
