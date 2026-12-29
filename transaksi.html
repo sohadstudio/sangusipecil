@@ -190,11 +190,14 @@
     .nota-dash { border-top: 1px dashed #94a3b8; margin: 10px 0; }
     .nota-receipt-label { text-align: center; font-size: 11px; color: var(--muted); }
     .nota-trx-code { text-align: center; font-family: 'Geist Mono', monospace; font-size: 12px; font-weight: 700; margin-top: 2px; word-break: break-all; }
-    .nota-meta-grid { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; }
-    .nota-meta-right { text-align: right; }
+    .nota-meta-grid { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; font-size: 11.5px; }
+    .nota-meta-left { flex: 1; min-width: 0; }
+    .nota-meta-right { text-align: right; flex-shrink: 0; white-space: nowrap; }
     .nota-meta-item { margin-bottom: 6px; }
+    .nota-meta-item:last-child { margin-bottom: 0; }
     .nota-meta-label { color: var(--muted); font-size: 11px; }
-    .nota-meta-val { font-weight: 800; color: #0f172a; margin-top: 1px; word-break: break-word; }
+    .nota-meta-val { font-weight: 800; color: #0f172a; margin-top: 1px; }
+    .nota-meta-right .nota-meta-val { word-break: normal; }
     .nota-santri-box { text-align: center; margin-top: 8px; }
     .nota-santri-label { font-size: 11px; color: var(--muted); }
     .nota-santri-name { font-size: 13.5px; font-weight: 800; }
@@ -682,6 +685,28 @@
       if (u.includes('TARIK')) return 'TARIK TUNAI';
       return jenis || 'TRANSAKSI';
     }
+    function formatMetodeLabel(rawMetode) {
+      const clean = String(rawMetode || '').trim();
+      if (!clean) return 'Potong Saldo';
+      const upper = clean.toUpperCase();
+      if (upper === 'POTONG SALDO') return 'Potong Saldo';
+      if (upper === 'CASH') return 'Cash';
+      return clean;
+    }
+    function formatTanggalWaktuStruk(rawDate) {
+      const d = rawDate ? new Date(rawDate) : new Date();
+      if (isNaN(d.getTime())) {
+        const fallback = formatTanggalWib(rawDate);
+        return { tanggal: fallback, waktu: '-' };
+      }
+      const hari = new Intl.DateTimeFormat('id-ID', { weekday: 'long', timeZone: 'Asia/Jakarta' }).format(d);
+      const tgl = new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(d);
+      const jam = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Jakarta' }).format(d).replace(':', '.');
+      return {
+        tanggal: `${hari}, ${tgl}`,
+        waktu: `${jam} WIB`
+      };
+    }
 
     function openStrukModal(trx) {
       closeSuccessModal();
@@ -691,10 +716,16 @@
       const jenisLabel = formatJenisDisplay(trx.jenis);
       const nominal = parseRupiah(trx.nominal);
       const saldoAkhir = parseRupiah(trx.saldo_akhir);
-      const metodeLabel = String(trx.metode_pembayaran || '').trim() || (isLainnya ? 'Potong Saldo' : '');
+      const metodeLabel = formatMetodeLabel(trx.metode_pembayaran);
       const isCash = isLainnya && metodeLabel.toUpperCase() === 'CASH';
       const tanda = isCash ? '' : (isSetor ? '+' : '-');
       const saldoAwal = isCash ? saldoAkhir : (isSetor ? saldoAkhir - nominal : saldoAkhir + nominal);
+      const { tanggal, waktu } = formatTanggalWaktuStruk(trx.waktu);
+
+      const showKet =
+        Boolean(trx.keterangan) &&
+        !isSetor &&
+        !/^setor tunai langsung di kasir/i.test(String(trx.keterangan));
 
       document.getElementById('strukContent').innerHTML = `
         <img class="nota-brand-logo" src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/logostruk.png" alt="Sangu SiPecil" />
@@ -705,9 +736,15 @@
         <div class="nota-trx-code">${trx.id_trx || '-'}</div>
         <div class="nota-dash"></div>
         <div class="nota-meta-grid">
-          <div class="nota-meta-item">
-            <div class="nota-meta-label">Waktu</div>
-            <div class="nota-meta-val">${formatTanggalWib(trx.waktu)}</div>
+          <div class="nota-meta-left">
+            <div class="nota-meta-item">
+              <div class="nota-meta-label">Tanggal</div>
+              <div class="nota-meta-val">${tanggal}</div>
+            </div>
+            <div class="nota-meta-item">
+              <div class="nota-meta-label">Waktu</div>
+              <div class="nota-meta-val">${waktu}</div>
+            </div>
           </div>
           <div class="nota-meta-right">
             <div class="nota-meta-item">
@@ -727,11 +764,14 @@
         <div class="nota-dash"></div>
         <div class="nota-item-label">Jenis Transaksi</div>
         <div class="nota-item-title">${jenisLabel}</div>
-        ${isLainnya ? `<div class="nota-row"><span>Metode</span><strong class="nota-row-val-right">${metodeLabel}</strong></div>` : ''}
-        ${trx.keterangan ? `<div class="nota-row"><span>Keterangan</span><strong class="nota-row-val-right">${trx.keterangan}</strong></div>` : ''}
+        ${isLainnya ? `
+          <div class="nota-row"><span>Metode Pembayaran</span><strong class="nota-row-val-right">${metodeLabel}</strong></div>
+          <div class="nota-row"><span>Nominal Pembayaran</span><strong>${formatRupiah(nominal)}</strong></div>
+        ` : ''}
+        ${showKet ? `<div class="nota-row"><span>Keterangan</span><strong class="nota-row-val-right">${trx.keterangan}</strong></div>` : ''}
         <div class="nota-dash"></div>
         <div class="nota-row"><span>Saldo Awal</span><strong>${formatRupiah(saldoAwal)}</strong></div>
-        <div class="nota-row"><span>Nominal</span><strong>${tanda}${formatRupiah(nominal)}</strong></div>
+        <div class="nota-row"><span>Nominal Transaksi</span><strong>${tanda}${formatRupiah(nominal)}</strong></div>
         <div class="nota-row"><span>Saldo Akhir</span><strong>${formatRupiah(saldoAkhir)}</strong></div>
         <div class="nota-dash"></div>
         <div class="nota-thanks">Terima kasih telah mempercayai<span class="nota-thanks-brand">Sangu SiPecil</span></div>
@@ -834,7 +874,7 @@
           id_sipecil: selectedSantri.id_sipecil,
           nominal: ctx.nominalInput,
           petugas: ctx.petugas,
-          keterangan: `Setor tunai langsung di kasir (${ctx.petugas})`
+          keterangan: ''
         });
       } else {
         res = await prosesTransaksiKasirSupabase({
