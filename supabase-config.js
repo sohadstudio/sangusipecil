@@ -44,7 +44,14 @@ export async function loginAdminSupabase(username, password) {
 
 export async function fetchSantriView(idSipecil = '') {
   let q = supabase.from('v_data_santri').select('*').order('id_sipecil', { ascending: true });
-  if (idSipecil) q = q.eq('id_sipecil', String(idSipecil).trim());
+  if (idSipecil) q = q.eq('id_sipecil', String(idSipecil).trim().toUpperCase());
+  const { data, error } = await q;
+  return error ? { ok: false, message: error.message, data: [] } : { ok: true, data: data || [] };
+}
+
+export async function fetchRiwayatTransaksiSupabase(idSipecil = '', limit = 40) {
+  let q = supabase.from('riwayat_transaksi').select('*').order('waktu_transaksi', { ascending: false }).limit(limit);
+  if (idSipecil) q = q.eq('id_sipecil', String(idSipecil).trim().toUpperCase());
   const { data, error } = await q;
   return error ? { ok: false, message: error.message, data: [] } : { ok: true, data: data || [] };
 }
@@ -80,7 +87,7 @@ export async function loginWaliSupabase(idSipecil, pin) {
 
 export async function updateLimitWaliSupabase(idSipecil, pin, limitBaru) {
   const { data, error } = await supabase.rpc('rpc_update_limit_wali', {
-    p_id_sipecil: String(idSipecil || '').trim(),
+    p_id_sipecil: String(idSipecil || '').trim().toUpperCase(),
     p_pin: String(pin || '').trim(),
     p_limit_baru: parseRupiah(limitBaru)
   });
@@ -90,7 +97,7 @@ export async function updateLimitWaliSupabase(idSipecil, pin, limitBaru) {
 
 export async function updatePinWaliSupabase(idSipecil, pinLama, pinBaru) {
   const { data, error } = await supabase.rpc('rpc_update_pin_wali', {
-    p_id_sipecil: String(idSipecil || '').trim(),
+    p_id_sipecil: String(idSipecil || '').trim().toUpperCase(),
     p_pin_lama: String(pinLama || '').trim(),
     p_pin_baru: String(pinBaru || '').trim()
   });
@@ -100,7 +107,7 @@ export async function updatePinWaliSupabase(idSipecil, pinLama, pinBaru) {
 
 export const prosesTransaksiKasirSupabase = async (p) => {
   const { data, error } = await supabase.rpc('rpc_proses_transaksi_kasir', {
-    p_id_sipecil: String(p.id_sipecil || '').trim(),
+    p_id_sipecil: String(p.id_sipecil || '').trim().toUpperCase(),
     p_jenis: String(p.jenis || '').trim(),
     p_nominal: parseRupiah(p.nominal),
     p_metode: String(p.metode || '').trim(),
@@ -111,12 +118,25 @@ export const prosesTransaksiKasirSupabase = async (p) => {
   return error ? { ok: false, message: error.message } : (data || { ok: false, message: 'Respons RPC kosong.' });
 };
 
+export async function setorTunaiKasirSupabase({ id_sipecil, nominal, petugas = 'Pengurus', keterangan = '' }) {
+  const nom = parseRupiah(nominal);
+  if (nom <= 0) return { ok: false, message: 'Nominal setor tunai harus lebih dari Rp 0.' };
+  const { data, error } = await supabase.rpc('rpc_setor_tunai_kasir', {
+    p_id_sipecil: String(id_sipecil || '').trim().toUpperCase(),
+    p_nominal: nom,
+    p_petugas: String(petugas || 'Pengurus').trim(),
+    p_keterangan: String(keterangan || '').trim()
+  });
+  if (error) return { ok: false, message: error.message };
+  return data || { ok: false, message: 'Respons RPC kosong.' };
+}
+
 export async function ajukanTopupSupabase({ id_sipecil, nama, nominal, metode = 'Setor Tunai Kasir', keterangan = '' }) {
   const nom = parseRupiah(nominal);
   if (nom <= 0) return { ok: false, message: 'Nominal setor tunai harus lebih dari Rp 0.' };
   const idTopup = 'TOP-' + new Date().toISOString().replace(/[-:TZ.]/g, '').slice(0, 14) + '-' + Math.floor(100 + Math.random() * 900);
   const { error } = await supabase.from('riwayat_topup').insert({
-    id_topup: idTopup, id_sipecil: String(id_sipecil || '').trim(), nama: String(nama || '').trim(),
+    id_topup: idTopup, id_sipecil: String(id_sipecil || '').trim().toUpperCase(), nama: String(nama || '').trim(),
     nominal_topup: nom, metode_pembayaran: metode, petugas: '', status: 'MENUNGGU', keterangan: String(keterangan || '').trim()
   });
   return error ? { ok: false, message: error.message } : { ok: true, id_topup: idTopup, message: 'Pengajuan setor tunai berhasil dikirim.' };
@@ -125,7 +145,7 @@ export async function ajukanTopupSupabase({ id_sipecil, nama, nominal, metode = 
 export async function fetchKasirDashboardSupabase() {
   const [santriRes, trxRes, topupRes] = await Promise.all([
     fetchSantriView(),
-    supabase.from('riwayat_transaksi').select('*').order('waktu_transaksi', { ascending: false }).limit(50),
+    fetchRiwayatTransaksiSupabase('', 50),
     supabase.from('riwayat_topup').select('*').order('waktu_topup', { ascending: false }).limit(50)
   ]);
   return { ok: santriRes.ok, santri: santriRes.data, riwayat: trxRes.data || [], topup: topupRes.data || [] };
