@@ -157,6 +157,9 @@
     .row-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
     .row-right { text-align: right; flex-shrink: 0; }
 
+    .status-mini { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #fef3c7; color: #92400e; }
+    .status-mini.ok { background: #dcfce7; color: #166534; }
+
     .profile-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 10px 0 18px; border-bottom: 1px solid #f1f5f9; margin-bottom: 14px; }
     .profile-avatar-lg { width: 84px; height: 84px; border-radius: 999px; background: var(--green-soft); border: 2.5px solid var(--green-main); color: var(--green-dark); display: grid; place-items: center; font-size: 26px; font-weight: 800; overflow: hidden; margin-bottom: 10px; }
     .profile-name { font-size: 17px; font-weight: 800; }
@@ -356,6 +359,7 @@
     import {
       supabase,
       fetchSantriView,
+      fetchRiwayatTransaksiSupabase,
       updateLimitWaliSupabase,
       updatePinWaliSupabase,
       formatRupiah,
@@ -366,15 +370,16 @@
     } from './supabase-config.js';
 
     const WALI_SESSION_KEY = 'atm_santri_wali_session_v1';
+    const WALI_CACHE_KEY = 'sangu_wali_cache_v1';
     const PENGURUS_WA_NUMBER = '6283188447687';
 
     function getStoredWali() {
-      const raw = localStorage.getItem(WALI_SESSION_KEY) || sessionStorage.getItem(WALI_SESSION_KEY);
+      const raw = localStorage.getItem(WALI_SESSION_KEY) || sessionStorage.getItem(WALI_SESSION_KEY) || localStorage.getItem(WALI_CACHE_KEY);
       if (!raw) return null;
       try {
         const parsed = JSON.parse(raw);
         const nis = parsed.id_sipecil || parsed.nis || (parsed.santri && parsed.santri.id_sipecil);
-        return nis ? { nis: String(nis).trim(), cached: parsed } : null;
+        return nis ? { nis: String(nis).trim().toUpperCase(), cached: parsed } : null;
       } catch (_) {
         return null;
       }
@@ -385,10 +390,49 @@
       window.location.replace('login.html');
     }
 
+    function normalizeRiwayatGabungan(trxRows = [], topupRows = []) {
+      const mappedTrx = (trxRows || []).map((t) => {
+        const jenis = String(t.jenis_transaksi || t.jenis || 'TRANSAKSI').toUpperCase();
+        const isSetor = jenis.includes('SETOR') || jenis.includes('TOPUP');
+        const waktuRaw = t.waktu_transaksi || t.waktu || '';
+        return {
+          id: t.id_trx || '',
+          source: 'TRX',
+          isSetor,
+          jenis: t.jenis_transaksi || t.jenis || 'Transaksi',
+          nominal: Number(t.nominal_transaksi ?? t.nominal ?? 0),
+          saldoAkhir: t.saldo_akhir !== undefined && t.saldo_akhir !== null ? Number(t.saldo_akhir) : null,
+          petugas: t.petugas || 'Kasir Pondok',
+          status: '',
+          waktu: waktuRaw,
+          ts: Date.parse(waktuRaw) || 0
+        };
+      });
+
+      const mappedTopup = (topupRows || []).map((tp) => {
+        const waktuRaw = tp.waktu_topup || tp.waktu || '';
+        const status = String(tp.status || 'MENUNGGU').toUpperCase();
+        return {
+          id: tp.id_topup || '',
+          source: 'TOPUP',
+          isSetor: true,
+          jenis: status === 'MENUNGGU' ? 'Pengajuan Topup' : 'Topup',
+          nominal: Number(tp.nominal_topup ?? tp.nominal ?? 0),
+          saldoAkhir: null,
+          petugas: tp.petugas || tp.metode_pembayaran || 'Topup',
+          status,
+          waktu: waktuRaw,
+          ts: Date.parse(waktuRaw) || 0
+        };
+      });
+
+      return [...mappedTrx, ...mappedTopup].sort((a, b) => b.ts - a.ts);
+    }
+
     let riwayatFilter = 'ALL';
     let waliState = {
       santri: stored?.cached?.santri || null,
-      riwayat: stored?.cached?.riwayat || []
+      riwayat: normalizeRiwayatGabungan(stored?.cached?.riwayat || [], stored?.cached?.topup || [])
     };
 
     function showAlert(id, msg, type = 'err') {
@@ -462,32 +506,32 @@
       const allList = waliState.riwayat || [];
 
       const filtered = allList.filter(t => {
-        const j = String(t.jenis_transaksi || t.jenis || '').toUpperCase();
-        const isSetor = j.includes('SETOR') || j.includes('TOPUP');
-        if (riwayatFilter === 'TOPUP') return isSetor;
-        if (riwayatFilter === 'TARIK') return !isSetor;
+        if (riwayatFilter === 'TOPUP') return t.isSetor;
+        if (riwayatFilter === 'TARIK') return !t.isSetor;
         return true;
       });
 
       document.getElementById('countMutasi').textContent = `${filtered.length} Transaksi`;
 
       const mapRow = (t) => {
-        const j = String(t.jenis_transaksi || t.jenis || '').toUpperCase();
-        const isSetor = j.includes('SETOR') || j.includes('TOPUP');
-        const nominal = Number(t.nominal_transaksi ?? t.nominal ?? 0);
-        const saldoAkhir = Number(t.saldo_akhir ?? 0);
+        const statusHtml = t.status
+          ? `<span class="status-mini ${t.status === 'DISETUJUI' || t.status === 'BERHASIL' ? 'ok' : ''}">${t.status}</span>`
+          : '';
+        const saldoHtml = t.saldoAkhir !== null
+          ? `<div class="row-sub">Saldo: ${formatRupiah(t.saldoAkhir)}</div>`
+          : '';
         return `
           <div class="list-row">
             <div class="row-left">
-              <span class="tx-badge ${isSetor ? 'in' : 'out'}"><i class="fa-solid ${isSetor ? 'fa-arrow-down' : 'fa-arrow-up'}"></i></span>
+              <span class="tx-badge ${t.isSetor ? 'in' : 'out'}"><i class="fa-solid ${t.isSetor ? 'fa-arrow-down' : 'fa-arrow-up'}"></i></span>
               <div>
-                <div class="row-title">${t.jenis_transaksi || t.jenis || 'Transaksi'}</div>
-                <div class="row-sub">${formatTanggalWib(t.waktu_transaksi || t.waktu)} • ${t.petugas || 'Kasir Pondok'}</div>
+                <div class="row-title">${t.jenis}${statusHtml}</div>
+                <div class="row-sub">${formatTanggalWib(t.waktu)} • ${t.petugas}</div>
               </div>
             </div>
             <div class="row-right">
-              <div style="font-size:13.5px; font-weight:800; color:${isSetor ? 'var(--green-mid)' : 'var(--danger)'};">${isSetor ? '+' : '-'}${formatRupiah(nominal)}</div>
-              <div class="row-sub">Saldo: ${formatRupiah(saldoAkhir)}</div>
+              <div style="font-size:13.5px; font-weight:800; color:${t.isSetor ? 'var(--green-mid)' : 'var(--danger)'};">${t.isSetor ? '+' : '-'}${formatRupiah(t.nominal)}</div>
+              ${saldoHtml}
             </div>
           </div>
         `;
@@ -502,16 +546,20 @@
       const btn = document.getElementById('waliStatusKartu');
       btn.disabled = true;
       btn.textContent = 'MEMUAT...';
+      hideAlert('statusAlert');
       try {
-        const [santriRes, trxRes] = await Promise.all([
+        const [santriRes, trxRes, topupRes] = await Promise.all([
           fetchSantriView(stored.nis),
-          supabase.from('riwayat_transaksi').select('*').eq('id_sipecil', stored.nis).order('waktu_transaksi', { ascending: false }).limit(50)
+          fetchRiwayatTransaksiSupabase(stored.nis, 50),
+          supabase.from('riwayat_topup').select('*').eq('id_sipecil', stored.nis).order('waktu_topup', { ascending: false }).limit(50)
         ]);
-        if (santriRes.ok && santriRes.data.length) {
-          waliState.santri = santriRes.data[0];
-          waliState.riwayat = trxRes.data || [];
-          renderDashboard();
-        }
+
+        if (!santriRes.ok) throw new Error(santriRes.message || 'Gagal memuat data santri.');
+        if (!trxRes.ok) throw new Error(trxRes.message || 'Gagal memuat riwayat transaksi.');
+
+        if (santriRes.data.length) waliState.santri = santriRes.data[0];
+        waliState.riwayat = normalizeRiwayatGabungan(trxRes.data || [], topupRes.error ? [] : (topupRes.data || []));
+        renderDashboard();
       } catch (err) {
         showAlert('statusAlert', err.message || 'Gagal sinkronisasi Supabase.', 'err');
       } finally {
@@ -522,7 +570,6 @@
 
     document.getElementById('waliStatusKartu').addEventListener('click', refreshFromSupabase);
 
-    // Ubah Limit Harian via RPC
     function openLimitModal() {
       const s = waliState.santri || {};
       const limitVal = Number(s.limit_harian || 0);
@@ -564,7 +611,6 @@
       setTimeout(() => closeModal('modalLimit'), 700);
     });
 
-    // Ubah PIN via RPC
     document.getElementById('btnQuickPin').addEventListener('click', () => {
       hideAlert('pinAlert');
       document.getElementById('formUbahPin').reset();
@@ -608,6 +654,7 @@
     document.getElementById('btnLogoutWali').addEventListener('click', () => {
       localStorage.removeItem(WALI_SESSION_KEY);
       sessionStorage.removeItem(WALI_SESSION_KEY);
+      localStorage.removeItem(WALI_CACHE_KEY);
       clearWaliSession();
       window.location.replace('login.html');
     });
