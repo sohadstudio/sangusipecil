@@ -654,7 +654,7 @@
 
       if (trxRes.ok) {
         riwayatData = (trxRes.data || []).map(t => ({
-          id_trx: t.id_trx,
+          id_trx: t.id_transaksi || t.id_trx || '',
           waktu: t.waktu_transaksi,
           id_sipecil: t.id_sipecil,
           nis: t.id_sipecil,
