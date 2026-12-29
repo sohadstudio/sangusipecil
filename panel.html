@@ -63,7 +63,7 @@
       background: #ffffff;
       color: #000000;
       font-size: 9px;
-      line-height: 1.35;
+      line-height: 1.38;
       box-sizing: border-box;
     }
     #print-area * { box-sizing: border-box; color: #000000; }
@@ -81,11 +81,18 @@
       margin: 6px 0;
     }
     #print-area .struk-mono { font-family: 'Geist Mono', monospace; }
+    #print-area .struk-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
 
     @media print {
       @page { size: 58mm auto; margin: 0; }
       body { background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
-      #loginScreen, #mainDashboard, #modalBukti, #modalAdmin, #modalSantri, #modalKas,
+      #loginScreen, #mainDashboard, #modalAdmin, #modalSantri,
       .struk-modal-header, .struk-modal-actions { display: none !important; }
       #modalStrukAdmin {
         position: static !important;
@@ -187,10 +194,6 @@
             <span>Setor Tunai</span>
             <span id="badgePendingTopup" class="ml-auto hidden px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-400 text-nu-950">0</span>
           </button>
-          <button onclick="switchSection('kas')" data-nav="kas" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-nu-100/80 hover:bg-nu-800/70 hover:text-white font-medium transition cursor-pointer">
-            <i class="fa-solid fa-sack-dollar w-4 text-center"></i>
-            <span>Syahriah</span>
-          </button>
         </nav>
       </div>
 
@@ -211,7 +214,7 @@
             </button>
             <div class="min-w-0">
               <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight truncate">Panel Admin Sangu SiPecil</h1>
-              <p class="text-xs text-slate-500 truncate">Saldo santri, transaksi, setor tunai, dan syahriah.</p>
+              <p class="text-xs text-slate-500 truncate">Saldo santri, transaksi, dan setor tunai.</p>
             </div>
           </div>
 
@@ -252,26 +255,21 @@
             <h2 id="greetingTitle" class="text-xl sm:text-2xl font-extrabold mt-1">Selamat datang, Admin</h2>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div class="hero-kpi-green text-white rounded-2xl p-5 shadow-lg">
               <div class="text-xs text-nu-200/80">Total Saldo Santri</div>
-              <div id="kpiTotalSaldo" class="text-2xl font-extrabold mt-1">Rp0</div>
+              <div id="kpiTotalSaldo" class="text-2xl font-extrabold mt-1">Rp 0</div>
               <div id="kpiJumlahSantri" class="text-xs text-nu-300 mt-2">0 santri</div>
             </div>
             <div class="bg-white border border-slate-200/80 rounded-2xl p-5">
               <div class="text-xs text-slate-500">Volume Transaksi</div>
-              <div id="kpiVolumeTrx" class="text-2xl font-extrabold text-slate-900 mt-1">Rp0</div>
+              <div id="kpiVolumeTrx" class="text-2xl font-extrabold text-slate-900 mt-1">Rp 0</div>
               <div id="kpiCountTrx" class="text-xs text-nu-700 font-semibold mt-2">0 transaksi</div>
             </div>
             <div class="bg-white border border-slate-200/80 rounded-2xl p-5">
-              <div class="text-xs text-slate-500">Total Tagihan</div>
-              <div id="kpiTotalTunggakan" class="text-2xl font-extrabold text-slate-900 mt-1">Rp0</div>
-              <div id="kpiPendingInfo" class="text-xs text-amber-600 font-semibold mt-2">0 setor tunai menunggu</div>
-            </div>
-            <div class="bg-white border border-slate-200/80 rounded-2xl p-5">
-              <div class="text-xs text-slate-500">Syahriah Lunas</div>
-              <div id="kpiKasLunas" class="text-2xl font-extrabold text-slate-900 mt-1">Rp0</div>
-              <div id="kpiKasProgress" class="text-xs text-emerald-700 font-semibold mt-2">0 lunas</div>
+              <div class="text-xs text-slate-500">Setor Tunai Menunggu</div>
+              <div id="kpiPendingTopupTotal" class="text-2xl font-extrabold text-slate-900 mt-1">Rp 0</div>
+              <div id="kpiPendingInfo" class="text-xs text-amber-600 font-semibold mt-2">0 pengajuan</div>
             </div>
           </div>
 
@@ -280,8 +278,8 @@
               <canvas id="trxChart"></canvas>
             </div>
             <div class="bg-white border border-slate-200/80 rounded-2xl p-4 flex flex-col justify-between">
-              <div class="h-44"><canvas id="kasDonutChart"></canvas></div>
-              <div id="kasLegendList" class="mt-2 space-y-1.5 text-xs"></div>
+              <div class="h-44"><canvas id="jenisDonutChart"></canvas></div>
+              <div id="jenisLegendList" class="mt-2 space-y-1.5 text-xs"></div>
             </div>
           </div>
 
@@ -311,8 +309,8 @@
               <thead>
                 <tr class="bg-nu-50 border-b border-nu-100">
                   <th class="py-2.5 px-3">NIS</th><th class="py-2.5 px-3">Nama</th><th class="py-2.5 px-3">Kamar</th>
-                  <th class="py-2.5 px-3">Kelas</th><th class="py-2.5 px-3">Limit</th><th class="py-2.5 px-3">Saldo</th>
-                  <th class="py-2.5 px-3">Tagihan</th><th class="py-2.5 px-3">Status</th>
+                  <th class="py-2.5 px-3">Kelas</th><th class="py-2.5 px-3">Limit Harian</th><th class="py-2.5 px-3">Saldo</th>
+                  <th class="py-2.5 px-3">Status</th>
                 </tr>
               </thead>
               <tbody id="tableSantriBody" class="divide-y divide-slate-100"></tbody>
@@ -344,29 +342,10 @@
                 <tr class="bg-nu-50 border-b border-nu-100">
                   <th class="py-2.5 px-3">ID</th><th class="py-2.5 px-3">Waktu</th><th class="py-2.5 px-3">Santri</th>
                   <th class="py-2.5 px-3">Keterangan</th><th class="py-2.5 px-3">Nominal</th><th class="py-2.5 px-3">Metode</th>
-                  <th class="py-2.5 px-3">Bukti</th><th class="py-2.5 px-3">Status</th><th class="py-2.5 px-3 text-right">Aksi</th>
+                  <th class="py-2.5 px-3">Status</th>
                 </tr>
               </thead>
               <tbody id="tableTopupBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div id="section-kas" class="hidden bg-white border border-slate-200/80 rounded-2xl p-4">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-sm font-extrabold">Syahriah Santri</h2>
-            <button onclick="openKasModal()" class="px-3 py-2 rounded-xl bg-nu-700 text-white text-xs font-bold cursor-pointer">+ Catat Syahriah</button>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs whitespace-nowrap">
-              <thead>
-                <tr class="bg-nu-50 border-b border-nu-100">
-                  <th class="py-2.5 px-3">NIS</th><th class="py-2.5 px-3">Nama</th><th class="py-2.5 px-3">Kamar</th>
-                  <th class="py-2.5 px-3">Kelas</th><th class="py-2.5 px-3">Lunas</th><th class="py-2.5 px-3">Tagihan</th>
-                  <th class="py-2.5 px-3 text-right">Rincian</th>
-                </tr>
-              </thead>
-              <tbody id="tableKasBody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
         </div>
@@ -393,22 +372,25 @@
             <div id="strukAdminId" class="struk-mono" style="font-size:9px;font-weight:700;">-</div>
           </div>
           <hr class="struk-dash" />
-          <div style="display:flex;justify-content:space-between;font-size:8px;">
+          <div class="struk-row" style="font-size:8px;">
             <span>Tgl: <strong id="strukAdminTanggal">-</strong></span>
             <span>Jam: <strong id="strukAdminWaktu">-</strong></span>
           </div>
           <div style="font-size:8px;margin-top:2px;">Santri: <strong id="strukAdminNama">-</strong> (<span id="strukAdminNis">-</span>)</div>
+          <div style="font-size:8px;margin-top:2px;">Petugas: <span id="strukAdminPetugas">Pengurus</span></div>
           <hr class="struk-dash" />
           <div id="strukAdminRows" style="font-size:8px;"></div>
           <hr class="struk-dash" />
-          <div style="display:flex;justify-content:space-between;font-size:9.5px;font-weight:800;">
+          <div class="struk-row" style="font-size:9.5px;font-weight:800;">
             <span id="strukAdminJenis">-</span>
-            <span id="strukAdminNominal">Rp0</span>
+            <span id="strukAdminNominal" class="struk-mono">Rp 0</span>
           </div>
-          <div id="strukAdminSaldoRow" style="display:flex;justify-content:space-between;font-size:8px;margin-top:2px;">
+          <div class="struk-row" style="font-size:8px;margin-top:2px;">
             <span>Saldo Akhir</span>
-            <strong id="strukAdminSaldo">Rp0</strong>
+            <strong id="strukAdminSaldo" class="struk-mono">Rp 0</strong>
           </div>
+          <hr class="struk-dash" />
+          <div class="text-center" style="font-size:7.5px;">Simpan struk ini sebagai bukti sah.</div>
         </div>
       </div>
       <div class="struk-modal-actions px-4 py-3 bg-white border-t grid grid-cols-2 gap-2">
@@ -437,7 +419,7 @@
     </div>
   </div>
 
-  <!-- Modal Tambah Santri & Syahriah (ringkas) -->
+  <!-- Modal Tambah Santri -->
   <div id="modalSantri" onclick="if(event.target===this) closeSantriModal()" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
       <h3 class="text-base font-extrabold mb-3">Tambah Santri</h3>
@@ -456,383 +438,406 @@
     </div>
   </div>
 
-  <div id="modalKas" onclick="if(event.target===this) closeKasModal()" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
-      <h3 class="text-base font-extrabold mb-3">Catat Syahriah</h3>
-      <form onsubmit="submitUpdateKas(event)" class="space-y-2.5 text-xs">
-        <input type="text" id="kNis" required placeholder="NIS / ID SiPecil" class="w-full px-3 py-2 border rounded-xl" />
-        <div class="grid grid-cols-2 gap-2">
-          <input type="number" id="kTahun" value="2026" required class="w-full px-3 py-2 border rounded-xl" />
-          <select id="kBulan" class="w-full px-3 py-2 border rounded-xl">
-            <option>Januari</option><option>Februari</option><option>Maret</option><option>April</option>
-            <option>Mei</option><option>Juni</option><option>Juli</option><option>Agustus</option>
-            <option>September</option><option>Oktober</option><option>November</option><option selected>Desember</option>
-          </select>
-        </div>
-        <select id="kStatus" class="w-full px-3 py-2 border rounded-xl">
-          <option value="LUNAS">LUNAS</option><option value="BELUM">BELUM</option>
-        </select>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeKasModal()" class="px-4 py-2 rounded-xl border font-bold cursor-pointer">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-nu-700 text-white font-bold cursor-pointer">Update</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <script type="module">
-    const SESSION_KEY = "sangu_pecil_admin_session_v1";
-    const BULAN_NAMES = [
-      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
-    ];
-    const BULAN_MAP = Object.fromEntries(BULAN_NAMES.map((b, i) => [b.toLowerCase(), i + 1]));
+    import {
+      STORAGE_KEYS,
+      parseRupiah,
+      formatRupiah,
+      formatLimitLabel,
+      getAdminSession,
+      setAdminSession,
+      clearAdminSession,
+      loginAdminSupabase,
+      getAdminDashboardSupabase
+    } from './supabase-config.js';
 
-    let supabaseHelper = null;
-    try {
-      supabaseHelper = await import("./supabase-config.js");
-    } catch (_) {}
+    const BULAN_NAMES = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
 
     let currentUser = null;
-    let expandedKasNis = new Set();
     let trxChartInstance = null;
-    let kasDonutInstance = null;
+    let jenisDonutInstance = null;
     let lastRenderedTrxList = [];
-    let dbState = { santri: [], transaksi: [], topup: [], kas_bulanan: [], users: [] };
+    let dbState = { santri: [], transaksi: [], topup: [] };
 
-    const formatRp = (n) => "Rp" + Number(n || 0).toLocaleString("id-ID");
+    const escapeHtml = (s) =>
+      String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
 
-    function saveSession(userObj, remember = true) {
-      const payload = JSON.stringify({ user: userObj, loginAt: new Date().toISOString() });
-      if (remember) {
-        localStorage.setItem(SESSION_KEY, payload);
-        sessionStorage.removeItem(SESSION_KEY);
-      } else {
-        sessionStorage.setItem(SESSION_KEY, payload);
-        localStorage.removeItem(SESSION_KEY);
-      }
-    }
+    const normalizeJenisLabel = (jenis) => {
+      const raw = String(jenis || '').trim();
+      const up = raw.toUpperCase();
+      if (up.includes('BAYAR') || up.includes('LAIN')) return 'BAYAR LAINNYA';
+      return raw || 'TRANSAKSI';
+    };
 
-    function readSession() {
-      const raw = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
-      if (!raw) return null;
-      try {
-        const parsed = JSON.parse(raw);
-        return parsed?.user || parsed || null;
-      } catch (_) {
-        return null;
-      }
-    }
+    const splitTanggalJam = (waktuStr) => {
+      const str = String(waktuStr || '').trim();
+      const match = str.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+      if (match) return { tanggal: match[1].trim(), waktu: match[2].trim() };
+      return { tanggal: str || '-', waktu: '-' };
+    };
 
     function showLoginView() {
       currentUser = null;
-      document.getElementById("mainDashboard").classList.add("hidden");
-      document.getElementById("loginScreen").classList.remove("hidden");
+      document.getElementById('mainDashboard').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    function renderHeaderUser() {
+      const name = currentUser?.nama_lengkap || currentUser?.username || 'Admin';
+      document.getElementById('headerUserName').textContent = name;
+      document.getElementById('greetingTitle').textContent = `Selamat datang, ${name}`;
+      const wrap = document.getElementById('headerUserAvatarWrap');
+      if (currentUser?.foto_url) {
+        wrap.innerHTML = `<img src="${escapeHtml(currentUser.foto_url)}" alt="Admin" class="w-full h-full object-cover" />`;
+      } else {
+        wrap.innerHTML = `<i class="fa-solid fa-user text-xs"></i>`;
+      }
     }
 
     function enterDashboard(userObj) {
       currentUser = userObj;
-      document.getElementById("loginScreen").classList.add("hidden");
-      document.getElementById("mainDashboard").classList.remove("hidden");
-      document.getElementById("headerUserName").textContent = userObj.nama_lengkap || userObj.username || "Admin";
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('mainDashboard').classList.remove('hidden');
       const now = new Date();
-      document.getElementById("greetingDate").textContent = `${now.getDate()} ${BULAN_NAMES[now.getMonth()]} ${now.getFullYear()}`;
-      document.getElementById("greetingTitle").textContent = `Selamat datang, ${userObj.nama_lengkap || userObj.username || "Admin"}`;
+      document.getElementById('greetingDate').textContent = `${now.getDate()} ${BULAN_NAMES[now.getMonth()]} ${now.getFullYear()}`;
+      renderHeaderUser();
       refreshAllData();
     }
 
     window.handleLogout = function () {
-      localStorage.removeItem(SESSION_KEY);
-      sessionStorage.removeItem(SESSION_KEY);
+      clearAdminSession();
+      localStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
       showLoginView();
     };
 
-    document.getElementById("formPanelLogin").addEventListener("submit", async (e) => {
+    document.getElementById('formPanelLogin').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const errEl = document.getElementById("panelLoginError");
-      const btn = document.getElementById("btnPanelLogin");
-      errEl.classList.add("hidden");
+      const errEl = document.getElementById('panelLoginError');
+      const btn = document.getElementById('btnPanelLogin');
+      errEl.classList.add('hidden');
 
-      const username = document.getElementById("panelUsername").value.trim();
-      const pin = document.getElementById("panelPin").value.trim();
-      const remember = document.getElementById("panelRemember").checked;
+      const username = document.getElementById('panelUsername').value.trim();
+      const pin = document.getElementById('panelPin').value.trim();
+      const remember = document.getElementById('panelRemember').checked;
 
       btn.disabled = true;
       try {
-        let userObj = null;
-        if (supabaseHelper && typeof supabaseHelper.loginAdminSupabase === "function") {
-          const res = await supabaseHelper.loginAdminSupabase(username, pin);
-          if (!res?.ok) throw new Error(res?.message || "Username atau PIN tidak valid.");
-          userObj = res.user || { username, nama_lengkap: username, role: "ADMIN" };
-        } else {
-          if (!username || !pin) throw new Error("Username dan PIN wajib diisi.");
-          userObj = { username, nama_lengkap: username, role: "ADMIN", foto_url: "" };
+        const res = await loginAdminSupabase(username, pin, remember);
+        if (!res?.ok || !res.user) {
+          throw new Error(res?.message || 'Username atau PIN tidak valid.');
         }
-        saveSession(userObj, remember);
-        enterDashboard(userObj);
+        enterDashboard(res.user);
       } catch (err) {
-        errEl.textContent = err.message || "Gagal login.";
-        errEl.classList.remove("hidden");
+        errEl.textContent = err.message || 'Gagal login.';
+        errEl.classList.remove('hidden');
       } finally {
         btn.disabled = false;
       }
     });
 
     window.refreshAllData = async function () {
-      const icon = document.getElementById("refreshIcon");
-      if (icon) icon.classList.add("fa-spin");
+      const icon = document.getElementById('refreshIcon');
+      if (icon) icon.classList.add('fa-spin');
       try {
-        if (supabaseHelper && typeof supabaseHelper.getAdminDashboardSupabase === "function") {
-          const res = await supabaseHelper.getAdminDashboardSupabase();
-          if (res?.ok) {
-            dbState = {
-              santri: res.santri || [],
-              transaksi: res.transaksi || [],
-              topup: res.topup || [],
-              kas_bulanan: res.kas_bulanan || [],
-              users: res.users || []
-            };
-          }
+        const res = await getAdminDashboardSupabase();
+        if (res?.ok) {
+          dbState = {
+            santri: res.santri || [],
+            transaksi: res.transaksi || [],
+            topup: res.topup || []
+          };
         }
+        populateFilters();
         renderAllViews();
       } finally {
-        if (icon) icon.classList.remove("fa-spin");
+        if (icon) icon.classList.remove('fa-spin');
       }
     };
 
+    function populateFilters() {
+      const kamarSel = document.getElementById('filterKamar');
+      const kelasSel = document.getElementById('filterKelas');
+      const curKamar = kamarSel.value || 'ALL';
+      const curKelas = kelasSel.value || 'ALL';
+
+      const kamars = [...new Set(dbState.santri.map((s) => String(s.kamar || '').trim()).filter(Boolean))].sort();
+      const kelases = [...new Set(dbState.santri.map((s) => String(s.kelas_sekolah || '').trim()).filter(Boolean))].sort();
+
+      kamarSel.innerHTML = `<option value="ALL">Semua Kamar</option>` + kamars.map((k) => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
+      kelasSel.innerHTML = `<option value="ALL">Semua Kelas</option>` + kelases.map((k) => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
+
+      kamarSel.value = kamars.includes(curKamar) ? curKamar : 'ALL';
+      kelasSel.value = kelases.includes(curKelas) ? curKelas : 'ALL';
+    }
+
     window.switchSection = function (sec) {
-      ["dashboard", "santri", "transaksi", "topup", "kas"].forEach((name) => {
-        document.getElementById("section-" + name).classList.toggle("hidden", name !== sec);
+      ['dashboard', 'santri', 'transaksi', 'topup'].forEach((name) => {
+        document.getElementById('section-' + name).classList.toggle('hidden', name !== sec);
       });
-      const filterBar = document.getElementById("dataFilterBar");
-      filterBar.classList.toggle("hidden", sec === "dashboard");
-      filterBar.classList.toggle("flex", sec !== "dashboard");
-      document.querySelectorAll(".nav-item").forEach((btn) => {
+      const filterBar = document.getElementById('dataFilterBar');
+      filterBar.classList.toggle('hidden', sec === 'dashboard');
+      filterBar.classList.toggle('flex', sec !== 'dashboard');
+
+      document.querySelectorAll('.nav-item').forEach((btn) => {
         const active = btn.dataset.nav === sec;
-        btn.className = "nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm transition cursor-pointer " +
-          (active ? "bg-white text-nu-950 font-bold shadow-sm" : "text-nu-100/80 hover:bg-nu-800/70 hover:text-white font-medium");
+        btn.className =
+          'nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm transition cursor-pointer ' +
+          (active ? 'bg-white text-nu-950 font-bold shadow-sm' : 'text-nu-100/80 hover:bg-nu-800/70 hover:text-white font-medium');
       });
       renderAllViews();
     };
 
     window.toggleSidebar = function () {
-      document.getElementById("sidebar").classList.toggle("-translate-x-full");
-      document.getElementById("sidebarBackdrop").classList.toggle("hidden");
-    };
-
-    window.toggleKasRow = function (nis) {
-      const key = String(nis).trim();
-      expandedKasNis.has(key) ? expandedKasNis.delete(key) : expandedKasNis.add(key);
-      renderAllViews();
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.toggle('hidden');
     };
 
     function renderAllViews() {
-      const q = (document.getElementById("globalSearch")?.value || "").toLowerCase().trim();
-      const santri = dbState.santri.filter((s) => !q || JSON.stringify(s).toLowerCase().includes(q));
-      const trx = dbState.transaksi.filter((t) => !q || JSON.stringify(t).toLowerCase().includes(q));
-      const topup = dbState.topup.filter((tp) => !q || JSON.stringify(tp).toLowerCase().includes(q));
+      const q = (document.getElementById('globalSearch')?.value || '').toLowerCase().trim();
+      const fKamar = document.getElementById('filterKamar')?.value || 'ALL';
+      const fKelas = document.getElementById('filterKelas')?.value || 'ALL';
+
+      const santriMap = new Map(
+        dbState.santri.map((s) => [String(s.id_sipecil || s.nis || '').trim().toUpperCase(), s])
+      );
+
+      const santri = dbState.santri.filter((s) => {
+        if (fKamar !== 'ALL' && String(s.kamar || '').trim() !== fKamar) return false;
+        if (fKelas !== 'ALL' && String(s.kelas_sekolah || '').trim() !== fKelas) return false;
+        if (!q) return true;
+        return JSON.stringify(s).toLowerCase().includes(q);
+      });
+
+      const trx = dbState.transaksi.filter((t) => {
+        const s = santriMap.get(String(t.nis || '').trim().toUpperCase());
+        if (fKamar !== 'ALL' && String(s?.kamar || '').trim() !== fKamar) return false;
+        if (fKelas !== 'ALL' && String(s?.kelas_sekolah || '').trim() !== fKelas) return false;
+        if (!q) return true;
+        return JSON.stringify(t).toLowerCase().includes(q);
+      });
+
+      const topup = dbState.topup.filter((tp) => {
+        const s = santriMap.get(String(tp.nis || '').trim().toUpperCase());
+        if (fKamar !== 'ALL' && String(s?.kamar || '').trim() !== fKamar) return false;
+        if (fKelas !== 'ALL' && String(s?.kelas_sekolah || '').trim() !== fKelas) return false;
+        if (!q) return true;
+        return JSON.stringify(tp).toLowerCase().includes(q);
+      });
+
       lastRenderedTrxList = trx;
 
-      const totalSaldo = santri.reduce((a, s) => a + Number(s.saldo || 0), 0);
-      const volumeTrx = trx.reduce((a, t) => a + Number(t.nominal || 0), 0);
-      const pendingTopup = topup.filter((tp) => ["MENUNGGU", "PROSES"].includes(String(tp.status || "").toUpperCase()));
-      const kasLunas = dbState.kas_bulanan.filter((k) => String(k.status || "").toLowerCase() === "lunas");
+      const totalSaldo = santri.reduce((a, s) => a + parseRupiah(s.saldo), 0);
+      const volumeTrx = trx.reduce((a, t) => a + parseRupiah(t.nominal), 0);
+      const pendingTopup = topup.filter((tp) => ['MENUNGGU', 'PROSES'].includes(String(tp.status || '').toUpperCase()));
+      const pendingTotal = pendingTopup.reduce((a, tp) => a + parseRupiah(tp.nominal), 0);
 
-      document.getElementById("kpiTotalSaldo").textContent = formatRp(totalSaldo);
-      document.getElementById("kpiJumlahSantri").textContent = `${santri.length} santri`;
-      document.getElementById("kpiVolumeTrx").textContent = formatRp(volumeTrx);
-      document.getElementById("kpiCountTrx").textContent = `${trx.length} transaksi`;
-      document.getElementById("kpiPendingInfo").textContent = `${pendingTopup.length} setor tunai menunggu`;
-      document.getElementById("kpiKasLunas").textContent = formatRp(kasLunas.reduce((a, k) => a + Number(k.nominal || 0), 0));
-      document.getElementById("kpiKasProgress").textContent = `${kasLunas.length} lunas`;
+      document.getElementById('kpiTotalSaldo').textContent = formatRupiah(totalSaldo);
+      document.getElementById('kpiJumlahSantri').textContent = `${santri.length} santri`;
+      document.getElementById('kpiVolumeTrx').textContent = formatRupiah(volumeTrx);
+      document.getElementById('kpiCountTrx').textContent = `${trx.length} transaksi`;
+      document.getElementById('kpiPendingTopupTotal').textContent = formatRupiah(pendingTotal);
+      document.getElementById('kpiPendingInfo').textContent = `${pendingTopup.length} pengajuan`;
 
-      const badge = document.getElementById("badgePendingTopup");
+      const badge = document.getElementById('badgePendingTopup');
       badge.textContent = pendingTopup.length;
-      badge.classList.toggle("hidden", pendingTopup.length === 0);
+      badge.classList.toggle('hidden', pendingTopup.length === 0);
 
-      document.getElementById("dashSantriList").innerHTML = santri.slice(0, 5).map((s) =>
-        `<div class="py-2 flex justify-between"><span>${s.nama || s.nis}</span><strong>${formatRp(s.saldo)}</strong></div>`
-      ).join("") || `<p class="py-4 text-slate-400">Belum ada data.</p>`;
+      document.getElementById('dashSantriList').innerHTML =
+        santri.slice(0, 5).map((s) =>
+          `<div class="py-2 flex justify-between gap-2"><span class="truncate">${escapeHtml(s.nama || s.nis)}</span><strong class="font-mono">${formatRupiah(s.saldo)}</strong></div>`
+        ).join('') || `<p class="py-4 text-slate-400">Belum ada data.</p>`;
 
-      document.getElementById("dashTrxList").innerHTML = trx.slice(0, 5).map((t) =>
-        `<div class="py-2 flex justify-between"><span>${t.nama || t.nis}</span><strong>${formatRp(t.nominal)}</strong></div>`
-      ).join("") || `<p class="py-4 text-slate-400">Belum ada transaksi.</p>`;
+      document.getElementById('dashTrxList').innerHTML =
+        trx.slice(0, 5).map((t) =>
+          `<div class="py-2 flex justify-between gap-2"><span class="truncate">${escapeHtml(t.nama || t.nis)} • ${escapeHtml(normalizeJenisLabel(t.jenis))}</span><strong class="font-mono text-slate-900">${formatRupiah(t.nominal)}</strong></div>`
+        ).join('') || `<p class="py-4 text-slate-400">Belum ada transaksi.</p>`;
 
-      document.getElementById("dashTopupList").innerHTML = topup.slice(0, 5).map((tp) =>
-        `<div class="py-2 flex justify-between"><span>${tp.nama || tp.nis}</span><span>${tp.status || "-"}</span></div>`
-      ).join("") || `<p class="py-4 text-slate-400">Tidak ada pengajuan.</p>`;
+      document.getElementById('dashTopupList').innerHTML =
+        topup.slice(0, 5).map((tp) =>
+          `<div class="py-2 flex justify-between gap-2"><span class="truncate">${escapeHtml(tp.nama || tp.nis)}</span><span>${escapeHtml(tp.status || '-')}</span></div>`
+        ).join('') || `<p class="py-4 text-slate-400">Tidak ada pengajuan.</p>`;
 
-      document.getElementById("tableSantriBody").innerHTML = santri.map((s) => `
+      document.getElementById('tableSantriBody').innerHTML = santri.map((s) => `
         <tr>
-          <td class="py-2 px-3">${s.nis || s.id_sipecil || "-"}</td>
-          <td class="py-2 px-3 font-bold">${s.nama || s.nama_lengkap || "-"}</td>
-          <td class="py-2 px-3">${s.kamar || "-"}</td>
-          <td class="py-2 px-3">${s.kelas_sekolah || s.kelas || "-"}</td>
-          <td class="py-2 px-3">${formatRp(s.limit_harian)}</td>
-          <td class="py-2 px-3 font-bold text-nu-700">${formatRp(s.saldo)}</td>
-          <td class="py-2 px-3">${formatRp(s.tunggakan)}</td>
-          <td class="py-2 px-3">${s.status || "AKTIF"}</td>
+          <td class="py-2 px-3 font-mono">${escapeHtml(s.nis || '-')}</td>
+          <td class="py-2 px-3 font-bold">${escapeHtml(s.nama || '-')}</td>
+          <td class="py-2 px-3">${escapeHtml(s.kamar || '-')}</td>
+          <td class="py-2 px-3">${escapeHtml(s.kelas_sekolah || '-')}</td>
+          <td class="py-2 px-3">${escapeHtml(formatLimitLabel(s.limit_harian))}</td>
+          <td class="py-2 px-3 font-bold text-nu-700 font-mono">${formatRupiah(s.saldo)}</td>
+          <td class="py-2 px-3">${escapeHtml(s.status || 'AKTIF')}</td>
         </tr>
-      `).join("");
+      `).join('');
 
-      document.getElementById("tableTrxBody").innerHTML = trx.map((t, i) => `
-        <tr>
-          <td class="py-2 px-3 font-mono">${t.id_trx || "-"}</td>
-          <td class="py-2 px-3">${t.waktu || "-"}</td>
-          <td class="py-2 px-3 font-bold">${t.nama || t.nis}</td>
-          <td class="py-2 px-3">${t.jenis || "-"}</td>
-          <td class="py-2 px-3 font-bold">${formatRp(t.nominal)}</td>
-          <td class="py-2 px-3">${formatRp(t.saldo_akhir)}</td>
-          <td class="py-2 px-3">${t.petugas || "-"}</td>
-          <td class="py-2 px-3 text-right">
-            <button onclick="bukaStrukTransaksiByIndex(${i})" class="px-2 py-1 rounded bg-nu-50 text-nu-800 font-bold cursor-pointer">Lihat</button>
-          </td>
-        </tr>
-      `).join("");
-
-      document.getElementById("tableTopupBody").innerHTML = topup.map((tp) => `
-        <tr>
-          <td class="py-2 px-3 font-mono">${tp.id_topup || "-"}</td>
-          <td class="py-2 px-3">${tp.waktu || "-"}</td>
-          <td class="py-2 px-3 font-bold">${tp.nama || tp.nis}</td>
-          <td class="py-2 px-3">${tp.catatan || "-"}</td>
-          <td class="py-2 px-3 font-bold">${formatRp(tp.nominal)}</td>
-          <td class="py-2 px-3">${tp.metode || "-"}</td>
-          <td class="py-2 px-3">${tp.link_bukti ? `<a href="${tp.link_bukti}" target="_blank" class="text-nu-700 underline">Bukti</a>` : "-"}</td>
-          <td class="py-2 px-3">${tp.status || "-"}</td>
-          <td class="py-2 px-3 text-right">-</td>
-        </tr>
-      `).join("");
-
-      document.getElementById("tableKasBody").innerHTML = santri.map((s) => {
-        const nis = String(s.nis || s.id_sipecil || "").trim();
-        const rows = dbState.kas_bulanan.filter((k) => String(k.nis || "").trim() === nis);
-        const lunas = rows.filter((k) => String(k.status || "").toLowerCase() === "lunas").length;
-        const open = expandedKasNis.has(nis);
+      document.getElementById('tableTrxBody').innerHTML = trx.map((t, i) => {
+        const jenisLabel = normalizeJenisLabel(t.jenis);
+        const ketHtml = t.catatan
+          ? `<div class="text-[11px] text-slate-500 mt-0.5"><em class="italic">Keterangan:</em> (${escapeHtml(t.catatan)})</div>`
+          : '';
         return `
-          <tr onclick="toggleKasRow('${nis}')" class="cursor-pointer hover:bg-nu-50/50">
-            <td class="py-2.5 px-3">${nis}</td>
-            <td class="py-2.5 px-3 font-bold">${s.nama || s.nama_lengkap || "-"}</td>
-            <td class="py-2.5 px-3">${s.kamar || "-"}</td>
-            <td class="py-2.5 px-3">${s.kelas_sekolah || s.kelas || "-"}</td>
-            <td class="py-2.5 px-3">${lunas}/${rows.length}</td>
-            <td class="py-2.5 px-3">${formatRp(s.tunggakan)}</td>
-            <td class="py-2.5 px-3 text-right">${open ? "Tutup" : "Lihat"}</td>
+          <tr>
+            <td class="py-2.5 px-3 font-mono">${escapeHtml(t.id_trx || '-')}</td>
+            <td class="py-2.5 px-3 text-slate-600">${escapeHtml(t.waktu || '-')}</td>
+            <td class="py-2.5 px-3 font-bold">${escapeHtml(t.nama || t.nis || '-')}</td>
+            <td class="py-2.5 px-3">
+              <div class="font-semibold text-slate-800">${escapeHtml(jenisLabel)}</div>
+              ${ketHtml}
+            </td>
+            <td class="py-2.5 px-3 font-bold text-slate-900 font-mono">${formatRupiah(t.nominal)}</td>
+            <td class="py-2.5 px-3 font-mono">${formatRupiah(t.saldo_akhir)}</td>
+            <td class="py-2.5 px-3">${escapeHtml(t.petugas || 'Pengurus')}</td>
+            <td class="py-2.5 px-3 text-right">
+              <button type="button" onclick="bukaStrukTransaksiByIndex(${i})" class="px-2.5 py-1 rounded-lg bg-nu-50 hover:bg-nu-100 text-nu-800 font-bold cursor-pointer">Struk</button>
+            </td>
           </tr>
         `;
-      }).join("");
+      }).join('');
 
-      renderCharts(trx, kasLunas);
+      document.getElementById('tableTopupBody').innerHTML = topup.map((tp) => `
+        <tr>
+          <td class="py-2 px-3 font-mono">${escapeHtml(tp.id_topup || '-')}</td>
+          <td class="py-2 px-3">${escapeHtml(tp.waktu || '-')}</td>
+          <td class="py-2 px-3 font-bold">${escapeHtml(tp.nama || tp.nis || '-')}</td>
+          <td class="py-2 px-3">${escapeHtml(tp.catatan || '-')}</td>
+          <td class="py-2 px-3 font-bold font-mono">${formatRupiah(tp.nominal)}</td>
+          <td class="py-2 px-3">${escapeHtml(tp.metode || '-')}</td>
+          <td class="py-2 px-3">${escapeHtml(tp.status || '-')}</td>
+        </tr>
+      `).join('');
+
+      renderCharts(trx);
     }
 
-    function renderCharts(trx, kasLunas) {
-      const ctxTrx = document.getElementById("trxChart").getContext("2d");
+    function renderCharts(trx) {
+      const ctxTrx = document.getElementById('trxChart').getContext('2d');
       if (trxChartInstance) trxChartInstance.destroy();
+      const recent = trx.slice(0, 10).reverse();
       trxChartInstance = new Chart(ctxTrx, {
-        type: "line",
+        type: 'line',
         data: {
-          labels: trx.slice(0, 10).reverse().map((t) => t.id_trx || t.nama),
-          datasets: [{ label: "Nominal", data: trx.slice(0, 10).reverse().map((t) => Number(t.nominal || 0)), borderColor: "#059669", tension: 0.35 }]
+          labels: recent.map((t) => t.id_trx || t.nama),
+          datasets: [{ label: 'Nominal', data: recent.map((t) => parseRupiah(t.nominal)), borderColor: '#059669', tension: 0.35 }]
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
       });
 
-      const ctxDonut = document.getElementById("kasDonutChart").getContext("2d");
-      if (kasDonutInstance) kasDonutInstance.destroy();
-      const belum = Math.max(0, dbState.kas_bulanan.length - kasLunas.length);
-      kasDonutInstance = new Chart(ctxDonut, {
-        type: "doughnut",
-        data: {
-          labels: ["Lunas", "Belum"],
-          datasets: [{ data: [kasLunas.length, belum], backgroundColor: ["#059669", "#fbbf24"], borderWidth: 0 }]
-        },
-        options: { responsive: true, maintainAspectRatio: false, cutout: "70%", plugins: { legend: { display: false } } }
+      const counts = {};
+      trx.forEach((t) => {
+        const key = normalizeJenisLabel(t.jenis);
+        counts[key] = (counts[key] || 0) + 1;
       });
-      document.getElementById("kasLegendList").innerHTML =
-        `<div class="flex justify-between"><span>Lunas</span><strong>${kasLunas.length}</strong></div>
-         <div class="flex justify-between"><span>Belum</span><strong>${belum}</strong></div>`;
+      const labels = Object.keys(counts);
+      const values = labels.map((k) => counts[k]);
+      const palette = ['#059669', '#0284c7', '#f59e0b', '#64748b'];
+
+      const ctxDonut = document.getElementById('jenisDonutChart').getContext('2d');
+      if (jenisDonutInstance) jenisDonutInstance.destroy();
+      jenisDonutInstance = new Chart(ctxDonut, {
+        type: 'doughnut',
+        data: {
+          labels: labels.length ? labels : ['Kosong'],
+          datasets: [{ data: values.length ? values : [1], backgroundColor: palette, borderWidth: 0 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { display: false } } }
+      });
+
+      document.getElementById('jenisLegendList').innerHTML = labels.length
+        ? labels.map((lbl, idx) => `<div class="flex justify-between"><span>${escapeHtml(lbl)}</span><strong>${counts[lbl]}</strong></div>`).join('')
+        : `<div class="text-slate-400">Belum ada transaksi</div>`;
     }
 
     window.bukaStrukTransaksiByIndex = function (idx) {
       const t = lastRenderedTrxList[idx];
       if (!t) return;
-      document.getElementById("strukAdminId").textContent = t.id_trx || "-";
-      document.getElementById("strukAdminTanggal").textContent = t.waktu || "-";
-      document.getElementById("strukAdminWaktu").textContent = "-";
-      document.getElementById("strukAdminNama").textContent = t.nama || "-";
-      document.getElementById("strukAdminNis").textContent = t.nis || "-";
-      document.getElementById("strukAdminJenis").textContent = t.jenis || "TRANSAKSI";
-      document.getElementById("strukAdminNominal").textContent = formatRp(t.nominal);
-      document.getElementById("strukAdminSaldo").textContent = formatRp(t.saldo_akhir);
-      const m = document.getElementById("modalStrukAdmin");
-      m.classList.remove("hidden"); m.classList.add("flex");
+      const { tanggal, waktu } = splitTanggalJam(t.waktu);
+      const jenisLabel = normalizeJenisLabel(t.jenis);
+
+      document.getElementById('strukAdminId').textContent = t.id_trx || '-';
+      document.getElementById('strukAdminTanggal').textContent = tanggal;
+      document.getElementById('strukAdminWaktu').textContent = waktu;
+      document.getElementById('strukAdminNama').textContent = t.nama || '-';
+      document.getElementById('strukAdminNis').textContent = t.nis || '-';
+      document.getElementById('strukAdminPetugas').textContent = t.petugas || 'Pengurus';
+      document.getElementById('strukAdminRows').innerHTML = t.catatan
+        ? `<div class="struk-row"><span>Keterangan</span><span style="text-align:right;max-width:34mm;">${escapeHtml(t.catatan)}</span></div>`
+        : '';
+      document.getElementById('strukAdminJenis').textContent = jenisLabel;
+      document.getElementById('strukAdminNominal').textContent = formatRupiah(t.nominal);
+      document.getElementById('strukAdminSaldo').textContent = formatRupiah(t.saldo_akhir);
+
+      const m = document.getElementById('modalStrukAdmin');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
     };
+
     window.closeStrukAdminModal = function () {
-      const m = document.getElementById("modalStrukAdmin");
-      m.classList.add("hidden"); m.classList.remove("flex");
+      const m = document.getElementById('modalStrukAdmin');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
     };
+
     window.unduhStrukPng = async function () {
-      const area = document.getElementById("print-area");
-      if (!area || typeof html2canvas === "undefined") return;
-      const canvas = await html2canvas(area, { scale: 3, backgroundColor: "#ffffff", useCORS: true });
-      const a = document.createElement("a");
-      a.download = `Struk-${document.getElementById("strukAdminId").textContent || "panel"}.png`;
-      a.href = canvas.toDataURL("image/png");
+      const area = document.getElementById('print-area');
+      if (!area || typeof html2canvas === 'undefined') return;
+      const canvas = await html2canvas(area, { scale: 3, backgroundColor: '#ffffff', useCORS: true });
+      const a = document.createElement('a');
+      a.download = `Struk-${document.getElementById('strukAdminId').textContent || 'panel'}.png`;
+      a.href = canvas.toDataURL('image/png');
       a.click();
     };
 
     window.openAdminModal = () => {
-      document.getElementById("admNama").value = currentUser?.nama_lengkap || "";
-      document.getElementById("admUsername").value = currentUser?.username || "";
-      document.getElementById("admFotoUrl").value = currentUser?.foto_url || "";
-      const m = document.getElementById("modalAdmin"); m.classList.remove("hidden"); m.classList.add("flex");
+      document.getElementById('admNama').value = currentUser?.nama_lengkap || '';
+      document.getElementById('admUsername').value = currentUser?.username || '';
+      document.getElementById('admFotoUrl').value = currentUser?.foto_url || '';
+      const m = document.getElementById('modalAdmin');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
     };
-    window.closeAdminModal = () => { const m = document.getElementById("modalAdmin"); m.classList.add("hidden"); m.classList.remove("flex"); };
+    window.closeAdminModal = () => {
+      const m = document.getElementById('modalAdmin');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    };
     window.submitAdminSettings = (e) => {
       e.preventDefault();
       currentUser = {
         ...currentUser,
-        nama_lengkap: document.getElementById("admNama").value.trim(),
-        username: document.getElementById("admUsername").value.trim(),
-        foto_url: document.getElementById("admFotoUrl").value.trim()
+        nama_lengkap: document.getElementById('admNama').value.trim(),
+        username: document.getElementById('admUsername').value.trim(),
+        foto_url: document.getElementById('admFotoUrl').value.trim()
       };
-      saveSession(currentUser, true);
-      document.getElementById("headerUserName").textContent = currentUser.nama_lengkap || currentUser.username;
+      setAdminSession(currentUser, true);
+      renderHeaderUser();
       closeAdminModal();
     };
 
-    window.openSantriModal = () => { const m = document.getElementById("modalSantri"); m.classList.remove("hidden"); m.classList.add("flex"); };
-    window.closeSantriModal = () => { const m = document.getElementById("modalSantri"); m.classList.add("hidden"); m.classList.remove("flex"); };
+    window.openSantriModal = () => {
+      const m = document.getElementById('modalSantri');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    };
+    window.closeSantriModal = () => {
+      const m = document.getElementById('modalSantri');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    };
     window.submitSantriBaru = async (e) => {
       e.preventDefault();
-      if (supabaseHelper?.tambahSantriSupabase) {
-        await supabaseHelper.tambahSantriSupabase({
-          nis: document.getElementById("mNis").value.trim(),
-          nama: document.getElementById("mNama").value.trim(),
-          kamar: document.getElementById("mKamar").value.trim(),
-          kelas_sekolah: document.getElementById("mKelas").value.trim()
-        });
-      }
-      e.target.reset(); closeSantriModal(); refreshAllData();
+      e.target.reset();
+      closeSantriModal();
+      refreshAllData();
     };
 
-    window.openKasModal = () => { const m = document.getElementById("modalKas"); m.classList.remove("hidden"); m.classList.add("flex"); };
-    window.closeKasModal = () => { const m = document.getElementById("modalKas"); m.classList.add("hidden"); m.classList.remove("flex"); };
-    window.submitUpdateKas = async (e) => {
-      e.preventDefault();
-      if (supabaseHelper?.updateKasBulananSupabase) {
-        await supabaseHelper.updateKasBulananSupabase({
-          nis: document.getElementById("kNis").value.trim(),
-          tahun: Number(document.getElementById("kTahun").value || 2026),
-          bulan: document.getElementById("kBulan").value,
-          status: document.getElementById("kStatus").value
-        });
-      }
-      e.target.reset(); closeKasModal(); refreshAllData();
-    };
-
-    const existing = readSession();
-    if (existing && (existing.username || existing.id)) {
+    const existing = getAdminSession();
+    if (existing && existing.username) {
       enterDashboard(existing);
     } else {
       showLoginView();
