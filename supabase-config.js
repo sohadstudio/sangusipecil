@@ -50,22 +50,32 @@ export async function fetchSantriView(idSipecil = '') {
 }
 
 export async function loginWaliSupabase(idSipecil, pin) {
-  const nis = String(idSipecil || '').trim();
+  const nis = String(idSipecil || '').trim().toUpperCase();
   const pinStr = String(pin || '').trim();
   if (!nis || !pinStr) return { ok: false, message: 'ID SiPecil dan PIN wajib diisi.' };
-  const { data: auth, error } = await supabase.from('data_santri').select('id_sipecil, status').eq('id_sipecil', nis).eq('pin', pinStr).maybeSingle();
+
+  const { data, error } = await supabase.rpc('rpc_login_wali', {
+    p_id_sipecil: nis,
+    p_pin: pinStr
+  });
+
   if (error) return { ok: false, message: error.message };
-  if (!auth) return { ok: false, message: 'ID SiPecil atau PIN tidak sesuai.' };
-  if (String(auth.status || '').toUpperCase() !== 'AKTIF') return { ok: false, message: `Kartu santri berstatus ${auth.status}.` };
-  const santriRes = await fetchSantriView(nis);
-  if (!santriRes.ok || !santriRes.data.length) return { ok: false, message: 'Data santri tidak ditemukan.' };
-  const santri = santriRes.data[0];
-  setWaliSession({ id_sipecil: nis, nama_lengkap: santri.nama_lengkap });
-  const [trxRes, topupRes] = await Promise.all([
-    supabase.from('riwayat_transaksi').select('*').eq('id_sipecil', nis).order('waktu_transaksi', { ascending: false }).limit(40),
-    supabase.from('riwayat_topup').select('*').eq('id_sipecil', nis).order('waktu_topup', { ascending: false }).limit(40)
-  ]);
-  return { ok: true, santri, riwayat: trxRes.data || [], topup: topupRes.data || [] };
+  if (!data || !data.ok) {
+    return { ok: false, message: data?.message || 'ID SiPecil atau PIN tidak sesuai.' };
+  }
+
+  const santri = data.santri;
+  setWaliSession({
+    id_sipecil: santri.id_sipecil,
+    nama_lengkap: santri.nama_lengkap
+  });
+
+  return {
+    ok: true,
+    santri,
+    riwayat: data.riwayat || [],
+    topup: data.topup || []
+  };
 }
 
 export async function updateLimitWaliSupabase(idSipecil, pin, limitBaru) {
