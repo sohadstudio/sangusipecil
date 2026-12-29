@@ -330,6 +330,12 @@
       qrDetectedPopup.classList.remove('hidden');
     }
 
+    function closeQrDetectedPopup() {
+      qrDetectedPopup.classList.add('hidden');
+      pendingDetectedPayload = null;
+      isVerifying = false;
+    }
+
     async function closeQrPopup() {
       if (html5QrScanner && isScannerRunning) {
         try { await html5QrScanner.stop(); } catch (_) {}
@@ -365,7 +371,6 @@
               try {
                 const santriData = await lookupSantriByNis(detectedNis);
                 const namaSantri = String(santriData.nama_lengkap || santriData.nama || '').trim();
-                isVerifying = false;
                 openQrDetectedPopup(detectedNis, namaSantri, santriData);
               } catch (err) {
                 isVerifying = false;
@@ -388,17 +393,22 @@
     });
 
     btnOpenScan.addEventListener('click', openQrPopup);
-    document.getElementById('btnCloseQrTop').addEventListener('click', closeQrPopup);
-    document.getElementById('btnCancelQr').addEventListener('click', closeQrPopup);
-    qrPopup.addEventListener('click', closeQrPopup);
-
-    document.getElementById('btnCloseDetectedTop').addEventListener('click', () => {
-      qrDetectedPopup.classList.add('hidden');
-      pendingDetectedPayload = null;
+    document.getElementById('btnCloseQrTop').addEventListener('click', () => {
+      isVerifying = false;
+      closeQrPopup();
     });
+    document.getElementById('btnCancelQr').addEventListener('click', () => {
+      isVerifying = false;
+      closeQrPopup();
+    });
+    qrPopup.addEventListener('click', () => {
+      isVerifying = false;
+      closeQrPopup();
+    });
+
+    document.getElementById('btnCloseDetectedTop').addEventListener('click', closeQrDetectedPopup);
     document.getElementById('btnRescanDetected').addEventListener('click', async () => {
-      qrDetectedPopup.classList.add('hidden');
-      pendingDetectedPayload = null;
+      closeQrDetectedPopup();
       await openQrPopup();
     });
     document.getElementById('btnContinueDetected').addEventListener('click', () => {
@@ -408,10 +418,7 @@
       qrDetectedPopup.classList.add('hidden');
       window.location.href = `transaksi.html?nis=${encodeURIComponent(nis)}`;
     });
-    qrDetectedPopup.addEventListener('click', () => {
-      qrDetectedPopup.classList.add('hidden');
-      pendingDetectedPayload = null;
-    });
+    qrDetectedPopup.addEventListener('click', closeQrDetectedPopup);
   </script>
 </body>
 </html>
