@@ -632,25 +632,67 @@ import {
   setWaliSession
 } from './supabase-config.js';
 
+const WALI_SESSION_KEY = 'atm_santri_wali_session_v1';
 const WALI_CACHE_KEY = 'sangu_wali_cache_v1';
 const ADMIN_WA_NUMBER = '6283188447687';
 
+function writeWaliStorage(sessionData, cacheObj, remember) {
+  const sessionStr = JSON.stringify(sessionData);
+  const cacheStr = JSON.stringify(cacheObj);
+
+  if (remember) {
+    localStorage.setItem(WALI_SESSION_KEY, sessionStr);
+    localStorage.setItem(WALI_CACHE_KEY, cacheStr);
+    sessionStorage.setItem(WALI_SESSION_KEY, sessionStr);
+  } else {
+    sessionStorage.setItem(WALI_SESSION_KEY, sessionStr);
+    localStorage.removeItem(WALI_SESSION_KEY);
+    localStorage.removeItem(WALI_CACHE_KEY);
+  }
+}
+
 (function checkExistingWaliSession() {
   try {
+    const rawDirect =
+      localStorage.getItem(WALI_SESSION_KEY) ||
+      sessionStorage.getItem(WALI_SESSION_KEY);
+    if (rawDirect) {
+      const parsed = JSON.parse(rawDirect);
+      if (parsed && (parsed.id_sipecil || parsed.nis)) {
+        window.location.replace('walisantri.html');
+        return;
+      }
+    }
+
     const activeSession = getWaliSession();
     if (activeSession && activeSession.id_sipecil) {
+      const sessStr = JSON.stringify({
+        id_sipecil: activeSession.id_sipecil,
+        nis: activeSession.id_sipecil,
+        nama_lengkap: activeSession.nama_lengkap || '',
+        remember: Boolean(activeSession.remember)
+      });
+      if (activeSession.remember) {
+        localStorage.setItem(WALI_SESSION_KEY, sessStr);
+      } else {
+        sessionStorage.setItem(WALI_SESSION_KEY, sessStr);
+      }
       window.location.replace('walisantri.html');
       return;
     }
+
     const rawCache = localStorage.getItem(WALI_CACHE_KEY);
     if (!rawCache) return;
     const cached = JSON.parse(rawCache);
     if (cached && cached.id_sipecil && cached.remember) {
-      setWaliSession({
+      const sessionData = {
         id_sipecil: cached.id_sipecil,
+        nis: cached.id_sipecil,
         nama_lengkap: cached.santri?.nama_lengkap || '',
         remember: true
-      });
+      };
+      setWaliSession(sessionData);
+      writeWaliStorage(sessionData, cached, true);
       window.location.replace('walisantri.html');
     }
   } catch (_) {}
@@ -737,25 +779,21 @@ formWali.addEventListener('submit', async (e) => {
 
     const sessionData = {
       id_sipecil: res.santri.id_sipecil,
+      nis: res.santri.id_sipecil,
       nama_lengkap: res.santri.nama_lengkap,
       remember
     };
 
-    setWaliSession(sessionData);
-
-    const cachePayload = JSON.stringify({
+    const cacheObj = {
       id_sipecil: res.santri.id_sipecil,
       remember,
       santri: res.santri,
       riwayat: res.riwayat || [],
       topup: res.topup || []
-    });
+    };
 
-    if (remember) {
-      localStorage.setItem(WALI_CACHE_KEY, cachePayload);
-    } else {
-      localStorage.removeItem(WALI_CACHE_KEY);
-    }
+    setWaliSession(sessionData);
+    writeWaliStorage(sessionData, cacheObj, remember);
 
     window.location.replace('walisantri.html');
   } catch (err) {
