@@ -68,6 +68,26 @@ export async function loginWaliSupabase(idSipecil, pin) {
   return { ok: true, santri, riwayat: trxRes.data || [], topup: topupRes.data || [] };
 }
 
+export async function updateLimitWaliSupabase(idSipecil, pin, limitBaru) {
+  const { data, error } = await supabase.rpc('rpc_update_limit_wali', {
+    p_id_sipecil: String(idSipecil || '').trim(),
+    p_pin: String(pin || '').trim(),
+    p_limit_baru: parseRupiah(limitBaru)
+  });
+  if (error) return { ok: false, message: error.message };
+  return data || { ok: false, message: 'Respons RPC kosong.' };
+}
+
+export async function updatePinWaliSupabase(idSipecil, pinLama, pinBaru) {
+  const { data, error } = await supabase.rpc('rpc_update_pin_wali', {
+    p_id_sipecil: String(idSipecil || '').trim(),
+    p_pin_lama: String(pinLama || '').trim(),
+    p_pin_baru: String(pinBaru || '').trim()
+  });
+  if (error) return { ok: false, message: error.message };
+  return data || { ok: false, message: 'Respons RPC kosong.' };
+}
+
 export const prosesTransaksiKasirSupabase = async (p) => {
   const { data, error } = await supabase.rpc('rpc_proses_transaksi_kasir', {
     p_id_sipecil: String(p.id_sipecil || '').trim(),
