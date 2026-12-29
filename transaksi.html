@@ -56,6 +56,8 @@
       --warn-soft: #fffbeb;
       --blue: #2563eb;
       --blue-soft: #eff6ff;
+      --purple: #7c3aed;
+      --purple-soft: #f3e8ff;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -110,10 +112,16 @@
     .f-label { display: block; font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
     .f-input { width: 100%; padding: 11.5px 13px; border-radius: 13px; border: 1px solid #d1d5db; background: #f9fafb; font-size: 13.5px; color: var(--ink); outline: none; }
     .f-input:focus { background: #ffffff; border-color: var(--green-main); box-shadow: 0 0 0 3px rgba(27, 122, 88, 0.14); }
+    .f-input.locked { background: #eef2f7; color: #334155; border-color: #cbd5e1; font-weight: 700; cursor: not-allowed; }
+    .f-input.locked:focus { box-shadow: none; border-color: #cbd5e1; }
 
     .type-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
     .type-btn { padding: 10px 6px; border-radius: 12px; border: 1.5px solid var(--line); background: #ffffff; color: var(--ink); font-size: 11px; font-weight: 700; cursor: pointer; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 5px; }
     .type-btn.active { background: var(--green-dark); color: #ffffff; border-color: var(--green-dark); }
+
+    .sub-type-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-top: 8px; }
+    .sub-type-btn { padding: 8.5px 10px; border-radius: 11px; border: 1.5px solid var(--line); background: #f9fafb; color: var(--ink); font-size: 11.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .sub-type-btn.active { background: var(--purple-soft); color: var(--purple); border-color: #c4b5fd; }
 
     .method-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .method-btn { padding: 10px 10px; border-radius: 12px; border: 1.5px solid var(--line); background: #ffffff; color: var(--ink); font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
@@ -134,6 +142,7 @@
     .tx-badge.in { background: var(--green-soft); color: var(--green-dark); }
     .tx-badge.out { background: var(--danger-soft); color: var(--danger); }
     .tx-badge.lain { background: var(--blue-soft); color: var(--blue); }
+    .tx-badge.admin { background: var(--purple-soft); color: var(--purple); }
     .row-title { font-size: 13px; font-weight: 700; color: var(--ink); }
     .row-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; word-break: break-word; }
     .row-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
@@ -143,6 +152,7 @@
     .trx-kind-badge.in { background: #dcfce7; color: #166534; }
     .trx-kind-badge.out { background: #fee2e2; color: #991b1b; }
     .trx-kind-badge.lain { background: #dbeafe; color: #1e40af; }
+    .trx-kind-badge.admin { background: #ede9fe; color: #6d28d9; }
 
     .profile-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 10px 0 18px; border-bottom: 1px solid #f1f5f9; margin-bottom: 14px; }
     .profile-avatar-lg { width: 84px; height: 84px; border-radius: 999px; background: var(--green-soft); border: 2.5px solid var(--green-main); color: var(--green-dark); display: grid; place-items: center; font-size: 26px; font-weight: 800; overflow: hidden; margin-bottom: 10px; }
@@ -300,6 +310,17 @@
                 <span>Pembayaran Lainnya</span>
               </button>
             </div>
+
+            <div id="subJenisLainnyaGroup" class="sub-type-grid hidden">
+              <button type="button" class="sub-type-btn active" data-subjenis="LAINNYA">
+                <i class="fa-solid fa-pen"></i>
+                <span>Lainnya</span>
+              </button>
+              <button type="button" class="sub-type-btn" data-subjenis="ADMIN_BULANAN">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Admin Bulanan</span>
+              </button>
+            </div>
           </div>
 
           <div class="f-group">
@@ -404,6 +425,21 @@
     </div>
   </div>
 
+  <div id="cashConfirmModal" class="struk-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="pin-modal-box">
+      <div class="pin-modal-head">
+        <span class="pin-modal-title"><i class="fa-solid fa-money-bill-wave"></i> Konfirmasi Pembayaran Cash</span>
+        <button type="button" id="btnCloseCashModal" class="btn-close-pin" title="Batal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="cashSummaryInfo" class="pin-summary-card"></div>
+      <div id="cashModalAlert" class="alert-box err hidden"></div>
+      <div class="pin-actions-row">
+        <button type="button" id="btnCancelCash" class="btn-secondary">Batal</button>
+        <button type="button" id="btnConfirmCash" class="btn-primary"><i class="fa-solid fa-check"></i> Ya, Konfirmasi Cash</button>
+      </div>
+    </div>
+  </div>
+
   <div id="pinModal" class="struk-modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="pin-modal-box">
       <div class="pin-modal-head">
@@ -457,12 +493,15 @@
     } from './supabase-config.js';
 
     const SANTRI_SESSION_KEY = 'sangu_pecil_transaksi_santri_v1';
+    const ADMIN_BULANAN_NOMINAL = 10000;
 
     let selectedSantri = null;
     let selectedJenis = 'TARIK TUNAI';
+    let selectedSubJenisLainnya = 'LAINNYA';
     let selectedMetodeLainnya = 'POTONG SALDO';
     let riwayatData = [];
     let pendingTrxContext = null;
+    let pendingCashContext = null;
 
     function updateGreetingByTime() {
       const jam = new Date().getHours();
@@ -481,6 +520,91 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function getPeriodeBulanWib(rawDate = new Date()) {
+      const d = rawDate ? new Date(rawDate) : new Date();
+      if (isNaN(d.getTime())) return { key: '', label: '' };
+      const parts = new Intl.DateTimeFormat('id-ID', {
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'Asia/Jakarta'
+      }).formatToParts(d);
+      const month = parts.find(p => p.type === 'month')?.value || '';
+      const year = parts.find(p => p.type === 'year')?.value || '';
+      const label = `${month} ${year}`.trim();
+      const key = new Intl.DateTimeFormat('en-CA', {
+        year: 'numeric',
+        month: '2-digit',
+        timeZone: 'Asia/Jakarta'
+      }).format(d);
+      return { key, label };
+    }
+
+    function isAdminBulananItem(trx) {
+      const ket = String(trx?.keterangan || '').toLowerCase();
+      const jenis = String(trx?.jenis || '').toLowerCase();
+      return ket.includes('biaya administrasi bulan') || ket.includes('admin bulanan') || jenis.includes('admin bulanan');
+    }
+
+    function hasPaidAdminBulananThisMonth(rows = []) {
+      const currentKey = getPeriodeBulanWib(new Date()).key;
+      if (!currentKey) return false;
+      return (rows || []).some((t) => {
+        if (!isAdminBulananItem(t)) return false;
+        return getPeriodeBulanWib(t.waktu).key === currentKey;
+      });
+    }
+
+    function syncSubJenisLainnyaUI() {
+      const isLainnya = selectedJenis === 'PEMBAYARAN LAINNYA';
+      const sudahBayar = hasPaidAdminBulananThisMonth(riwayatData);
+      const subGroup = document.getElementById('subJenisLainnyaGroup');
+      const ketInput = document.getElementById('inputKeterangan');
+      const nomInput = document.getElementById('inputNominal');
+
+      if (!isLainnya || sudahBayar) {
+        selectedSubJenisLainnya = 'LAINNYA';
+        subGroup.classList.add('hidden');
+        ketInput.readOnly = false;
+        ketInput.classList.remove('locked');
+        nomInput.readOnly = false;
+        nomInput.classList.remove('locked');
+        if (isLainnya) {
+          document.getElementById('labelNominalTrx').textContent = 'Nominal Uang (Rp)';
+        }
+        return;
+      }
+
+      subGroup.classList.remove('hidden');
+      document.querySelectorAll('.sub-type-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.subjenis === selectedSubJenisLainnya);
+      });
+
+      const isAdmin = selectedSubJenisLainnya === 'ADMIN_BULANAN';
+      if (isAdmin) {
+        const { label } = getPeriodeBulanWib(new Date());
+        ketInput.value = `Biaya Administrasi Bulan ${label}`;
+        ketInput.readOnly = true;
+        ketInput.classList.add('locked');
+
+        nomInput.value = String(ADMIN_BULANAN_NOMINAL);
+        nomInput.readOnly = true;
+        nomInput.classList.add('locked');
+        document.getElementById('labelNominalTrx').textContent = 'Nominal Admin Bulanan (Rp)';
+      } else {
+        ketInput.readOnly = false;
+        ketInput.classList.remove('locked');
+        nomInput.readOnly = false;
+        nomInput.classList.remove('locked');
+        document.getElementById('labelNominalTrx').textContent = 'Nominal Uang (Rp)';
+        if (/^biaya administrasi bulan\s+/i.test(ketInput.value)) {
+          ketInput.value = '';
+        }
+        if (Number(nomInput.value) === ADMIN_BULANAN_NOMINAL) {
+          nomInput.value = '';
+        }
+      }
+    }
+
     function selectMetodeLainnya(metode) {
       selectedMetodeLainnya = metode;
       document.querySelectorAll('.method-btn').forEach(b => b.classList.toggle('active', b.dataset.metode === metode));
@@ -497,9 +621,11 @@
         : (selectedJenis === 'SETOR TUNAI' ? 'Nominal Setor Tunai (Rp)' : 'Nominal Transaksi (Rp)');
       document.getElementById('inputNominal').value = '';
       if (!isLainnya) {
+        selectedSubJenisLainnya = 'LAINNYA';
         document.getElementById('inputKeterangan').value = '';
         selectMetodeLainnya('POTONG SALDO');
       }
+      syncSubJenisLainnyaUI();
     }
 
     function normalizeSantriRow(raw) {
@@ -670,6 +796,7 @@
           petugas: t.petugas || 'Pengurus'
         }));
         renderRiwayat();
+        syncSubJenisLainnyaUI();
       }
     }
 
@@ -713,7 +840,8 @@
       closeWarningModal();
       const isSetor = isSetorType(trx.jenis);
       const isLainnya = isLainnyaType(trx.jenis);
-      const jenisLabel = formatJenisDisplay(trx.jenis);
+      const isAdmin = isLainnya && isAdminBulananItem(trx);
+      const jenisLabel = isAdmin ? 'ADMIN BULANAN' : formatJenisDisplay(trx.jenis);
       const nominal = parseRupiah(trx.nominal);
       const saldoAkhir = parseRupiah(trx.saldo_akhir);
       const metodeLabel = formatMetodeLabel(trx.metode_pembayaran);
@@ -791,9 +919,11 @@
       const mapRow = (t, idx) => {
         const isSetor = isSetorType(t.jenis);
         const isLainnya = isLainnyaType(t.jenis);
+        const isAdmin = isLainnya && isAdminBulananItem(t);
         const isCash = String(t.metode_pembayaran || t.keterangan || '').toUpperCase().includes('CASH');
-        const badgeClass = isLainnya ? 'lain' : (isSetor ? 'in' : 'out');
-        const iconClass = isLainnya ? 'fa-money-bill-wave' : (isSetor ? 'fa-circle-chevron-down' : 'fa-circle-chevron-up');
+        const badgeClass = isAdmin ? 'admin' : (isLainnya ? 'lain' : (isSetor ? 'in' : 'out'));
+        const iconClass = isAdmin ? 'fa-calendar-check' : (isLainnya ? 'fa-money-bill-wave' : (isSetor ? 'fa-circle-chevron-down' : 'fa-circle-chevron-up'));
+        const badgeLabel = isAdmin ? 'ADMIN BULANAN' : (isLainnya ? 'BAYAR LAINNYA' : formatJenisDisplay(t.jenis));
         const tanda = isCash ? '' : (isSetor ? '+' : '-');
         const ketHtml = (isLainnya && t.keterangan)
           ? `<div class="row-sub"><em style="font-style:italic;">Keterangan:</em> (${t.keterangan})</div>`
@@ -804,7 +934,7 @@
             <div class="row-left">
               <span class="tx-badge ${badgeClass}"><i class="fa-solid ${iconClass}"></i></span>
               <div>
-                <div class="row-title">${t.nama || '-'} <span class="trx-kind-badge ${badgeClass}">${isLainnya ? 'BAYAR LAINNYA' : formatJenisDisplay(t.jenis)}</span></div>
+                <div class="row-title">${t.nama || '-'} <span class="trx-kind-badge ${badgeClass}">${badgeLabel}</span></div>
                 <div class="row-sub">${formatTanggalWib(t.waktu)}</div>
                 ${ketHtml}
               </div>
@@ -828,6 +958,40 @@
       });
     }
 
+    function openCashConfirmModal(ctx) {
+      pendingCashContext = ctx;
+      document.getElementById('cashModalAlert').classList.add('hidden');
+      document.getElementById('cashSummaryInfo').innerHTML = `
+        <div>Nama Santri: <strong>${selectedSantri.nama}</strong></div>
+        <div>ID SiPecil: <strong>${selectedSantri.id_sipecil}</strong></div>
+        <div>Kategori: <strong>${ctx.jenisLabel}</strong></div>
+        <div>Sub-jenis: <strong>${ctx.isAdminBulanan ? 'Admin Bulanan' : 'Lainnya'}</strong></div>
+        <div>Metode: <strong>Cash</strong></div>
+        <div>Nominal: <strong>${formatRupiah(ctx.nominalInput)}</strong></div>
+        <div>Keterangan: <strong>${ctx.keterangan}</strong></div>
+        <div>Kasir: <strong>${ctx.petugas}</strong></div>
+      `;
+      document.getElementById('cashConfirmModal').classList.remove('hidden');
+    }
+
+    function setCashLoading(loading) {
+      const btnConfirm = document.getElementById('btnConfirmCash');
+      const btnCancel = document.getElementById('btnCancelCash');
+      const btnClose = document.getElementById('btnCloseCashModal');
+      btnConfirm.disabled = loading;
+      btnCancel.disabled = loading;
+      btnClose.disabled = loading;
+      btnConfirm.innerHTML = loading
+        ? '<i class="fa-solid fa-spinner fa-spin"></i> Memproses...'
+        : '<i class="fa-solid fa-check"></i> Ya, Konfirmasi Cash';
+    }
+
+    function closeCashConfirmModal() {
+      pendingCashContext = null;
+      setCashLoading(false);
+      document.getElementById('cashConfirmModal').classList.add('hidden');
+    }
+
     function openPinModal(ctx) {
       pendingTrxContext = ctx;
       document.getElementById('pinModalAlert').classList.add('hidden');
@@ -835,7 +999,7 @@
       document.getElementById('pinSummaryInfo').innerHTML = `
         <div>Nama Santri: <strong>${selectedSantri.nama}</strong></div>
         <div>ID SiPecil: <strong>${selectedSantri.id_sipecil}</strong></div>
-        <div>Transaksi: <strong>${ctx.jenisLabel}</strong></div>
+        <div>Transaksi: <strong>${ctx.isAdminBulanan ? 'Admin Bulanan' : ctx.jenisLabel}</strong></div>
         ${ctx.isLainnya ? `<div>Metode: <strong>${ctx.metodePembayaran}</strong></div>` : ''}
         <div>Nominal: <strong>${formatRupiah(ctx.nominalInput)}</strong></div>
         ${ctx.keterangan ? `<div>Keterangan: <strong>${ctx.keterangan}</strong></div>` : ''}
@@ -896,6 +1060,8 @@
       }
 
       closePinModal();
+      closeCashConfirmModal();
+      selectedSubJenisLainnya = 'LAINNYA';
       document.getElementById('inputNominal').value = '';
       document.getElementById('inputKeterangan').value = '';
       await fetchSantriAndRiwayat(selectedSantri.id_sipecil);
@@ -903,7 +1069,7 @@
       openSuccessModal(
         ctx.isSetor
           ? `Setor tunai sebesar <strong>${formatRupiah(ctx.nominalInput)}</strong> berhasil! Saldo langsung bertambah.`
-          : `Transaksi <strong>${ctx.jenisLabel}</strong> sebesar <strong>${formatRupiah(ctx.nominalInput)}</strong> berhasil!`
+          : `Transaksi <strong>${ctx.isAdminBulanan ? 'Admin Bulanan' : ctx.jenisLabel}</strong> sebesar <strong>${formatRupiah(ctx.nominalInput)}</strong> berhasil!`
       );
       return { ok: true };
     }
@@ -911,6 +1077,10 @@
     document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
     document.querySelectorAll('[data-jump-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.jumpTab)));
     document.querySelectorAll('.type-btn').forEach(b => b.addEventListener('click', () => selectJenisTransaksi(b.dataset.jenis)));
+    document.querySelectorAll('.sub-type-btn').forEach(b => b.addEventListener('click', () => {
+      selectedSubJenisLainnya = b.dataset.subjenis;
+      syncSubJenisLainnyaUI();
+    }));
     document.querySelectorAll('.method-btn').forEach(b => b.addEventListener('click', () => selectMetodeLainnya(b.dataset.metode)));
 
     document.getElementById('btnRefreshData').addEventListener('click', async () => {
@@ -925,9 +1095,24 @@
 
     document.getElementById('btnCloseWarningModal').addEventListener('click', closeWarningModal);
     document.getElementById('btnCloseSuccessModal').addEventListener('click', closeSuccessModal);
+    document.getElementById('btnCloseCashModal').addEventListener('click', closeCashConfirmModal);
+    document.getElementById('btnCancelCash').addEventListener('click', closeCashConfirmModal);
     document.getElementById('btnClosePinModal').addEventListener('click', closePinModal);
     document.getElementById('btnCancelPin').addEventListener('click', closePinModal);
     document.getElementById('btnCloseStruk').addEventListener('click', () => document.getElementById('strukModal').classList.add('hidden'));
+
+    document.getElementById('btnConfirmCash').addEventListener('click', async () => {
+      if (!pendingCashContext || !selectedSantri) return;
+      const alertEl = document.getElementById('cashModalAlert');
+      alertEl.classList.add('hidden');
+      setCashLoading(true);
+      const res = await executeTransaksi(pendingCashContext, '');
+      if (!res.ok) {
+        alertEl.textContent = res.message || 'Konfirmasi Cash gagal diproses.';
+        alertEl.classList.remove('hidden');
+        setCashLoading(false);
+      }
+    });
 
     document.getElementById('btnUnduhPng').addEventListener('click', async () => {
       const target = document.getElementById('area-struk-capture');
@@ -969,11 +1154,19 @@
 
       const isSetor = isSetorType(selectedJenis);
       const isLainnya = isLainnyaType(selectedJenis);
+      const sudahBayarAdmin = hasPaidAdminBulananThisMonth(riwayatData);
+      const isAdminBulanan = isLainnya && !sudahBayarAdmin && selectedSubJenisLainnya === 'ADMIN_BULANAN';
       const metodePembayaran = isLainnya ? selectedMetodeLainnya : 'POTONG SALDO';
       const isCash = isLainnya && metodePembayaran === 'CASH';
       const petugas = String(document.getElementById('inputPetugas').value || 'Pengurus').trim() || 'Pengurus';
-      const keterangan = String(document.getElementById('inputKeterangan').value || '').trim();
-      const nominalInput = parseRupiah(document.getElementById('inputNominal').value);
+
+      const { label: periodeLabel } = getPeriodeBulanWib(new Date());
+      const keterangan = isAdminBulanan
+        ? `Biaya Administrasi Bulan ${periodeLabel}`
+        : String(document.getElementById('inputKeterangan').value || '').trim();
+      const nominalInput = isAdminBulanan
+        ? ADMIN_BULANAN_NOMINAL
+        : parseRupiah(document.getElementById('inputNominal').value);
 
       if (isLainnya && !keterangan) return openWarningModal('Keterangan pembayaran wajib diisi.');
       if (nominalInput <= 0) return openWarningModal('Nominal transaksi harus lebih dari Rp 0.');
@@ -981,6 +1174,7 @@
       const ctx = {
         isSetor,
         isLainnya,
+        isAdminBulanan,
         isCash,
         metodePembayaran,
         jenisLabel: formatJenisDisplay(selectedJenis),
@@ -988,6 +1182,11 @@
         keterangan,
         petugas
       };
+
+      if (isLainnya && isCash) {
+        openCashConfirmModal(ctx);
+        return;
+      }
 
       if (!isSetor && !isCash) {
         openPinModal(ctx);
