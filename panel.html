@@ -1097,7 +1097,7 @@
       try {
         const [santriViewRes, santriTableRes, trxRes, topupRes] = await Promise.all([
           supabase.from('v_data_santri').select('*').order('id_sipecil', { ascending: true }),
-          supabase.from('data_santri').select('id_sipecil, pin, nama_ayah, nama_ibu, no_hp_wali, alamat_lengkap, foto_url, status, kelas_sekolah, limit_harian, total_saldo'),
+          supabase.from('data_santri').select('id_sipecil, nama_lengkap, pin, nama_ayah, nama_ibu, no_hp_wali, alamat_lengkap, status, kelas_sekolah, limit_harian, total_saldo'),
           supabase.from('riwayat_transaksi').select('*').order('waktu_transaksi', { ascending: false }).limit(200),
           supabase.from('riwayat_topup').select('*').order('waktu_topup', { ascending: false }).limit(100)
         ]);
@@ -1106,22 +1106,41 @@
           (santriTableRes.data || []).map((d) => [String(d.id_sipecil || '').trim().toUpperCase(), d])
         );
 
+        let rpcPinMap = new Map();
+        const { data: rpcSantri, error: rpcErr } = await supabase.rpc('rpc_admin_list_santri');
+        if (!rpcErr && Array.isArray(rpcSantri) && rpcSantri.length > 0) {
+          rpcPinMap = new Map(
+            rpcSantri.map((r) => [String(r.id_sipecil || '').trim().toUpperCase(), r])
+          );
+        } else if (detailMap.size === 0) {
+          for (const rpcName of ['rpc_get_data_santri', 'rpc_list_santri', 'rpc_admin_data_santri']) {
+            const { data: rpcData, error: fallbackErr } = await supabase.rpc(rpcName);
+            if (!fallbackErr && Array.isArray(rpcData) && rpcData.length) {
+              rpcPinMap = new Map(
+                rpcData.map((r) => [String(r.id_sipecil || '').trim().toUpperCase(), r])
+              );
+              break;
+            }
+          }
+        }
+
         const sourceSantri = (santriViewRes.data && santriViewRes.data.length)
           ? santriViewRes.data
-          : (santriTableRes.data || []);
+          : (rpcSantri && rpcSantri.length ? rpcSantri : (santriTableRes.data || []));
 
         const santri = sourceSantri.map((s) => {
           const id = String(s.id_sipecil || '').trim().toUpperCase();
           const det = detailMap.get(id) || {};
+          const rpcRow = rpcPinMap.get(id) || {};
           return {
             id_sipecil: id,
-            nama: s.nama_lengkap || s.nama || '-',
-            kelas: s.kelas_sekolah || det.kelas_sekolah || s.kelas || '',
-            pin: String(det.pin ?? s.pin ?? s.pin_santri ?? '-'),
-            limit_harian: parseRupiah(s.limit_harian ?? det.limit_harian),
-            sisa_limit: parseRupiah(s.sisa_limit ?? s.total_saldo ?? det.total_saldo ?? s.saldo),
-            saldo: parseRupiah(s.total_saldo ?? det.total_saldo ?? s.saldo),
-            status: det.status || s.status || 'AKTIF',
+            nama: s.nama_lengkap || rpcRow.nama_lengkap || det.nama_lengkap || s.nama || '-',
+            kelas: s.kelas_sekolah || rpcRow.kelas_sekolah || det.kelas_sekolah || s.kelas || '',
+            pin: String(rpcRow.pin ?? det.pin ?? s.pin ?? s.pin_santri ?? '-').trim() || '-',
+            limit_harian: parseRupiah(s.limit_harian ?? rpcRow.limit_harian ?? det.limit_harian),
+            sisa_limit: parseRupiah(s.sisa_limit ?? rpcRow.sisa_limit ?? s.total_saldo ?? det.total_saldo ?? s.saldo),
+            saldo: parseRupiah(s.total_saldo ?? rpcRow.total_saldo ?? det.total_saldo ?? s.saldo),
+            status: rpcRow.status || det.status || s.status || 'AKTIF',
             nama_ayah: det.nama_ayah ?? s.nama_ayah ?? '',
             nama_ibu: det.nama_ibu ?? s.nama_ibu ?? '',
             no_hp_wali: det.no_hp_wali ?? s.no_hp_wali ?? '',
@@ -1525,14 +1544,27 @@
         limit_harian: parseRupiah(document.getElementById('addLimitSantri').value),
         total_saldo: parseRupiah(document.getElementById('addSaldoSantri').value),
         alamat_lengkap: document.getElementById('addAlamatLengkap').value.trim(),
-        foto_url: document.getElementById('addFotoUrl').value.trim(),
         status: 'AKTIF'
       };
 
       btn.disabled = true;
       try {
-        const { error } = await supabase.from('data_santri').insert(payload);
-        if (error) throw error;
+        const { error: rpcError } = await supabase.rpc('rpc_admin_insert_santri', {
+          p_id_sipecil: payload.id_sipecil,
+          p_nama_lengkap: payload.nama_lengkap,
+          p_kelas_sekolah: payload.kelas_sekolah,
+          p_pin: payload.pin,
+          p_no_hp_wali: payload.no_hp_wali,
+          p_nama_ayah: payload.nama_ayah,
+          p_nama_ibu: payload.nama_ibu,
+          p_limit_harian: payload.limit_harian,
+          p_total_saldo: payload.total_saldo,
+          p_alamat_lengkap: payload.alamat_lengkap
+        });
+        if (rpcError) {
+          const { error } = await supabase.from('data_santri').insert(payload);
+          if (error) throw error;
+        }
         closeTambahSantriModal();
         await refreshAllData();
       } catch (err) {
@@ -1682,23 +1714,60 @@
         buttonText: 'Ya, Simpan',
         variant: 'warning',
         onConfirm: async () => {
-          const { error } = await supabase
-            .from('data_santri')
-            .update({
-              nama_lengkap: nama,
-              kelas_sekolah: kelas,
-              pin,
-              status,
-              no_hp_wali: noHpWali,
-              limit_harian: limitHarian,
-              nama_ayah: namaAyah,
-              nama_ibu: namaIbu,
-              alamat_lengkap: alamatLengkap,
-              foto_url: fotoUrl
-            })
-            .eq('id_sipecil', idSipecil);
-          if (error) throw error;
+          const { error: rpcError } = await supabase.rpc('rpc_admin_update_santri', {
+            p_id_sipecil: idSipecil,
+            p_nama_lengkap: nama,
+            p_kelas_sekolah: kelas,
+            p_pin: pin,
+            p_status: status,
+            p_no_hp_wali: noHpWali,
+            p_limit_harian: limitHarian,
+            p_nama_ayah: namaAyah,
+            p_nama_ibu: namaIbu,
+            p_alamat_lengkap: alamatLengkap
+          });
+          if (rpcError) {
+            const { error } = await supabase
+              .from('data_santri')
+              .update({
+                nama_lengkap: nama,
+                kelas_sekolah: kelas,
+                pin,
+                status,
+                no_hp_wali: noHpWali,
+                limit_harian: limitHarian,
+                nama_ayah: namaAyah,
+                nama_ibu: namaIbu,
+                alamat_lengkap: alamatLengkap
+              })
+              .eq('id_sipecil', idSipecil);
+            if (error) throw error;
+          }
           closeEditSantriModal();
+          await refreshAllData();
+        }
+      });
+    };
+
+    window.confirmHapusSantri = (idx) => {
+      const s = lastRenderedSantriList[idx];
+      if (!s) return;
+      openKonfirmasiSantriModal({
+        title: 'Konfirmasi Hapus Santri',
+        message: `Hapus data santri ${s.nama} (${s.id_sipecil})? Tindakan ini tidak dapat dibatalkan.`,
+        buttonText: 'Ya, Hapus',
+        variant: 'danger',
+        onConfirm: async () => {
+          const { error: rpcError } = await supabase.rpc('rpc_admin_delete_santri', {
+            p_id_sipecil: s.id_sipecil
+          });
+          if (rpcError) {
+            const { error } = await supabase
+              .from('data_santri')
+              .delete()
+              .eq('id_sipecil', s.id_sipecil);
+            if (error) throw error;
+          }
           await refreshAllData();
         }
       });
