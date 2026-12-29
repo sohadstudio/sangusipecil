@@ -75,7 +75,6 @@ textarea {
   background: #ffffff;
 }
 
-/* ================= TOP HERO AREA ================= */
 .hero-banner {
   width: 100%;
   min-height: 300px;
@@ -114,7 +113,6 @@ textarea {
   filter: drop-shadow(0 6px 14px rgba(6, 78, 59, 0.14));
 }
 
-/* ================= BOTTOM WHITE CARD + WAVE ================= */
 .login-sheet {
   width: 100%;
   flex: 1;
@@ -171,7 +169,6 @@ textarea {
   line-height: 1.4;
 }
 
-/* ================= FORM INPUTS ================= */
 .field-group {
   margin-bottom: 11px;
 }
@@ -631,19 +628,29 @@ textarea {
 <script type="module">
 import {
   loginWaliSupabase,
+  getWaliSession,
   setWaliSession
 } from './supabase-config.js';
 
-const WALI_SESSION_KEY = 'atm_santri_wali_session_v1';
+const WALI_CACHE_KEY = 'sangu_wali_cache_v1';
 const ADMIN_WA_NUMBER = '6283188447687';
 
-// Auto-redirect jika sesi wali tersimpan
 (function checkExistingWaliSession() {
   try {
-    const raw = localStorage.getItem(WALI_SESSION_KEY) || sessionStorage.getItem(WALI_SESSION_KEY);
-    if (!raw) return;
-    const s = JSON.parse(raw);
-    if (s && s.id_sipecil) {
+    const activeSession = getWaliSession();
+    if (activeSession && activeSession.id_sipecil) {
+      window.location.replace('walisantri.html');
+      return;
+    }
+    const rawCache = localStorage.getItem(WALI_CACHE_KEY);
+    if (!rawCache) return;
+    const cached = JSON.parse(rawCache);
+    if (cached && cached.id_sipecil && cached.remember) {
+      setWaliSession({
+        id_sipecil: cached.id_sipecil,
+        nama_lengkap: cached.santri?.nama_lengkap || '',
+        remember: true
+      });
       window.location.replace('walisantri.html');
     }
   } catch (_) {}
@@ -677,7 +684,7 @@ document.getElementById('toggleWaliPin').addEventListener('click', () => {
 });
 
 function openHelpPopup(type) {
-  const nisVal = document.getElementById('waliNis').value.trim();
+  const nisVal = document.getElementById('waliNis').value.trim().toUpperCase();
   let pesan = "Assalamu'alaikum Pengurus, saya butuh bantuan akses akun Sangu Pecil.";
 
   if (type === 'pin') {
@@ -738,17 +745,16 @@ formWali.addEventListener('submit', async (e) => {
 
     const cachePayload = JSON.stringify({
       id_sipecil: res.santri.id_sipecil,
+      remember,
       santri: res.santri,
       riwayat: res.riwayat || [],
       topup: res.topup || []
     });
 
     if (remember) {
-      localStorage.setItem(WALI_SESSION_KEY, cachePayload);
-      sessionStorage.removeItem(WALI_SESSION_KEY);
+      localStorage.setItem(WALI_CACHE_KEY, cachePayload);
     } else {
-      sessionStorage.setItem(WALI_SESSION_KEY, cachePayload);
-      localStorage.removeItem(WALI_SESSION_KEY);
+      localStorage.removeItem(WALI_CACHE_KEY);
     }
 
     window.location.replace('walisantri.html');
