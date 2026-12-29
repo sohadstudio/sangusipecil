@@ -43,7 +43,8 @@
   <style>
     body {
       font-family: 'Geist', sans-serif;
-      font-size: 15px;
+      font-size: 14px;
+      line-height: 1.5;
       background-color: #f3f7f5;
       color: #0f172a;
     }
@@ -133,7 +134,7 @@
         <p class="text-xs text-slate-500 mt-0.5">Sangu SiPecil • PPS. NU Raden Keunyeup</p>
       </div>
 
-      <form id="formPanelLogin" class="space-y-3 text-xs">
+      <form id="formPanelLogin" class="space-y-3 text-sm">
         <div>
           <label class="font-bold text-slate-700 block mb-1">Username Admin</label>
           <input
@@ -142,7 +143,7 @@
             required
             autocomplete="username"
             placeholder="Masukkan username"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-forest-600"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-forest-600"
           />
         </div>
         <div>
@@ -153,7 +154,7 @@
             required
             autocomplete="current-password"
             placeholder="Masukkan password"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-forest-600"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-forest-600"
           />
         </div>
         <label class="flex items-center gap-2 text-slate-600 cursor-pointer pt-0.5">
@@ -191,12 +192,12 @@
           />
           <div class="min-w-0">
             <div class="text-sm font-extrabold leading-tight truncate">Sangu SiPecil</div>
-            <div class="text-[10px] text-forest-200/85 truncate">Panel Admin Erka</div>
+            <div class="text-xs text-forest-200/85 truncate">Panel Admin Erka</div>
           </div>
         </div>
 
         <nav class="p-3.5 space-y-1.5 text-sm">
-          <div class="px-3 pt-1 pb-1 text-[11px] font-bold uppercase tracking-wider text-forest-300/70">Menu Utama</div>
+          <div class="px-3 pt-1 pb-1 text-xs font-bold uppercase tracking-wider text-forest-300/70">Menu Utama</div>
           <button onclick="switchSection('dashboard')" data-nav="dashboard" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl bg-forest-100 text-forest-950 font-bold shadow-sm transition cursor-pointer">
             <i class="fa-solid fa-house w-4 text-center"></i>
             <span>Beranda</span>
@@ -212,17 +213,17 @@
           <button onclick="switchSection('topup')" data-nav="topup" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-forest-100/80 hover:bg-forest-800/70 hover:text-white font-medium transition cursor-pointer">
             <i class="fa-solid fa-wallet w-4 text-center"></i>
             <span>Setor Tunai</span>
-            <span id="badgePendingTopup" class="ml-auto hidden px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-400 text-forest-950">0</span>
+            <span id="badgePendingTopup" class="ml-auto hidden px-2 py-0.5 text-xs font-bold rounded-full bg-amber-400 text-forest-950">0</span>
           </button>
         </nav>
       </div>
 
-      <div class="p-4 border-t border-forest-800/70 bg-forest-950/35 shrink-0 space-y-2">
-        <a href="transaksi.html" class="w-full py-2 px-3 rounded-xl bg-forest-800/80 hover:bg-forest-700 text-forest-100 text-xs font-semibold flex items-center justify-center gap-2 transition">
+      <div class="p-4 border-t border-forest-800/70 bg-forest-950/35 shrink-0 space-y-2 text-sm">
+        <a href="transaksi.html" class="w-full py-2 px-3 rounded-xl bg-forest-800/80 hover:bg-forest-700 text-forest-100 font-semibold flex items-center justify-center gap-2 transition">
           <i class="fa-solid fa-cash-register"></i>
           <span>Buka Kasir</span>
         </a>
-        <button onclick="handleLogout()" class="w-full py-2 px-3 rounded-xl bg-forest-950/90 hover:bg-red-600 text-forest-200 hover:text-white text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer">
+        <button onclick="handleLogout()" class="w-full py-2 px-3 rounded-xl bg-forest-950/90 hover:bg-red-600 text-forest-200 hover:text-white font-bold flex items-center justify-center gap-2 transition cursor-pointer">
           <i class="fa-solid fa-right-from-bracket"></i>
           <span>Keluar Akun</span>
         </button>
@@ -239,20 +240,20 @@
               <i class="fa-solid fa-bars text-lg"></i>
             </button>
             <div class="min-w-0">
-              <h1 id="topbarTitle" class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">Panel Admin Sangu SiPecil</h1>
-              <p id="topbarSubtitle" class="text-[11px] text-slate-500 truncate">Beranda • PPS. NU Raden Keunyeup</p>
+              <h1 id="topbarTitle" class="text-lg font-extrabold text-slate-900 tracking-tight truncate">Panel Admin Sangu SiPecil</h1>
+              <p id="topbarSubtitle" class="text-xs text-slate-500 truncate">Beranda • PPS. NU Raden Keunyeup</p>
             </div>
           </div>
 
           <div class="flex items-center gap-2 shrink-0">
             <div class="relative hidden sm:block">
-              <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <i class="fa-solid fa-magnifying-glass text-slate-400 text-sm absolute left-3.5 top-1/2 -translate-y-1/2"></i>
               <input
                 type="text"
                 id="globalSearch"
                 oninput="renderAllViews()"
                 placeholder="Cari santri, ID, keterangan..."
-                class="w-56 md:w-64 pl-9 pr-3.5 py-2 bg-slate-50 border border-slate-200 rounded-full text-xs focus:outline-none focus:bg-white focus:border-forest-600"
+                class="w-56 md:w-64 pl-9 pr-3.5 py-2 bg-slate-50 border border-slate-200 rounded-full text-sm focus:outline-none focus:bg-white focus:border-forest-600"
               />
             </div>
             <button onclick="refreshAllData()" class="p-2.5 rounded-xl bg-forest-50 text-forest-700 hover:bg-forest-100 cursor-pointer" title="Sinkronisasi Data">
@@ -263,18 +264,18 @@
                 AD
               </div>
               <div class="text-left hidden sm:block">
-                <div id="headerUserName" class="text-xs font-bold text-slate-900 leading-tight">Admin</div>
-                <div class="text-[10px] text-slate-500 leading-tight">Administrator</div>
+                <div id="headerUserName" class="text-sm font-bold text-slate-900 leading-tight">Admin</div>
+                <div class="text-xs text-slate-500 leading-tight">Administrator</div>
               </div>
             </button>
           </div>
         </div>
       </header>
 
-      <main class="flex-1 lg:overflow-y-auto p-3.5 sm:p-6 space-y-5">
+      <main class="flex-1 lg:overflow-y-auto p-3.5 sm:p-6 space-y-5 text-sm">
         <!-- Filter Bar (Hanya Filter Kelas) -->
         <div id="dataFilterBar" class="hidden flex-wrap items-center justify-end gap-2">
-          <select id="filterKelas" onchange="renderAllViews()" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700">
+          <select id="filterKelas" onchange="renderAllViews()" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm font-bold text-slate-700">
             <option value="ALL">Semua Kelas</option>
           </select>
         </div>
@@ -284,18 +285,18 @@
           <!-- HERO BANNER -->
           <div class="hero-mint rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative overflow-hidden">
             <div class="relative z-10">
-              <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-forest-800 bg-white/75 px-3 py-1 rounded-full mb-2">
+              <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-forest-800 bg-white/75 px-3 py-1 rounded-full mb-2">
                 <i class="fa-regular fa-calendar"></i>
                 <span id="greetingDate">-</span>
               </div>
               <h2 id="greetingTitle" class="text-xl sm:text-2xl font-extrabold text-forest-950 tracking-tight">Selamat datang, Admin!</h2>
-              <p class="text-xs text-forest-800/80 mt-1">Ringkasan saldo, transaksi harian, dan biaya administrasi Sangu SiPecil.</p>
+              <p class="text-sm text-forest-800/80 mt-1">Ringkasan saldo, transaksi harian, dan biaya administrasi Sangu SiPecil.</p>
               <div class="flex flex-wrap items-center gap-2 mt-4">
-                <button onclick="switchSection('transaksi')" class="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-bold inline-flex items-center gap-2 transition cursor-pointer shadow-sm">
+                <button onclick="switchSection('transaksi')" class="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-bold inline-flex items-center gap-2 transition cursor-pointer shadow-sm">
                   <i class="fa-solid fa-receipt"></i>
                   <span>Lihat Transaksi</span>
                 </button>
-                <button onclick="switchSection('santri')" class="px-4 py-2 rounded-xl bg-white hover:bg-forest-50 text-forest-900 border border-forest-200 text-xs font-bold inline-flex items-center gap-2 transition cursor-pointer">
+                <button onclick="switchSection('santri')" class="px-4 py-2 rounded-xl bg-white hover:bg-forest-50 text-forest-900 border border-forest-200 text-sm font-bold inline-flex items-center gap-2 transition cursor-pointer">
                   <i class="fa-solid fa-users"></i>
                   <span>Data Santri</span>
                 </button>
@@ -318,7 +319,7 @@
                 <i class="fa-solid fa-wallet text-lg"></i>
               </div>
               <div class="min-w-0">
-                <div class="text-[11px] font-medium text-slate-500">Total Saldo Santri</div>
+                <div class="text-xs font-medium text-slate-500">Total Saldo Santri</div>
                 <div id="kpiTotalSaldo" class="text-lg font-extrabold text-slate-900 truncate">Rp 0</div>
               </div>
             </div>
@@ -330,10 +331,10 @@
               </div>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-[11px] font-medium text-slate-500">Transaksi Hari Ini</span>
-                  <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-slate-400"></i>
+                  <span class="text-xs font-medium text-slate-500">Transaksi Hari Ini</span>
+                  <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400"></i>
                 </div>
-                <div id="kpiTrxHariIni" class="text-base sm:text-lg font-extrabold text-slate-900 truncate">(0) Rp 0</div>
+                <div id="kpiTrxHariIni" class="text-lg font-extrabold text-slate-900 truncate">(0) Rp 0</div>
               </div>
             </button>
 
@@ -344,11 +345,11 @@
               </div>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-[11px] font-medium text-slate-500">Biaya Admin Terkumpul</span>
-                  <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-slate-400"></i>
+                  <span class="text-xs font-medium text-slate-500">Biaya Admin Terkumpul</span>
+                  <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400"></i>
                 </div>
                 <div id="kpiBiayaAdmin" class="text-lg font-extrabold text-slate-900 truncate">Rp 0</div>
-                <div id="kpiBiayaAdminCount" class="text-[10px] text-amber-700 font-semibold">0 transaksi</div>
+                <div id="kpiBiayaAdminCount" class="text-xs text-amber-700 font-semibold">0 transaksi</div>
               </div>
             </button>
 
@@ -358,7 +359,7 @@
                 <i class="fa-solid fa-users text-lg"></i>
               </div>
               <div class="min-w-0">
-                <div class="text-[11px] font-medium text-slate-500">Jumlah Santri</div>
+                <div class="text-xs font-medium text-slate-500">Jumlah Santri</div>
                 <div id="kpiJumlahSantri" class="text-lg font-extrabold text-slate-900 truncate">0 Santri</div>
               </div>
             </div>
@@ -368,20 +369,20 @@
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div class="lg:col-span-2 bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-sm">
               <div class="flex items-center justify-between mb-3.5">
-                <h3 class="text-sm font-extrabold text-slate-900">Aktivitas Seluruh Transaksi</h3>
-                <button onclick="switchSection('transaksi')" class="text-xs font-bold text-forest-700 hover:underline cursor-pointer">
-                  Semua transaksi <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                <h3 class="text-base font-extrabold text-slate-900">Aktivitas Seluruh Transaksi</h3>
+                <button onclick="switchSection('transaksi')" class="text-sm font-bold text-forest-700 hover:underline cursor-pointer">
+                  Semua transaksi <i class="fa-solid fa-chevron-right text-xs"></i>
                 </button>
               </div>
-              <div id="dashAllTrxList" class="divide-y divide-slate-100 text-xs max-h-[420px] overflow-y-auto pr-1"></div>
+              <div id="dashAllTrxList" class="divide-y divide-slate-100 text-sm max-h-[420px] overflow-y-auto pr-1"></div>
             </div>
 
             <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between">
               <div>
                 <div class="flex items-start justify-between gap-2">
                   <div>
-                    <h3 class="text-sm font-extrabold text-slate-900">Komposisi Transaksi</h3>
-                    <p class="text-[11px] text-slate-500 mt-0.5">Berdasarkan jenis aktivitas</p>
+                    <h3 class="text-base font-extrabold text-slate-900">Komposisi Transaksi</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Berdasarkan jenis aktivitas</p>
                   </div>
                 </div>
                 <div class="mt-2.5 flex items-center gap-2">
@@ -389,19 +390,19 @@
                     type="date"
                     id="filterKomposisiTanggal"
                     onchange="renderAllViews()"
-                    class="flex-1 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-semibold text-slate-700 focus:outline-none focus:border-forest-600"
+                    class="flex-1 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-700 focus:outline-none focus:border-forest-600"
                   />
                   <button
                     type="button"
                     onclick="document.getElementById('filterKomposisiTanggal').value=''; renderAllViews();"
-                    class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-600 cursor-pointer"
+                    class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-bold text-slate-600 cursor-pointer"
                   >
                     Semua
                   </button>
                 </div>
               </div>
               <div class="h-44 my-3"><canvas id="jenisDonutChart"></canvas></div>
-              <div id="jenisLegendList" class="space-y-1.5 text-xs"></div>
+              <div id="jenisLegendList" class="space-y-1.5 text-sm"></div>
             </div>
           </div>
         </div>
@@ -425,10 +426,12 @@
                   <th class="py-3 px-3">ID SiPecil</th>
                   <th class="py-3 px-3">Nama Santri</th>
                   <th class="py-3 px-3">Kelas</th>
+                  <th class="py-3 px-3">PIN</th>
                   <th class="py-3 px-3">Limit Harian</th>
                   <th class="py-3 px-3">Sisa Limit</th>
                   <th class="py-3 px-3">Saldo</th>
                   <th class="py-3 px-3">Status</th>
+                  <th class="py-3 px-3 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody id="tableSantriBody" class="divide-y divide-slate-100"></tbody>
@@ -439,20 +442,36 @@
         <!-- ==================== SECTION: RIWAYAT TRANSAKSI ==================== -->
         <div id="section-transaksi" class="hidden bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-sm">
           <div class="flex items-center justify-between mb-3.5">
-            <h2 class="text-sm font-extrabold text-slate-900">Riwayat Transaksi</h2>
-            <span id="countTrxBadge" class="text-xs font-semibold text-slate-500">0 transaksi</span>
+            <h2 class="text-base font-extrabold text-slate-900">Riwayat Transaksi</h2>
+            <span id="countTrxBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-forest-50 text-forest-800">0 transaksi</span>
           </div>
-          <div id="tableTrxBody" class="divide-y divide-slate-100 text-xs"></div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm whitespace-nowrap">
+              <thead>
+                <tr class="bg-forest-50 border-b border-forest-100 text-forest-900">
+                  <th class="py-2.5 px-3">ID Transaksi</th>
+                  <th class="py-2.5 px-3">Waktu</th>
+                  <th class="py-2.5 px-3">Santri</th>
+                  <th class="py-2.5 px-3">Keterangan</th>
+                  <th class="py-2.5 px-3">Nominal</th>
+                  <th class="py-2.5 px-3">Saldo Akhir</th>
+                  <th class="py-2.5 px-3">Jenis</th>
+                  <th class="py-2.5 px-3 text-right">Struk</th>
+                </tr>
+              </thead>
+              <tbody id="tableTrxBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
         </div>
 
         <!-- ==================== SECTION: SETOR TUNAI ==================== -->
         <div id="section-topup" class="hidden bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm">
           <div class="flex items-center justify-between mb-3">
-            <h2 class="text-sm font-extrabold text-slate-900">Pengajuan Setor Tunai</h2>
-            <span id="countTopupBadge" class="text-xs font-semibold text-slate-500">0 pengajuan</span>
+            <h2 class="text-base font-extrabold text-slate-900">Pengajuan Setor Tunai</h2>
+            <span id="countTopupBadge" class="text-sm font-semibold text-slate-500">0 pengajuan</span>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs whitespace-nowrap">
+            <table class="w-full text-left text-sm whitespace-nowrap">
               <thead>
                 <tr class="bg-forest-50 border-b border-forest-100 text-forest-900">
                   <th class="py-2.5 px-3">ID Top Up</th>
@@ -477,22 +496,22 @@
     <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
         <div>
-          <h3 class="text-sm font-extrabold text-slate-900">Rincian Transaksi Hari Ini</h3>
-          <p id="modalTrxHariIniSubtitle" class="text-[11px] text-slate-500">-</p>
+          <h3 class="text-base font-extrabold text-slate-900">Rincian Transaksi Hari Ini</h3>
+          <p id="modalTrxHariIniSubtitle" class="text-xs text-slate-500">-</p>
         </div>
         <button type="button" onclick="closeTrxHariIniModal()" class="p-1.5 text-slate-500 hover:text-slate-900 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="p-5">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
           <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
             <div class="text-emerald-700 font-semibold">Uang Masuk</div>
             <div id="trxTodayMasuk" class="text-lg font-extrabold text-emerald-900 mt-1">Rp 0</div>
-            <div id="trxTodayMasukCount" class="text-[10px] text-emerald-700/80 mt-0.5">0 transaksi</div>
+            <div id="trxTodayMasukCount" class="text-xs text-emerald-700/80 mt-0.5">0 transaksi</div>
           </div>
           <div class="p-4 rounded-2xl bg-rose-50 border border-rose-100">
             <div class="text-rose-700 font-semibold">Uang Keluar</div>
             <div id="trxTodayKeluar" class="text-lg font-extrabold text-rose-900 mt-1">Rp 0</div>
-            <div id="trxTodayKeluarCount" class="text-[10px] text-rose-700/80 mt-0.5">0 transaksi</div>
+            <div id="trxTodayKeluarCount" class="text-xs text-rose-700/80 mt-0.5">0 transaksi</div>
           </div>
         </div>
       </div>
@@ -504,12 +523,12 @@
     <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
         <div>
-          <h3 class="text-sm font-extrabold text-slate-900">Pembagian Biaya Admin</h3>
-          <p id="biayaAdminModalCount" class="text-[11px] text-slate-500">0 transaksi biaya administrasi</p>
+          <h3 class="text-base font-extrabold text-slate-900">Pembagian Biaya Admin</h3>
+          <p id="biayaAdminModalCount" class="text-xs text-slate-500">0 transaksi biaya administrasi</p>
         </div>
         <button type="button" onclick="closeBiayaAdminModal()" class="p-1.5 text-slate-500 hover:text-slate-900 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <div class="p-5 space-y-3 text-xs">
+      <div class="p-5 space-y-3 text-sm">
         <div class="p-3.5 rounded-2xl bg-forest-50 border border-forest-100 flex items-center justify-between">
           <span class="font-bold text-forest-900">Total Terkumpul</span>
           <span id="biayaAdminModalTotal" class="text-base font-extrabold text-forest-950">Rp 0</span>
@@ -518,21 +537,21 @@
           <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-between">
             <div>
               <div class="font-extrabold text-emerald-900">Pesantren</div>
-              <div class="text-[10px] text-emerald-700">Bagian 20%</div>
+              <div class="text-xs text-emerald-700">Bagian 20%</div>
             </div>
             <div id="splitPesantren" class="text-sm font-extrabold text-emerald-950">Rp 0</div>
           </div>
           <div class="p-3.5 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-between">
             <div>
               <div class="font-extrabold text-blue-900">Pengurus</div>
-              <div class="text-[10px] text-blue-700">Bagian 50%</div>
+              <div class="text-xs text-blue-700">Bagian 50%</div>
             </div>
             <div id="splitPengurus" class="text-sm font-extrabold text-blue-950">Rp 0</div>
           </div>
           <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-between">
             <div>
               <div class="font-extrabold text-amber-900">Developer</div>
-              <div class="text-[10px] text-amber-700">Bagian 30%</div>
+              <div class="text-xs text-amber-700">Bagian 30%</div>
             </div>
             <div id="splitDeveloper" class="text-sm font-extrabold text-amber-950">Rp 0</div>
           </div>
@@ -620,14 +639,14 @@
               <span style="color:#475569;">Nominal Transaksi</span>
               <strong id="strukAdminNominalTrx">Rp 0</strong>
             </div>
-            <div class="struk-row" style="font-size:8.5px;font-weight:800;margin-top:2px;">
-              <span>Saldo Akhir</span>
+            <div class="struk-row" style="font-size:8px;">
+              <span style="color:#475569;">Saldo Akhir</span>
               <strong id="strukAdminSaldo">Rp 0</strong>
             </div>
             <hr class="struk-dash" />
-            <div class="text-center" style="font-size:7.5px;color:#475569;">
-              <div>Terima kasih telah mempercayai</div>
-              <div style="font-weight:800;color:#0f172a;margin-top:1px;">Sangu SiPecil</div>
+            <div class="text-center" style="margin-top:6px;">
+              <div style="font-size:7.5px;color:#475569;">Terima kasih telah mempercayai</div>
+              <div style="font-size:9px;font-weight:800;">Sangu SiPecil</div>
             </div>
           </div>
           <div class="struk-zigzag"></div>
@@ -635,33 +654,53 @@
       </div>
     </div>
   </div>
+
   <!-- ==================== MODAL TAMBAH SANTRI ==================== -->
   <div id="modalTambahSantri" onclick="if(event.target===this) closeTambahSantriModal()" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-base font-extrabold text-slate-900">Tambah Santri Baru</h3>
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Tambah Santri Baru</h3>
+          <p class="text-xs text-slate-500">ID SiPecil otomatis melanjutkan NURK terakhir</p>
+        </div>
         <button type="button" onclick="closeTambahSantriModal()" class="p-1.5 text-slate-500 hover:text-slate-900 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form id="formTambahSantri" onsubmit="submitTambahSantri(event)" class="space-y-3 text-sm">
-        <div>
-          <label class="font-bold text-slate-700 block mb-1">ID SiPecil</label>
-          <input type="text" id="addIdSipecil" required placeholder="Contoh: NURK012" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600 uppercase" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">ID SiPecil</label>
+            <input type="text" id="addIdSipecil" required readonly class="w-full px-3.5 py-2.5 border border-forest-200 bg-forest-50/70 text-forest-950 font-extrabold id-mono rounded-xl focus:outline-none" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">PIN</label>
+            <input type="text" id="addPinSantri" required placeholder="Contoh: 1234" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+          </div>
         </div>
         <div>
           <label class="font-bold text-slate-700 block mb-1">Nama Lengkap</label>
           <input type="text" id="addNamaSantri" required placeholder="Nama lengkap santri" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="font-bold text-slate-700 block mb-1">Kelas</label>
             <input type="text" id="addKelasSantri" placeholder="Contoh: 2 Mts" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
           </div>
           <div>
-            <label class="font-bold text-slate-700 block mb-1">PIN Awal</label>
-            <input type="text" id="addPinSantri" required value="1234" placeholder="PIN" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+            <label class="font-bold text-slate-700 block mb-1">No. HP Wali Santri</label>
+            <input type="tel" id="addNoHpWali" placeholder="Contoh: 081234567890" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Nama Ayah</label>
+            <input type="text" id="addNamaAyah" placeholder="Nama lengkap ayah" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Nama Ibu</label>
+            <input type="text" id="addNamaIbu" placeholder="Nama lengkap ibu" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="font-bold text-slate-700 block mb-1">Limit Harian (Rp)</label>
             <input type="number" id="addLimitSantri" min="0" value="0" placeholder="0 = Unlimited" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
@@ -670,6 +709,14 @@
             <label class="font-bold text-slate-700 block mb-1">Saldo Awal (Rp)</label>
             <input type="number" id="addSaldoSantri" min="0" value="0" placeholder="0" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
           </div>
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Alamat Lengkap</label>
+          <textarea id="addAlamatLengkap" rows="2" placeholder="Kp./Desa, Kecamatan, Kabupaten" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600"></textarea>
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Link Foto Profil</label>
+          <input type="url" id="addFotoUrl" placeholder="https://..." class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
         </div>
         <div id="tambahSantriError" class="hidden p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium"></div>
         <div class="flex justify-end gap-2 pt-2">
@@ -680,6 +727,101 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL EDIT SANTRI ==================== -->
+  <div id="modalEditSantri" onclick="if(event.target===this) closeEditSantriModal()" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Ubah Data Santri</h3>
+          <p class="text-xs text-slate-500">Perbarui profil, PIN, dan limit harian santri</p>
+        </div>
+        <button type="button" onclick="closeEditSantriModal()" class="p-1.5 text-slate-500 hover:text-slate-900 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="formEditSantri" onsubmit="submitEditSantri(event)" class="space-y-3 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">ID SiPecil</label>
+            <input type="text" id="editIdSipecil" required readonly class="w-full px-3.5 py-2.5 border border-forest-200 bg-forest-50/70 text-forest-950 font-extrabold id-mono rounded-xl focus:outline-none" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">PIN</label>
+            <input type="text" id="editPinSantri" required placeholder="PIN" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Nama Lengkap</label>
+          <input type="text" id="editNamaSantri" required placeholder="Nama lengkap santri" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Kelas</label>
+            <input type="text" id="editKelasSantri" placeholder="Contoh: 2 Mts" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Status</label>
+            <select id="editStatusSantri" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600">
+              <option value="AKTIF">AKTIF</option>
+              <option value="NONAKTIF">NONAKTIF</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">No. HP Wali Santri</label>
+            <input type="tel" id="editNoHpWali" placeholder="Contoh: 081234567890" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Limit Harian (Rp)</label>
+            <input type="number" id="editLimitSantri" min="0" value="0" placeholder="0 = Unlimited" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Nama Ayah</label>
+            <input type="text" id="editNamaAyah" placeholder="Nama lengkap ayah" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Nama Ibu</label>
+            <input type="text" id="editNamaIbu" placeholder="Nama lengkap ibu" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Alamat Lengkap</label>
+          <textarea id="editAlamatLengkap" rows="2" placeholder="Kp./Desa, Kecamatan, Kabupaten" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600"></textarea>
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Link Foto Profil</label>
+          <input type="url" id="editFotoUrl" placeholder="https://..." class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+        </div>
+        <div id="editSantriError" class="hidden p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium"></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditSantriModal()" class="px-4 py-2 rounded-xl border font-bold cursor-pointer">Batal</button>
+          <button type="submit" id="btnSubmitEditSantri" class="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-bold cursor-pointer">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KONFIRMASI AKSI SANTRI ==================== -->
+  <div id="modalKonfirmasiSantri" onclick="if(event.target===this) closeKonfirmasiSantriModal()" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl">
+      <div class="flex items-start gap-3">
+        <div id="konfirmasiIconWrap" class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+          <i id="konfirmasiIcon" class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div>
+          <h3 id="konfirmasiTitle" class="text-base font-extrabold text-slate-900">Konfirmasi</h3>
+          <p id="konfirmasiMessage" class="text-sm text-slate-600 mt-1">-</p>
+        </div>
+      </div>
+      <div id="konfirmasiError" class="hidden mt-3 p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium"></div>
+      <div class="flex justify-end gap-2 mt-5">
+        <button type="button" onclick="closeKonfirmasiSantriModal()" class="px-4 py-2 rounded-xl border font-bold text-sm cursor-pointer">Batal</button>
+        <button type="button" id="btnKonfirmasiLanjut" onclick="executeKonfirmasiSantri()" class="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-bold text-sm cursor-pointer">Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL PROFIL ADMIN ==================== -->
   <div id="modalAdmin" onclick="if(event.target===this) closeAdminModal()" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
@@ -687,7 +829,7 @@
         <h3 class="text-base font-extrabold text-slate-900">Pengaturan Admin</h3>
         <button type="button" onclick="closeAdminModal()" class="cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <form onsubmit="submitAdminSettings(event)" class="space-y-3 text-xs">
+      <form onsubmit="submitAdminSettings(event)" class="space-y-3 text-sm">
         <input type="text" id="admNama" required placeholder="Nama Admin" class="w-full px-3.5 py-2.5 border rounded-xl" />
         <input type="text" id="admUsername" required placeholder="Username" class="w-full px-3.5 py-2.5 border rounded-xl" />
         <input type="url" id="admFotoUrl" placeholder="URL Foto Profil" class="w-full px-3.5 py-2.5 border rounded-xl" />
@@ -743,15 +885,15 @@
 
     const getJenisBadgeHtml = (label) => {
       if (label === 'ADMIN BULANAN') {
-        return '<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 text-[10px] font-extrabold tracking-wide">ADMIN BULANAN</span>';
+        return '<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 text-xs font-extrabold tracking-wide">ADMIN BULANAN</span>';
       }
       if (label === 'SETOR TUNAI') {
-        return '<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold tracking-wide">SETOR TUNAI</span>';
+        return '<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold tracking-wide">SETOR TUNAI</span>';
       }
       if (label === 'TARIK TUNAI') {
-        return '<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold tracking-wide">TARIK TUNAI</span>';
+        return '<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-xs font-extrabold tracking-wide">TARIK TUNAI</span>';
       }
-      return '<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-extrabold tracking-wide">BAYAR LAINNYA</span>';
+      return '<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-xs font-extrabold tracking-wide">BAYAR LAINNYA</span>';
     };
 
     const parseRupiah = (v) =>
@@ -875,6 +1017,8 @@
     let lastRenderedTrxList = [];
     let lastTodayTrxList = [];
     let lastBiayaAdminList = [];
+    let lastRenderedSantriList = [];
+    let pendingKonfirmasiAction = null;
     let dbState = { santri: [], transaksi: [], topup: [] };
 
     const escapeHtml = (s) =>
@@ -951,20 +1095,40 @@
       const icon = document.getElementById('refreshIcon');
       if (icon) icon.classList.add('fa-spin');
       try {
-        const [santriRes, trxRes, topupRes] = await Promise.all([
+        const [santriViewRes, santriTableRes, trxRes, topupRes] = await Promise.all([
           supabase.from('v_data_santri').select('*').order('id_sipecil', { ascending: true }),
+          supabase.from('data_santri').select('id_sipecil, pin, nama_ayah, nama_ibu, no_hp_wali, alamat_lengkap, foto_url, status, kelas_sekolah, limit_harian, total_saldo'),
           supabase.from('riwayat_transaksi').select('*').order('waktu_transaksi', { ascending: false }).limit(200),
           supabase.from('riwayat_topup').select('*').order('waktu_topup', { ascending: false }).limit(100)
         ]);
 
-        const santri = (santriRes.data || []).map((s) => ({
-          id_sipecil: String(s.id_sipecil || '').trim().toUpperCase(),
-          nama: s.nama_lengkap || s.nama || '-',
-          kelas: s.kelas_sekolah || s.kelas || '',
-          limit_harian: parseRupiah(s.limit_harian),
-          saldo: parseRupiah(s.total_saldo ?? s.saldo),
-          status: s.status || 'AKTIF'
-        }));
+        const detailMap = new Map(
+          (santriTableRes.data || []).map((d) => [String(d.id_sipecil || '').trim().toUpperCase(), d])
+        );
+
+        const sourceSantri = (santriViewRes.data && santriViewRes.data.length)
+          ? santriViewRes.data
+          : (santriTableRes.data || []);
+
+        const santri = sourceSantri.map((s) => {
+          const id = String(s.id_sipecil || '').trim().toUpperCase();
+          const det = detailMap.get(id) || {};
+          return {
+            id_sipecil: id,
+            nama: s.nama_lengkap || s.nama || '-',
+            kelas: s.kelas_sekolah || det.kelas_sekolah || s.kelas || '',
+            pin: String(det.pin ?? s.pin ?? s.pin_santri ?? '-'),
+            limit_harian: parseRupiah(s.limit_harian ?? det.limit_harian),
+            sisa_limit: parseRupiah(s.sisa_limit ?? s.total_saldo ?? det.total_saldo ?? s.saldo),
+            saldo: parseRupiah(s.total_saldo ?? det.total_saldo ?? s.saldo),
+            status: det.status || s.status || 'AKTIF',
+            nama_ayah: det.nama_ayah ?? s.nama_ayah ?? '',
+            nama_ibu: det.nama_ibu ?? s.nama_ibu ?? '',
+            no_hp_wali: det.no_hp_wali ?? s.no_hp_wali ?? '',
+            alamat_lengkap: det.alamat_lengkap ?? s.alamat_lengkap ?? '',
+            foto_url: det.foto_url ?? s.foto_url ?? ''
+          };
+        });
 
         const namaById = new Map(santri.map((s) => [s.id_sipecil, s.nama]));
 
@@ -1095,6 +1259,7 @@
       });
 
       lastRenderedTrxList = trx;
+      lastRenderedSantriList = santri;
 
       const totalSaldo = santri.reduce((a, s) => a + s.saldo, 0);
       const trxHariIniList = trx.filter((t) => t.date_key === todayKey);
@@ -1132,7 +1297,7 @@
           const jenisLabel = normalizeJenisLabel(t.jenis, t.catatan);
           const isMasuk = jenisLabel === 'SETOR TUNAI';
           const ketHtml = t.catatan
-            ? `<div class="text-[11px] text-slate-500 mt-0.5"><em class="italic">Keterangan:</em> (${escapeHtml(t.catatan)})</div>`
+            ? `<div class="text-xs text-slate-500 mt-0.5"><em class="italic">Keterangan:</em> (${escapeHtml(t.catatan)})</div>`
             : '';
           return `
             <div class="py-3 flex items-center justify-between gap-3">
@@ -1140,49 +1305,79 @@
                 ${getJenisIconBoxHtml(jenisLabel)}
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-2">
-                    <span class="font-extrabold text-slate-900 text-xs sm:text-[13px] truncate">${escapeHtml(t.nama)}</span>
+                    <span class="font-extrabold text-slate-900 text-sm truncate">${escapeHtml(t.nama)}</span>
                     ${getJenisBadgeHtml(jenisLabel)}
                   </div>
-                  <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(t.waktu)}</div>
+                  <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(t.waktu)}</div>
                   ${ketHtml}
                 </div>
               </div>
               <div class="text-right shrink-0 flex flex-col items-end gap-1.5">
-                <div class="font-extrabold text-slate-900 text-xs sm:text-[13px]">${isMasuk ? '+' : '-'}${formatRupiah(t.nominal).replace('Rp ', 'Rp ')}</div>
-                <button type="button" onclick="bukaStrukTransaksiByIndex(${i})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-forest-50 hover:bg-forest-100 border border-forest-200/80 text-forest-800 text-[10px] font-bold cursor-pointer transition">
-                  <i class="fa-solid fa-file-lines text-[10px]"></i>
+                <div class="font-extrabold text-slate-900 text-sm">${isMasuk ? '+' : '-'}${formatRupiah(t.nominal).replace('Rp ', 'Rp ')}</div>
+                <button type="button" onclick="bukaStrukTransaksiByIndex(${i})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-forest-50 hover:bg-forest-100 border border-forest-200/80 text-forest-800 text-xs font-bold cursor-pointer transition">
+                  <i class="fa-solid fa-receipt text-[10px]"></i>
                   <span>Lihat Struk</span>
                 </button>
               </div>
             </div>
           `;
-        }).join('') || `<p class="py-6 text-center text-slate-400">Belum ada aktivitas transaksi.</p>`;
+        }).join('') || '<div class="py-8 text-center text-slate-400">Belum ada aktivitas transaksi.</div>';
 
       document.getElementById('dashAllTrxList').innerHTML = trxListHtml;
 
-      document.getElementById('tableSantriBody').innerHTML = santri.map((s) => `
+      document.getElementById('tableSantriBody').innerHTML = santri.map((s, i) => `
         <tr class="hover:bg-slate-50">
           <td class="py-3 px-3 font-semibold">${escapeHtml(s.id_sipecil)}</td>
           <td class="py-3 px-3 font-bold">${escapeHtml(s.nama)}</td>
           <td class="py-3 px-3">${escapeHtml(s.kelas || '-')}</td>
+          <td class="py-3 px-3 text-slate-700 font-semibold">${escapeHtml(s.pin || '-')}</td>
           <td class="py-3 px-3">${escapeHtml(formatLimitLabel(s.limit_harian))}</td>
           <td class="py-3 px-3 font-semibold text-blue-700">${s.limit_harian <= 0 ? 'Unlimited' : formatRupiah(s.sisa_limit)}</td>
           <td class="py-3 px-3 font-bold text-forest-700">${formatRupiah(s.saldo)}</td>
           <td class="py-3 px-3"><span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">${escapeHtml(s.status)}</span></td>
+          <td class="py-3 px-3 text-right">
+            <div class="inline-flex items-center gap-1.5">
+              <button type="button" onclick="openEditSantriModal(${i})" class="px-2.5 py-1 rounded-lg bg-forest-50 hover:bg-forest-100 border border-forest-200 text-forest-800 text-xs font-bold cursor-pointer">
+                <i class="fa-solid fa-pen-to-square mr-1"></i>Ubah
+              </button>
+              <button type="button" onclick="confirmHapusSantri(${i})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold cursor-pointer">
+                <i class="fa-solid fa-trash mr-1"></i>Hapus
+              </button>
+            </div>
+          </td>
         </tr>
       `).join('');
 
-      document.getElementById('tableTrxBody').innerHTML = trxListHtml;
+      document.getElementById('tableTrxBody').innerHTML = trx.map((t, i) => {
+        const jenisLabel = normalizeJenisLabel(t.jenis, t.catatan);
+        const isMasuk = jenisLabel === 'SETOR TUNAI';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 id-mono text-xs text-slate-700">${escapeHtml(t.id_trx)}</td>
+            <td class="py-2.5 px-3 text-slate-500">${escapeHtml(t.waktu)}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(t.nama)}</td>
+            <td class="py-2.5 px-3 text-slate-600 max-w-[260px] truncate" title="${escapeHtml(t.catatan || '-')}">${escapeHtml(t.catatan || '-')}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900">${isMasuk ? '+' : '-'}${formatRupiah(t.nominal)}</td>
+            <td class="py-2.5 px-3 text-slate-800">${formatRupiah(t.saldo_akhir)}</td>
+            <td class="py-2.5 px-3">${getJenisBadgeHtml(jenisLabel)}</td>
+            <td class="py-2.5 px-3 text-right">
+              <button type="button" onclick="bukaStrukTransaksiByIndex(${i})" class="px-2.5 py-1 rounded-lg bg-forest-50 hover:bg-forest-100 border border-forest-200 text-forest-800 text-xs font-bold cursor-pointer">
+                Struk
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="8" class="py-6 text-center text-slate-400">Belum ada riwayat transaksi.</td></tr>';
 
       document.getElementById('tableTopupBody').innerHTML = topup.map((tp) => `
         <tr class="hover:bg-slate-50">
-          <td class="py-2.5 px-3 id-mono text-[11px] text-slate-700">${escapeHtml(tp.id_topup)}</td>
+          <td class="py-2.5 px-3 id-mono text-xs text-slate-700">${escapeHtml(tp.id_topup)}</td>
           <td class="py-2.5 px-3 text-slate-500">${escapeHtml(tp.waktu)}</td>
           <td class="py-2.5 px-3 font-bold">${escapeHtml(tp.nama)}</td>
           <td class="py-2.5 px-3">${escapeHtml(tp.catatan || '-')}</td>
           <td class="py-2.5 px-3 font-bold text-slate-900">${formatRupiah(tp.nominal)}</td>
           <td class="py-2.5 px-3">${escapeHtml(tp.metode)}</td>
-          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold">${escapeHtml(tp.status)}</span></td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-xs font-bold">${escapeHtml(tp.status)}</span></td>
         </tr>
       `).join('');
 
@@ -1280,33 +1475,95 @@
 
     window.closeBiayaAdminModal = () => {
       const m = document.getElementById('modalBiayaAdmin');
-      if (m) {
-        m.classList.add('hidden');
-        m.classList.remove('flex');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    };
+
+    const getNextNurkId = () => {
+      let maxNum = 0;
+      (dbState.santri || []).forEach((s) => {
+        const match = String(s.id_sipecil || '').toUpperCase().match(/^NURK(\d+)$/);
+        if (match) {
+          const n = parseInt(match[1], 10);
+          if (Number.isFinite(n) && n > maxNum) maxNum = n;
+        }
+      });
+      return 'NURK' + String(maxNum + 1).padStart(3, '0');
+    };
+
+    window.openTambahSantriModal = () => {
+      document.getElementById('formTambahSantri').reset();
+      document.getElementById('tambahSantriError').classList.add('hidden');
+      document.getElementById('addIdSipecil').value = getNextNurkId();
+      document.getElementById('addLimitSantri').value = 0;
+      document.getElementById('addSaldoSantri').value = 0;
+      const m = document.getElementById('modalTambahSantri');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    };
+
+    window.closeTambahSantriModal = () => {
+      const m = document.getElementById('modalTambahSantri');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    };
+
+    window.submitTambahSantri = async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('tambahSantriError');
+      const btn = document.getElementById('btnSubmitTambahSantri');
+      errEl.classList.add('hidden');
+
+      const payload = {
+        id_sipecil: document.getElementById('addIdSipecil').value.trim().toUpperCase(),
+        nama_lengkap: document.getElementById('addNamaSantri').value.trim(),
+        kelas_sekolah: document.getElementById('addKelasSantri').value.trim(),
+        pin: document.getElementById('addPinSantri').value.trim(),
+        no_hp_wali: document.getElementById('addNoHpWali').value.trim(),
+        nama_ayah: document.getElementById('addNamaAyah').value.trim(),
+        nama_ibu: document.getElementById('addNamaIbu').value.trim(),
+        limit_harian: parseRupiah(document.getElementById('addLimitSantri').value),
+        total_saldo: parseRupiah(document.getElementById('addSaldoSantri').value),
+        alamat_lengkap: document.getElementById('addAlamatLengkap').value.trim(),
+        foto_url: document.getElementById('addFotoUrl').value.trim(),
+        status: 'AKTIF'
+      };
+
+      btn.disabled = true;
+      try {
+        const { error } = await supabase.from('data_santri').insert(payload);
+        if (error) throw error;
+        closeTambahSantriModal();
+        await refreshAllData();
+      } catch (err) {
+        errEl.textContent = err?.message || 'Gagal menambah santri.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
       }
     };
 
     window.bukaStrukTransaksiByIndex = (idx) => {
       const t = lastRenderedTrxList[idx];
       if (!t) return;
-      const { tanggal, waktu } = splitTanggalJam(t.waktu);
+      const fallbackSplit = splitTanggalJam(t.waktu);
       const jenisLabel = normalizeJenisLabel(t.jenis, t.catatan);
 
       document.getElementById('strukAdminId').textContent = t.id_trx || '-';
-      document.getElementById('strukAdminTanggal').textContent = t.struk_tanggal || tanggal;
-      document.getElementById('strukAdminWaktu').textContent = t.struk_waktu || waktu;
+      document.getElementById('strukAdminTanggal').textContent = t.struk_tanggal || fallbackSplit.tanggal;
+      document.getElementById('strukAdminWaktu').textContent = t.struk_waktu || fallbackSplit.waktu;
       document.getElementById('strukAdminNama').textContent = t.nama || '-';
       document.getElementById('strukAdminNis').textContent = t.nis || '-';
       document.getElementById('strukAdminPetugas').textContent = t.petugas || 'Pengurus';
       document.getElementById('strukAdminJenis').textContent = jenisLabel;
       document.getElementById('strukAdminMetode').textContent = t.metode || 'Cash';
       document.getElementById('strukAdminNominal').textContent = formatRupiah(t.nominal);
-      document.getElementById('strukAdminNominalTrx').textContent = formatRupiah(t.nominal);
-      document.getElementById('strukAdminSaldoAwal').textContent = formatRupiah(t.saldo_awal);
-      document.getElementById('strukAdminSaldo').textContent = formatRupiah(t.saldo_akhir);
       document.getElementById('strukAdminRows').innerHTML = t.catatan
-        ? `<div class="struk-row"><span style="color:#475569;">Keterangan</span><strong style="text-align:right;max-width:130px;">${escapeHtml(t.catatan)}</strong></div>`
+        ? `<div class="struk-row"><span style="color:#475569;">Keterangan</span><strong style="text-align:right;max-width:36mm;">${escapeHtml(t.catatan)}</strong></div>`
         : '';
+      document.getElementById('strukAdminSaldoAwal').textContent = formatRupiah(t.saldo_awal);
+      document.getElementById('strukAdminNominalTrx').textContent = formatRupiah(t.nominal);
+      document.getElementById('strukAdminSaldo').textContent = formatRupiah(t.saldo_akhir);
 
       const m = document.getElementById('modalStrukAdmin');
       m.classList.remove('hidden');
@@ -1329,52 +1586,141 @@
       a.click();
     };
 
-    window.openTambahSantriModal = () => {
-      document.getElementById('tambahSantriError').classList.add('hidden');
-      const m = document.getElementById('modalTambahSantri');
+    window.openEditSantriModal = (idx) => {
+      const s = lastRenderedSantriList[idx];
+      if (!s) return;
+      document.getElementById('editSantriError').classList.add('hidden');
+      document.getElementById('editIdSipecil').value = s.id_sipecil;
+      document.getElementById('editPinSantri').value = s.pin === '-' ? '' : s.pin;
+      document.getElementById('editNamaSantri').value = s.nama === '-' ? '' : s.nama;
+      document.getElementById('editKelasSantri').value = s.kelas || '';
+      document.getElementById('editStatusSantri').value = String(s.status || 'AKTIF').toUpperCase();
+      document.getElementById('editNoHpWali').value = s.no_hp_wali || '';
+      document.getElementById('editLimitSantri').value = s.limit_harian || 0;
+      document.getElementById('editNamaAyah').value = s.nama_ayah || '';
+      document.getElementById('editNamaIbu').value = s.nama_ibu || '';
+      document.getElementById('editAlamatLengkap').value = s.alamat_lengkap || '';
+      document.getElementById('editFotoUrl').value = s.foto_url || '';
+      const m = document.getElementById('modalEditSantri');
       m.classList.remove('hidden');
       m.classList.add('flex');
     };
-    window.closeTambahSantriModal = () => {
-      const m = document.getElementById('modalTambahSantri');
+
+    window.closeEditSantriModal = () => {
+      const m = document.getElementById('modalEditSantri');
       m.classList.add('hidden');
       m.classList.remove('flex');
     };
-    window.submitTambahSantri = async (e) => {
-      e.preventDefault();
-      const errEl = document.getElementById('tambahSantriError');
-      const btn = document.getElementById('btnSubmitTambahSantri');
+
+    const openKonfirmasiSantriModal = ({ title, message, buttonText, variant, onConfirm }) => {
+      pendingKonfirmasiAction = onConfirm;
+      document.getElementById('konfirmasiError').classList.add('hidden');
+      document.getElementById('konfirmasiTitle').textContent = title;
+      document.getElementById('konfirmasiMessage').textContent = message;
+
+      const btn = document.getElementById('btnKonfirmasiLanjut');
+      const iconWrap = document.getElementById('konfirmasiIconWrap');
+      const icon = document.getElementById('konfirmasiIcon');
+      btn.textContent = buttonText || 'Lanjutkan';
+
+      if (variant === 'danger') {
+        iconWrap.className = 'w-10 h-10 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0';
+        icon.className = 'fa-solid fa-trash';
+        btn.className = 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm cursor-pointer';
+      } else {
+        iconWrap.className = 'w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0';
+        icon.className = 'fa-solid fa-triangle-exclamation';
+        btn.className = 'px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-bold text-sm cursor-pointer';
+      }
+
+      const m = document.getElementById('modalKonfirmasiSantri');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    };
+
+    window.closeKonfirmasiSantriModal = () => {
+      pendingKonfirmasiAction = null;
+      const m = document.getElementById('modalKonfirmasiSantri');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    };
+
+    window.executeKonfirmasiSantri = async () => {
+      if (typeof pendingKonfirmasiAction !== 'function') return;
+      const errEl = document.getElementById('konfirmasiError');
+      const btn = document.getElementById('btnKonfirmasiLanjut');
       errEl.classList.add('hidden');
-
-      const idSipecil = document.getElementById('addIdSipecil').value.trim().toUpperCase();
-      const nama = document.getElementById('addNamaSantri').value.trim();
-      const kelas = document.getElementById('addKelasSantri').value.trim();
-      const pin = document.getElementById('addPinSantri').value.trim() || '1234';
-      const limitHarian = parseRupiah(document.getElementById('addLimitSantri').value);
-      const saldoAwal = parseRupiah(document.getElementById('addSaldoSantri').value);
-
       btn.disabled = true;
       try {
-        const { error } = await supabase.from('data_santri').insert({
-          id_sipecil: idSipecil,
-          nama_lengkap: nama,
-          kelas_sekolah: kelas,
-          pin,
-          limit_harian: limitHarian,
-          total_saldo: saldoAwal,
-          status: 'AKTIF'
-        });
-        if (error) throw error;
-        e.target.reset();
-        document.getElementById('addPinSantri').value = '1234';
-        closeTambahSantriModal();
-        refreshAllData();
+        await pendingKonfirmasiAction();
+        closeKonfirmasiSantriModal();
       } catch (err) {
-        errEl.textContent = err.message || 'Gagal menambahkan santri.';
+        errEl.textContent = err?.message || 'Gagal memproses tindakan.';
         errEl.classList.remove('hidden');
       } finally {
         btn.disabled = false;
       }
+    };
+
+    window.submitEditSantri = (e) => {
+      e.preventDefault();
+      const idSipecil = document.getElementById('editIdSipecil').value.trim().toUpperCase();
+      const nama = document.getElementById('editNamaSantri').value.trim();
+      const kelas = document.getElementById('editKelasSantri').value.trim();
+      const pin = document.getElementById('editPinSantri').value.trim();
+      const status = document.getElementById('editStatusSantri').value;
+      const noHpWali = document.getElementById('editNoHpWali').value.trim();
+      const limitHarian = parseRupiah(document.getElementById('editLimitSantri').value);
+      const namaAyah = document.getElementById('editNamaAyah').value.trim();
+      const namaIbu = document.getElementById('editNamaIbu').value.trim();
+      const alamatLengkap = document.getElementById('editAlamatLengkap').value.trim();
+      const fotoUrl = document.getElementById('editFotoUrl').value.trim();
+
+      openKonfirmasiSantriModal({
+        title: 'Konfirmasi Simpan Perubahan',
+        message: `Apakah Anda yakin ingin menyimpan perubahan data dan PIN untuk ${nama} (${idSipecil})?`,
+        buttonText: 'Ya, Simpan',
+        variant: 'warning',
+        onConfirm: async () => {
+          const { error } = await supabase
+            .from('data_santri')
+            .update({
+              nama_lengkap: nama,
+              kelas_sekolah: kelas,
+              pin,
+              status,
+              no_hp_wali: noHpWali,
+              limit_harian: limitHarian,
+              nama_ayah: namaAyah,
+              nama_ibu: namaIbu,
+              alamat_lengkap: alamatLengkap,
+              foto_url: fotoUrl
+            })
+            .eq('id_sipecil', idSipecil);
+          if (error) throw error;
+          closeEditSantriModal();
+          await refreshAllData();
+        }
+      });
+    };
+
+    window.confirmHapusSantri = (idx) => {
+      const s = lastRenderedSantriList[idx];
+      if (!s) return;
+      openKonfirmasiSantriModal({
+        title: 'Konfirmasi Hapus Santri',
+        message: `Hapus data santri ${s.nama} (${s.id_sipecil})? Tindakan ini tidak dapat dibatalkan.`,
+        buttonText: 'Ya, Hapus',
+        variant: 'danger',
+        onConfirm: async () => {
+          const { error } = await supabase
+            .from('data_santri')
+            .delete()
+            .eq('id_sipecil', s.id_sipecil);
+          if (error) throw error;
+          await refreshAllData();
+        }
+      });
     };
 
     window.openAdminModal = () => {
