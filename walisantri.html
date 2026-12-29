@@ -4,23 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#146c49" />
-  <title>Wali Santri</title>
+  <title>Wali Santri — Sangu SiPecil</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <script>
-    // Proteksi langsung: wajib melewati login.html jika belum ada sesi
     (function () {
       try {
         const raw = localStorage.getItem('atm_santri_wali_session_v1') || sessionStorage.getItem('atm_santri_wali_session_v1');
         const sess = JSON.parse(raw || 'null');
-        if (!sess || !sess.nis || (!sess.token && !sess.pin)) {
-          if (window.location.protocol !== 'blob:' && window.location.protocol !== 'data:') {
-            window.location.replace('login.html');
-          }
+        const nis = sess && (sess.id_sipecil || sess.nis || (sess.santri && sess.santri.id_sipecil));
+        if (!nis && window.location.protocol !== 'blob:' && window.location.protocol !== 'data:') {
+          window.location.replace('login.html');
         }
-      } catch (e) {
+      } catch (_) {
         if (window.location.protocol !== 'blob:' && window.location.protocol !== 'data:') {
           window.location.replace('login.html');
         }
@@ -32,7 +30,6 @@
       --green-header: #18724f;
       --green-dark: #0b4630;
       --green-card: #116244;
-      --green-box: #0a462f;
       --green-mid: #166549;
       --green-main: #1b7a58;
       --green-soft: #eaf6f1;
@@ -43,25 +40,18 @@
       --card: #ffffff;
       --line: #e5e7eb;
       --danger: #dc2626;
-      --warn: #d97706;
       --blue: #2563eb;
       --blue-soft: #eff6ff;
     }
 
-    *,
-    *::before,
-    *::after {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
     }
 
-    body,
-    button,
-    input,
-    select,
-    textarea {
+    body, button, input, select, textarea {
       font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
@@ -72,38 +62,23 @@
       padding-bottom: 92px;
     }
 
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
 
-    .f-group {
-      margin-bottom: 14px;
-    }
+    .f-group { margin-bottom: 14px; }
+    .f-label { display: block; font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
 
-    .f-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--ink);
-      margin-bottom: 6px;
-    }
-
-    .f-input,
-    .f-select {
+    .f-input {
       width: 100%;
       padding: 11.5px 13px;
       border-radius: 13px;
       border: 1px solid #d1d5db;
       background: #f9fafb;
-      font-family: inherit;
       font-size: 13.5px;
       color: var(--ink);
       outline: none;
-      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
     }
 
-    .f-input:focus,
-    .f-select:focus {
+    .f-input:focus {
       background: #ffffff;
       border-color: var(--green-main);
       box-shadow: 0 0 0 3px rgba(27, 122, 88, 0.14);
@@ -116,7 +91,6 @@
       border-radius: 13px;
       background: var(--green-main);
       color: #ffffff;
-      font-family: inherit;
       font-size: 13.5px;
       font-weight: 800;
       cursor: pointer;
@@ -124,42 +98,9 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: background 0.15s;
     }
 
-    .btn-primary:hover {
-      background: var(--green-dark);
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-
-    .btn-wa-secondary {
-      width: 100%;
-      margin-top: 10px;
-      padding: 12px 16px;
-      border: 1.5px solid #16a34a;
-      border-radius: 13px;
-      background: #f0fdf4;
-      color: #15803d;
-      font-family: inherit;
-      font-size: 13.5px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      text-decoration: none;
-      transition: background 0.15s, color 0.15s;
-    }
-
-    .btn-wa-secondary:hover {
-      background: #16a34a;
-      color: #ffffff;
-    }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
 
     .btn-logout {
       width: 100%;
@@ -169,7 +110,6 @@
       border-radius: 13px;
       background: #fef2f2;
       color: var(--danger);
-      font-family: inherit;
       font-size: 13.5px;
       font-weight: 800;
       cursor: pointer;
@@ -177,13 +117,9 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: background 0.15s, color 0.15s;
     }
 
-    .btn-logout:hover {
-      background: var(--danger);
-      color: #ffffff;
-    }
+    .btn-logout:hover { background: var(--danger); color: #ffffff; }
 
     .alert-box {
       padding: 10px 12px;
@@ -192,20 +128,9 @@
       font-weight: 600;
       margin-top: 12px;
     }
+    .alert-box.err { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
+    .alert-box.ok { background: var(--green-soft); color: var(--green-dark); border: 1px solid var(--green-border); }
 
-    .alert-box.err {
-      background: #fef2f2;
-      color: var(--danger);
-      border: 1px solid #fecaca;
-    }
-
-    .alert-box.ok {
-      background: var(--green-soft);
-      color: var(--green-dark);
-      border: 1px solid var(--green-border);
-    }
-
-    /* ================= STICKY TOP HEADER ================= */
     .sticky-header-wrap {
       position: sticky;
       top: 0;
@@ -225,45 +150,7 @@
       gap: 12px;
     }
 
-    .header-brand-logo {
-      height: 36px;
-      width: auto;
-      max-width: 170px;
-      object-fit: contain;
-      display: block;
-      flex-shrink: 0;
-    }
-
-    .sapaan-bar {
-      width: 100%;
-      margin: 0 0 16px 0;
-      padding: 2px 2px 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .greet-text-wrap {
-      min-width: 0;
-    }
-
-    .greet-sub {
-      font-size: 12.5px;
-      color: var(--muted);
-      font-weight: 500;
-      margin-bottom: 2px;
-    }
-
-    .greet-name {
-      font-size: 19px;
-      font-weight: 800;
-      color: var(--ink);
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .header-brand-logo { height: 36px; width: auto; max-width: 170px; object-fit: contain; display: block; }
 
     .header-status-pill {
       display: inline-flex;
@@ -277,25 +164,15 @@
       font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.4px;
-      text-transform: uppercase;
-      flex-shrink: 0;
       cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-      transition: transform 0.12s ease;
     }
 
-    .header-status-pill:active {
-      transform: scale(0.96);
-    }
+    .wali-container { max-width: 540px; margin: 0 auto; padding: 14px 16px 24px; }
 
-    /* ================= CONTAINER UTAMA ================= */
-    .wali-container {
-      max-width: 540px;
-      margin: 0 auto;
-      padding: 14px 16px 24px;
-    }
+    .sapaan-bar { margin: 0 0 16px; padding: 2px 2px 0; }
+    .greet-sub { font-size: 12.5px; color: var(--muted); font-weight: 500; margin-bottom: 2px; }
+    .greet-name { font-size: 19px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
 
-    /* ================= KARTU UTAMA SANTRI & SALDO ================= */
     .hero-card {
       position: relative;
       overflow: hidden;
@@ -310,647 +187,122 @@
       margin-bottom: 16px;
     }
 
-    .hero-card::before {
-      content: '';
-      position: absolute;
-      top: -42px;
-      right: -34px;
-      width: 155px;
-      height: 155px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.065);
-      pointer-events: none;
-    }
-
-    .hero-card::after {
-      content: '';
-      position: absolute;
-      bottom: -58px;
-      left: -28px;
-      width: 140px;
-      height: 140px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.04);
-      pointer-events: none;
-    }
-
-    .hero-top,
-    .hero-stats-grid {
-      position: relative;
-      z-index: 1;
-    }
-
-    .hero-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      margin-bottom: 16px;
-    }
-
-    .hero-left-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .hero-name-label {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11.5px;
-      font-weight: 500;
-      color: rgba(255, 255, 255, 0.88);
-      margin-bottom: 3px;
-    }
-
-    .hero-santri-name {
-      font-size: clamp(20px, 5vw, 24px);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: #ffffff;
-      line-height: 1.2;
-      margin-bottom: 12px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .hero-saldo-label {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 500;
-      color: rgba(255, 255, 255, 0.88);
-      margin-bottom: 3px;
-    }
-
-    .hero-saldo-amount {
-      font-size: clamp(22px, 5.5vw, 27px);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: #ffffff;
-      line-height: 1.15;
-    }
+    .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
+    .hero-left-info { flex: 1; min-width: 0; }
+    .hero-name-label, .hero-saldo-label { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: rgba(255,255,255,0.88); margin-bottom: 3px; }
+    .hero-santri-name { font-size: clamp(20px, 5vw, 24px); font-weight: 800; margin-bottom: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hero-saldo-amount { font-size: clamp(22px, 5.5vw, 27px); font-weight: 800; }
 
     .hero-avatar-square {
-      width: 92px;
-      height: 92px;
-      border-radius: 12px;
-      background: rgba(6, 48, 32, 0.86);
-      border: 1.5px solid rgba(255, 255, 255, 0.14);
-      color: #a7f3d0;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 24px;
-      overflow: hidden;
-      flex-shrink: 0;
+      width: 92px; height: 92px; border-radius: 12px;
+      background: rgba(6, 48, 32, 0.86); border: 1.5px solid rgba(255,255,255,0.14);
+      color: #a7f3d0; display: grid; place-items: center; font-weight: 800; font-size: 24px; overflow: hidden; flex-shrink: 0;
     }
+    .hero-avatar-square img { width: 100%; height: 100%; object-fit: cover; }
 
-    .hero-avatar-square img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    /* 2 kolom seimbang setelah fitur Tagihan Syahriah dihapus */
-    .hero-stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
+    .hero-stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .hero-stat-box {
-      background: rgba(6, 48, 32, 0.76);
-      backdrop-filter: blur(4px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-      padding: 11px 8px;
-      text-align: center;
-      color: #ffffff;
-      font-family: inherit;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.12s ease, background 0.15s ease;
+      background: rgba(6, 48, 32, 0.76); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px; padding: 11px 8px; text-align: center; color: #ffffff; cursor: pointer;
     }
+    .stat-title { display: block; font-size: 11px; color: rgba(255,255,255,0.9); margin-bottom: 3px; }
+    .stat-val { display: block; font-size: 14.5px; font-weight: 800; margin-bottom: 3px; }
+    .stat-sub { display: block; font-size: 9.5px; color: rgba(255,255,255,0.78); }
 
-    .hero-stat-box:hover {
-      background: rgba(4, 37, 25, 0.9);
-      transform: translateY(-1px);
-    }
-
-    .stat-title {
-      font-size: 11px;
-      font-weight: 500;
-      color: rgba(255, 255, 255, 0.9);
-      margin-bottom: 3px;
-    }
-
-    .stat-val {
-      font-size: 14.5px;
-      font-weight: 800;
-      color: #ffffff;
-      margin-bottom: 3px;
-    }
-
-    .stat-sub {
-      font-size: 9.5px;
-      font-weight: 400;
-      color: rgba(255, 255, 255, 0.78);
-      line-height: 1.2;
-    }
-
-    /* ================= SECTION CARD & MENU CEPAT ================= */
     .section-card {
-      background: var(--card);
-      border: 1px solid #edf0f4;
-      border-radius: 18px;
-      padding: 18px 16px;
-      box-shadow: 0 4px 18px rgba(17, 24, 39, 0.04);
-      margin-bottom: 16px;
+      background: var(--card); border: 1px solid #edf0f4; border-radius: 18px;
+      padding: 18px 16px; box-shadow: 0 4px 18px rgba(17,24,39,0.04); margin-bottom: 16px;
     }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+    .section-title { font-size: 14.5px; font-weight: 800; color: var(--ink); display: inline-flex; align-items: center; gap: 7px; }
+    .section-link { border: none; background: transparent; color: var(--green-main); font-size: 12px; font-weight: 700; cursor: pointer; }
 
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .section-title {
-      font-size: 14.5px;
-      font-weight: 800;
-      color: var(--ink);
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .section-link {
-      border: none;
-      background: transparent;
-      color: var(--green-main);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .menu-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px 8px;
-    }
-
-    .menu-item {
-      border: none;
-      background: transparent;
-      font-family: inherit;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 7px;
-      padding: 2px;
-    }
-
-    .menu-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      display: grid;
-      place-items: center;
-      font-size: 17px;
-      transition: transform 0.15s;
-    }
-
-    .menu-item:hover .menu-icon {
-      transform: translateY(-2px);
-    }
-
+    .menu-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 8px; }
+    .menu-item { border: none; background: transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+    .menu-icon { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 17px; }
     .ic-purple { background: #f3e8ff; color: #7e22ce; }
-    .ic-green  { background: #dcfce7; color: #15803d; }
-    .ic-slate  { background: #f1f5f9; color: #1e293b; }
-    .ic-blue   { background: #e0f2fe; color: #0369a1; }
-    .ic-rose   { background: #ffe4e6; color: #be123c; }
-    .ic-teal   { background: #ccfbf1; color: #0f766e; }
-    .ic-indigo { background: #e0e7ff; color: #4338ca; }
+    .ic-blue { background: #e0f2fe; color: #0369a1; }
+    .ic-rose { background: #ffe4e6; color: #be123c; }
+    .ic-teal { background: #ccfbf1; color: #0f766e; }
+    .menu-label { font-size: 11px; font-weight: 600; color: #374151; }
 
-    .menu-label {
-      font-size: 11px;
-      font-weight: 600;
-      color: #374151;
-      line-height: 1.25;
-    }
+    .filter-pills { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .filter-pill { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: #f9fafb; color: var(--muted); font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .filter-pill.active { background: var(--green-soft); color: var(--green-dark); border-color: var(--green-border); }
 
-    /* ================= LIST RIWAYAT & SETOR TUNAI ================= */
-    .filter-pills {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
+    .list-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid #f1f5f9; }
+    .list-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .row-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .tx-badge { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 14px; flex-shrink: 0; }
+    .tx-badge.in { background: var(--green-soft); color: var(--green-dark); }
+    .tx-badge.out { background: #fef2f2; color: var(--danger); }
+    .row-title { font-size: 13px; font-weight: 700; color: var(--ink); }
+    .row-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .row-right { text-align: right; flex-shrink: 0; }
 
-    .filter-pill {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: #f9fafb;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .profile-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 10px 0 18px; border-bottom: 1px solid #f1f5f9; margin-bottom: 14px; }
+    .profile-avatar-lg { width: 84px; height: 84px; border-radius: 999px; background: var(--green-soft); border: 2.5px solid var(--green-main); color: var(--green-dark); display: grid; place-items: center; font-size: 26px; font-weight: 800; overflow: hidden; margin-bottom: 10px; }
+    .profile-avatar-lg img { width: 100%; height: 100%; object-fit: cover; }
+    .profile-name { font-size: 17px; font-weight: 800; }
+    .profile-nis { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .profile-list { display: flex; flex-direction: column; gap: 10px; }
+    .profile-item { display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px; background: #f8fafc; border: 1px solid #f1f5f9; border-radius: 12px; font-size: 12.5px; }
+    .profile-item-label { color: var(--muted); font-weight: 600; }
+    .profile-item-val { font-weight: 700; text-align: right; }
 
-    .filter-pill.active {
-      background: var(--green-soft);
-      color: var(--green-dark);
-      border-color: var(--green-border);
-    }
-
-    .list-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 0;
-      border-bottom: 1px solid #f1f5f9;
-    }
-
-    .list-row:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    .row-left {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-    }
-
-    .tx-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      display: grid;
-      place-items: center;
-      font-size: 14px;
-      flex-shrink: 0;
-    }
-
-    .tx-badge.in {
-      background: var(--green-soft);
-      color: var(--green-dark);
-    }
-
-    .tx-badge.out {
-      background: #fef2f2;
-      color: var(--danger);
-    }
-
-    .row-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    .row-sub {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .row-right {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      white-space: normal;
-      flex-shrink: 0;
-    }
-
-    .btn-lihat-bukti {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      margin-top: 5px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--blue-soft);
-      color: var(--blue);
-      border: 1px solid #bfdbfe;
-      font-size: 10.5px;
-      font-weight: 700;
-      text-decoration: none;
-    }
-
-    .pill {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 10.5px;
-      font-weight: 800;
-    }
-
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; }
     .pill.ok { background: #dcfce7; color: #166534; }
-    .pill.warn { background: #fef3c7; color: #92400e; }
-    .pill.err { background: #fee2e2; color: #991b1b; }
 
-    .rekening-box {
-      background: var(--green-soft);
-      border: 1px dashed var(--green-main);
-      border-radius: 15px;
-      padding: 12px 14px;
-      font-size: 12px;
-      color: var(--green-dark);
-      margin-bottom: 14px;
-      line-height: 1.5;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+    .modal-card { width: 100%; max-width: 440px; background: #ffffff; border-radius: 20px; padding: 20px 18px; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .modal-title { font-size: 15.5px; font-weight: 800; }
+    .modal-close { width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--line); background: #f9fafb; cursor: pointer; }
+    .modal-info-pill { background: var(--green-soft); border: 1px solid var(--green-border); color: var(--green-dark); border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 600; margin-bottom: 14px; }
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip { padding: 6px 11px; border-radius: 999px; border: 1px solid #d1d5db; background: #ffffff; font-size: 11.5px; font-weight: 700; cursor: pointer; }
 
-    .quick-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .chip {
-      padding: 6px 11px;
-      border-radius: 999px;
-      border: 1px solid #d1d5db;
-      background: #ffffff;
-      font-family: inherit;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .chip:hover {
-      border-color: var(--green-main);
-      background: var(--green-soft);
-      color: var(--green-dark);
-    }
-
-    /* ================= PROFIL SANTRI ================= */
-    .profile-hero {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 10px 0 18px;
-      border-bottom: 1px solid #f1f5f9;
-      margin-bottom: 14px;
-    }
-
-    .profile-avatar-lg {
-      width: 84px;
-      height: 84px;
-      border-radius: 999px;
-      background: var(--green-soft);
-      border: 2.5px solid var(--green-main);
-      color: var(--green-dark);
-      display: grid;
-      place-items: center;
-      font-size: 26px;
-      font-weight: 800;
-      overflow: hidden;
-      margin-bottom: 10px;
-    }
-
-    .profile-avatar-lg img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .profile-name {
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--ink);
-    }
-
-    .profile-nis {
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 600;
-      margin-top: 2px;
-    }
-
-    .profile-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .profile-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 9px 12px;
-      background: #f8fafc;
-      border: 1px solid #f1f5f9;
-      border-radius: 12px;
-      font-size: 12.5px;
-    }
-
-    .profile-item-label {
-      color: var(--muted);
-      font-weight: 600;
-      flex-shrink: 0;
-    }
-
-    .profile-item-val {
-      color: var(--ink);
-      font-weight: 700;
-      text-align: right;
-      word-break: break-word;
-    }
-
-    /* ================= MODAL PENGATURAN ================= */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(2px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 60;
-      overflow-y: auto;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 440px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: #ffffff;
-      border-radius: 20px;
-      padding: 20px 18px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
-      animation: popUp 0.18s ease-out;
-    }
-
-    @keyframes popUp {
-      from { transform: translateY(14px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .modal-title {
-      font-size: 15.5px;
-      font-weight: 800;
-      color: var(--ink);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .modal-close {
-      width: 32px;
-      height: 32px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: #f9fafb;
-      color: var(--muted);
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      font-size: 13px;
-    }
-
-    .modal-info-pill {
-      background: var(--green-soft);
-      border: 1px solid var(--green-border);
-      color: var(--green-dark);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      margin-bottom: 14px;
-      line-height: 1.45;
-    }
-
-    /* ================= BOTTOM NAVIGATION ================= */
-    .bottom-nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: var(--card);
-      border-top: 1px solid var(--line);
-      box-shadow: 0 -6px 20px rgba(17, 24, 39, 0.05);
-      z-index: 30;
-    }
-
-    .bottom-nav-inner {
-      max-width: 540px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 8px 10px;
-      gap: 6px;
-    }
-
-    .nav-btn {
-      border: none;
-      background: transparent;
-      font-family: inherit;
-      padding: 7px 4px;
-      border-radius: 12px;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .nav-btn i {
-      font-size: 16px;
-    }
-
-    .nav-btn.active {
-      color: var(--green-dark);
-      background: var(--green-soft);
-    }
+    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); z-index: 30; }
+    .bottom-nav-inner { max-width: 540px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 10px; gap: 6px; }
+    .nav-btn { border: none; background: transparent; padding: 7px 4px; border-radius: 12px; color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .nav-btn.active { color: var(--green-dark); background: var(--green-soft); }
   </style>
 </head>
 <body>
-
-  <!-- ================= STICKY TOP HEADER (LOGO PUTIH) ================= -->
   <div class="sticky-header-wrap">
     <header class="top-header">
-      <img
-        class="header-brand-logo"
-        src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/sanguputih.png"
-        alt="Sangu Pecil"
-      />
-      <button id="waliStatusKartu" type="button" class="header-status-pill" title="Ketuk untuk memperbarui data">
-        REFRESH
-      </button>
+      <img class="header-brand-logo" src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/sanguputih.png" alt="Sangu Pecil" />
+      <button id="waliStatusKartu" type="button" class="header-status-pill">REFRESH</button>
     </header>
   </div>
 
-  <!-- ================= DASHBOARD WALI SANTRI ================= -->
   <main id="dashboardView" class="wali-container">
-
     <div id="statusAlert" class="alert-box err hidden" style="margin-top:0; margin-bottom:14px;"></div>
 
-    <!-- TAB 1: BERANDA (KARTU UTAMA + MENU CEPAT + AKTIVITAS) -->
     <section id="tabBeranda">
-      <!-- SAPAAN WALI SANTRI DI BAWAH HEADER -->
       <div class="sapaan-bar">
-        <div class="greet-text-wrap">
-          <div class="greet-sub">Assalamu'alaikum, Wali Santri</div>
-          <div id="waliNamaSantri" class="greet-name">-</div>
-        </div>
+        <div class="greet-sub">Assalamu'alaikum, Wali Santri</div>
+        <div id="waliNamaSantri" class="greet-name">-</div>
       </div>
 
-      <!-- KARTU UTAMA HIJAU GELAP ABSTRAK -->
       <div class="hero-card">
         <div class="hero-top">
           <div class="hero-left-info">
-            <div class="hero-name-label">
-              <i class="fa-solid fa-user"></i> Nama SiPecil:
-            </div>
+            <div class="hero-name-label"><i class="fa-solid fa-user"></i> Nama SiPecil:</div>
             <div id="waliCardNamaSantri" class="hero-santri-name">-</div>
-
-            <div class="hero-saldo-label">
-              <i class="fa-solid fa-wallet"></i> Saldo SiPecil:
-            </div>
+            <div class="hero-saldo-label"><i class="fa-solid fa-wallet"></i> Saldo SiPecil:</div>
             <div id="waliSaldo" class="hero-saldo-amount">Rp 0</div>
           </div>
-
           <div class="hero-avatar-square">
             <img id="waliFoto" src="" alt="Foto Santri" class="hidden" />
             <span id="waliInisial">SN</span>
           </div>
         </div>
 
-        <!-- 2 KOTAK METRIK BAWAH -->
         <div class="hero-stats-grid">
           <button type="button" class="hero-stat-box" id="btnStatLimit">
             <span class="stat-title">Limit Harian:</span>
-            <span id="waliLimitHarian" class="stat-val">Rp 0</span>
+            <span id="waliLimitHarian" class="stat-val">Unlimited</span>
             <span class="stat-sub">Ubah limit harian anak</span>
           </button>
 
@@ -962,28 +314,21 @@
         </div>
       </div>
 
-      <!-- MENU CEPAT -->
       <div class="section-card">
-        <div class="section-head">
-          <span class="section-title">Menu Cepat</span>
-        </div>
-
+        <div class="section-head"><span class="section-title">Menu Cepat</span></div>
         <div class="menu-grid">
           <button type="button" class="menu-item" data-jump="riwayat" data-filter="ALL">
             <span class="menu-icon ic-purple"><i class="fa-solid fa-clock-rotate-left"></i></span>
             <span class="menu-label">Riwayat Transaksi</span>
           </button>
-
           <button type="button" class="menu-item" id="btnQuickLimit">
             <span class="menu-icon ic-blue"><i class="fa-solid fa-sliders"></i></span>
             <span class="menu-label">Ubah Limit</span>
           </button>
-
           <button type="button" class="menu-item" id="btnQuickPin">
             <span class="menu-icon ic-rose"><i class="fa-solid fa-key"></i></span>
             <span class="menu-label">Ubah PIN</span>
           </button>
-
           <button type="button" class="menu-item" id="btnQuickBantuan">
             <span class="menu-icon ic-teal"><i class="fa-brands fa-whatsapp"></i></span>
             <span class="menu-label">Bantuan Pengurus</span>
@@ -991,43 +336,33 @@
         </div>
       </div>
 
-      <!-- AKTIVITAS TERBARU -->
       <div class="section-card">
         <div class="section-head">
           <span class="section-title"><i class="fa-solid fa-receipt" style="color:var(--green-main);"></i> Aktivitas Terbaru</span>
           <button type="button" class="section-link" data-jump="riwayat" data-filter="ALL">Lihat Semua</button>
         </div>
-        <div id="listAktivitasTerbaru">
-          <p class="row-sub">Belum ada riwayat transaksi untuk santri ini.</p>
-        </div>
+        <div id="listAktivitasTerbaru"><p class="row-sub">Belum ada riwayat transaksi untuk santri ini.</p></div>
       </div>
     </section>
 
-    <!-- TAB 2: RIWAYAT (FULL HALAMAN) -->
     <section id="tabRiwayat" class="section-card hidden">
       <div class="section-head">
         <span class="section-title"><i class="fa-solid fa-receipt" style="color:var(--green-main);"></i> Riwayat Transaksi</span>
         <span id="countMutasi" style="font-size:11.5px; color:var(--muted); font-weight:700;">0 Transaksi</span>
       </div>
-
       <div class="filter-pills">
         <button type="button" class="filter-pill active" data-riwayat-filter="ALL">Semua</button>
         <button type="button" class="filter-pill" data-riwayat-filter="TOPUP">Topup</button>
         <button type="button" class="filter-pill" data-riwayat-filter="TARIK">Tarik Tunai</button>
       </div>
-
-      <div id="listMutasiWali">
-        <p class="row-sub">Belum ada riwayat transaksi.</p>
-      </div>
+      <div id="listMutasiWali"><p class="row-sub">Belum ada riwayat transaksi.</p></div>
     </section>
 
-    <!-- TAB 3: PROFILE SANTRI (FULL HALAMAN) -->
     <section id="tabProfile" class="section-card hidden">
       <div class="section-head">
         <span class="section-title"><i class="fa-solid fa-user-graduate" style="color:var(--green-main);"></i> Profile Santri</span>
         <span id="profStatusBadge" class="pill ok">AKTIF</span>
       </div>
-
       <div class="profile-hero">
         <div class="profile-avatar-lg">
           <img id="profFoto" src="" alt="Foto Santri" class="hidden" />
@@ -1036,338 +371,272 @@
         <div id="profNamaHeader" class="profile-name">-</div>
         <div id="profNisHeader" class="profile-nis">ID SiPecil: -</div>
       </div>
-
       <div class="profile-list">
-        <div class="profile-item">
-          <span class="profile-item-label">Limit Harian</span>
-          <span id="profLimitHarian" class="profile-item-val">-</span>
-        </div>
-        <div class="profile-item">
-          <span class="profile-item-label">Kelas Sekolah</span>
-          <span id="profKelas" class="profile-item-val">-</span>
-        </div>
-        <div class="profile-item">
-          <span class="profile-item-label">Nama Ayah</span>
-          <span id="profNamaAyah" class="profile-item-val">-</span>
-        </div>
-        <div class="profile-item">
-          <span class="profile-item-label">Nama Ibu</span>
-          <span id="profNamaIbu" class="profile-item-val">-</span>
-        </div>
-        <div class="profile-item">
-          <span class="profile-item-label">No. HP Ortu / Wali</span>
-          <span id="profNoHp" class="profile-item-val">-</span>
-        </div>
-        <div class="profile-item">
-          <span class="profile-item-label">Alamat</span>
-          <span id="profAlamat" class="profile-item-val">-</span>
-        </div>
+        <div class="profile-item"><span class="profile-item-label">Limit Harian</span><span id="profLimitHarian" class="profile-item-val">-</span></div>
+        <div class="profile-item"><span class="profile-item-label">Kelas Sekolah</span><span id="profKelas" class="profile-item-val">-</span></div>
+        <div class="profile-item"><span class="profile-item-label">Nama Ayah</span><span id="profNamaAyah" class="profile-item-val">-</span></div>
+        <div class="profile-item"><span class="profile-item-label">Nama Ibu</span><span id="profNamaIbu" class="profile-item-val">-</span></div>
+        <div class="profile-item"><span class="profile-item-label">No. HP Ortu / Wali</span><span id="profNoHp" class="profile-item-val">-</span></div>
+        <div class="profile-item"><span class="profile-item-label">Alamat</span><span id="profAlamat" class="profile-item-val">-</span></div>
       </div>
-
-      <div class="rekening-box" style="margin-top: 16px; margin-bottom: 0; text-align: center;">
-        Hubungi Pengurus untuk mengubah data profil santri<br>dengan klik <strong>Bantuan Pengurus</strong> di menu.
-      </div>
-
-      <button id="btnLogoutWali" type="button" class="btn-logout">
-        <i class="fa-solid fa-right-from-bracket"></i> Keluar
-      </button>
+      <button id="btnLogoutWali" type="button" class="btn-logout"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
     </section>
 
-    <!-- NAVIGASI BAWAH -->
-    <nav class="bottom-nav" aria-label="Navigasi Utama Wali">
+    <nav class="bottom-nav">
       <div class="bottom-nav-inner">
-        <button type="button" class="nav-btn active" data-tab="beranda">
-          <i class="fa-solid fa-house"></i>
-          <span>Beranda</span>
-        </button>
-        <button type="button" class="nav-btn" data-tab="riwayat">
-          <i class="fa-solid fa-clock-rotate-left"></i>
-          <span>Riwayat</span>
-        </button>
-        <button type="button" class="nav-btn" data-tab="profile">
-          <i class="fa-solid fa-user"></i>
-          <span>Profile</span>
-        </button>
+        <button type="button" class="nav-btn active" data-tab="beranda"><i class="fa-solid fa-house"></i><span>Beranda</span></button>
+        <button type="button" class="nav-btn" data-tab="riwayat"><i class="fa-solid fa-clock-rotate-left"></i><span>Riwayat</span></button>
+        <button type="button" class="nav-btn" data-tab="profile"><i class="fa-solid fa-user"></i><span>Profile</span></button>
       </div>
     </nav>
   </main>
 
-  <!-- ================= MODAL UBAH LIMIT HARIAN ================= -->
-  <div id="modalLimit" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <div id="modalLimit" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-head">
-        <span class="modal-title"><i class="fa-solid fa-sliders" style="color:var(--green-main);"></i> Ubah Limit Harian SiPecil</span>
+        <span class="modal-title">Ubah Limit Harian SiPecil</span>
         <button type="button" class="modal-close" data-close-modal="modalLimit"><i class="fa-solid fa-xmark"></i></button>
       </div>
-
-      <div class="modal-info-pill">
-        Limit harian saat ini: <strong id="modalLimitCurrent">-</strong>. Isi <strong>0</strong> jika ingin mengatur limit menjadi <strong>Unlimited</strong>.
-      </div>
-
+      <div class="modal-info-pill">Limit saat ini: <strong id="modalLimitCurrent">-</strong>. Isi <strong>0</strong> untuk <strong>Unlimited</strong>.</div>
       <form id="formUbahLimit">
         <div class="f-group">
-          <label class="f-label" for="inputLimitBaru">Limit Harian Baru (Rp) *</label>
-          <input id="inputLimitBaru" class="f-input" type="number" min="0" step="1000" placeholder="Contoh: 20000" required />
+          <label class="f-label" for="inputLimitBaru">Limit Harian Baru (Rp)</label>
+          <input id="inputLimitBaru" class="f-input" type="number" min="0" step="1000" required />
           <div class="quick-chips">
             <button type="button" class="chip limit-chip" data-limit="0">Unlimited</button>
             <button type="button" class="chip limit-chip" data-limit="10000">10rb</button>
-            <button type="button" class="chip limit-chip" data-limit="15000">15rb</button>
             <button type="button" class="chip limit-chip" data-limit="20000">20rb</button>
-            <button type="button" class="chip limit-chip" data-limit="25000">25rb</button>
+            <button type="button" class="chip limit-chip" data-limit="30000">30rb</button>
             <button type="button" class="chip limit-chip" data-limit="50000">50rb</button>
           </div>
         </div>
-
-        <button id="btnSimpanLimit" type="submit" class="btn-primary">
-          <i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan Limit
-        </button>
+        <button id="btnSimpanLimit" type="submit" class="btn-primary">Simpan Perubahan Limit</button>
         <div id="limitAlert" class="alert-box hidden"></div>
       </form>
     </div>
   </div>
 
-  <!-- ================= MODAL UBAH PIN SANTRI ================= -->
-  <div id="modalPin" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <div id="modalPin" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-head">
-        <span class="modal-title"><i class="fa-solid fa-key" style="color:var(--green-main);"></i> Ubah PIN SiPecil</span>
+        <span class="modal-title">Ubah PIN SiPecil</span>
         <button type="button" class="modal-close" data-close-modal="modalPin"><i class="fa-solid fa-xmark"></i></button>
       </div>
-
-      <div class="modal-info-pill">
-        PIN digunakan SiPecil untuk <strong>Penarikan Tunai</strong> dan <strong>Login Wali Santri</strong>. Gunakan tepat 4 digit angka yang mudah diingat.
-      </div>
-
       <form id="formUbahPin">
-        <div class="f-group">
-          <label class="f-label" for="inputPinLama">PIN Lama (4 Digit Angka) *</label>
-          <input id="inputPinLama" class="f-input" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" placeholder="Masukkan 4 digit PIN saat ini" required />
-        </div>
-
-        <div class="f-group">
-          <label class="f-label" for="inputPinBaru">PIN Baru (4 Digit Angka) *</label>
-          <input id="inputPinBaru" class="f-input" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" placeholder="Contoh: 1234" required />
-        </div>
-
-        <div class="f-group">
-          <label class="f-label" for="inputPinKonfirmasi">Konfirmasi PIN Baru *</label>
-          <input id="inputPinKonfirmasi" class="f-input" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" placeholder="Ulangi 4 digit PIN baru" required />
-        </div>
-
-        <button id="btnSimpanPin" type="submit" class="btn-primary">
-          <i class="fa-solid fa-shield-halved"></i> Simpan PIN Baru
-        </button>
+        <div class="f-group"><label class="f-label" for="inputPinLama">PIN Lama</label><input id="inputPinLama" class="f-input" type="password" inputmode="numeric" required /></div>
+        <div class="f-group"><label class="f-label" for="inputPinBaru">PIN Baru (4 digit)</label><input id="inputPinBaru" class="f-input" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" required /></div>
+        <div class="f-group"><label class="f-label" for="inputPinKonfirmasi">Konfirmasi PIN Baru</label><input id="inputPinKonfirmasi" class="f-input" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" required /></div>
+        <button id="btnSimpanPin" type="submit" class="btn-primary">Simpan PIN Baru</button>
         <div id="pinAlert" class="alert-box hidden"></div>
       </form>
     </div>
   </div>
 
-  <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx3crwrA0u390sqqQpeE5j4goxj3bGCE4dLbK_IA-F2g0wdsvX9AWEJOhPnbv2ka3R5/exec';
+  <script type="module">
+    import {
+      supabase,
+      fetchSantriView,
+      formatRupiah,
+      formatLimitLabel,
+      getEffectiveSisaLimit,
+      formatTanggalWib,
+      clearWaliSession
+    } from './supabase-config.js';
+
     const WALI_SESSION_KEY = 'atm_santri_wali_session_v1';
     const PENGURUS_WA_NUMBER = '6283188447687';
 
-    function redirectToLogin() {
-      // Hindari SyntaxError saat file dijalankan di dalam preview blob:/data:
-      if (window.location.protocol !== 'blob:' && window.location.protocol !== 'data:') {
-        window.location.replace('login.html');
-      } else {
-        const alertEl = document.getElementById('statusAlert');
-        if (alertEl) {
-          alertEl.textContent = 'Sesi belum ditemukan. Pada mode hosting normal, halaman akan otomatis diarahkan ke login.html.';
-          alertEl.className = 'alert-box err';
-          alertEl.classList.remove('hidden');
-        }
-      }
-    }
-
-    function readWaliSession() {
+    function getStoredWali() {
+      const raw = localStorage.getItem(WALI_SESSION_KEY) || sessionStorage.getItem(WALI_SESSION_KEY);
+      if (!raw) return null;
       try {
-        const rawLocal = localStorage.getItem(WALI_SESSION_KEY);
-        const rawSess = sessionStorage.getItem(WALI_SESSION_KEY);
-        const raw = rawLocal || rawSess;
-        const parsed = JSON.parse(raw || 'null');
-        if (!parsed || !parsed.nis || (!parsed.token && !parsed.pin)) {
-          redirectToLogin();
-          return null;
-        }
-        return {
-          nis: String(parsed.nis).trim(),
-          token: String(parsed.token || '').trim(),
-          pin: String(parsed.pin || '').trim(),
-          remember: rawLocal !== null
-        };
+        const parsed = JSON.parse(raw);
+        const nis = parsed.id_sipecil || parsed.nis || (parsed.santri && parsed.santri.id_sipecil);
+        return nis ? { nis: String(nis).trim(), cached: parsed } : null;
       } catch (_) {
-        redirectToLogin();
         return null;
       }
     }
 
-    let currentSession = readWaliSession();
-
-    function saveWaliSession(updatedData) {
-      if (!currentSession) return;
-      const payload = JSON.stringify({
-        nis: currentSession.nis,
-        token: currentSession.token,
-        remember: currentSession.remember,
-        cachedData: updatedData || waliState
-      });
-      if (currentSession.remember) {
-        localStorage.setItem(WALI_SESSION_KEY, payload);
-      } else {
-        sessionStorage.setItem(WALI_SESSION_KEY, payload);
-      }
+    const stored = getStoredWali();
+    if (!stored && window.location.protocol !== 'blob:' && window.location.protocol !== 'data:') {
+      window.location.replace('login.html');
     }
 
     let riwayatFilter = 'ALL';
     let waliState = {
-      santri: null,
-      riwayat: []
+      santri: stored?.cached?.santri || null,
+      riwayat: stored?.cached?.riwayat || []
     };
 
-    const formatRp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
-
-    /* LOGIKA PORTAL WALI SANTRI */
-    function normalizePhotoUrl(rawUrl) {
-      const url = String(rawUrl || '').trim();
-      if (!url) return '';
-      const fileMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (url.includes('drive.google.com') && fileMatch && fileMatch[1]) {
-        return `https://lh3.googleusercontent.com/d/${fileMatch[1]}`;
-      }
-      return url;
-    }
-
-    function showAlert(elId, msg, type = 'err') {
-      const el = document.getElementById(elId);
+    function showAlert(id, msg, type = 'err') {
+      const el = document.getElementById(id);
       el.textContent = msg;
       el.className = `alert-box ${type}`;
       el.classList.remove('hidden');
     }
+    function hideAlert(id) { document.getElementById(id).classList.add('hidden'); }
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    function hideAlert(elId) {
-      document.getElementById(elId).classList.add('hidden');
-    }
-
-    function openModal(id) {
-      document.getElementById(id).classList.remove('hidden');
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
-
-    document.querySelectorAll('[data-close-modal]').forEach(btn => {
-      btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
-    });
-
-    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
-      backdrop.addEventListener('click', (e) => {
-        if (e.target === backdrop) backdrop.classList.add('hidden');
-      });
-    });
+    document.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.closeModal)));
 
     function switchTab(target) {
-      document.querySelectorAll('.nav-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.tab === target);
-      });
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === target));
       document.getElementById('tabBeranda').classList.toggle('hidden', target !== 'beranda');
       document.getElementById('tabRiwayat').classList.toggle('hidden', target !== 'riwayat');
       document.getElementById('tabProfile').classList.toggle('hidden', target !== 'profile');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-
-    document.querySelectorAll('[data-jump]').forEach(el => {
-      el.addEventListener('click', () => {
-        const target = el.dataset.jump;
-        const filterVal = el.dataset.filter;
-        if (target === 'riwayat' && filterVal) {
-          setRiwayatFilter(filterVal);
-        }
-        switchTab(target);
-      });
-    });
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.querySelectorAll('[data-jump]').forEach(el => el.addEventListener('click', () => {
+      if (el.dataset.filter) setRiwayatFilter(el.dataset.filter);
+      switchTab(el.dataset.jump);
+    }));
 
     function setRiwayatFilter(val) {
       riwayatFilter = val;
-      document.querySelectorAll('.filter-pill').forEach(p => {
-        p.classList.toggle('active', p.dataset.riwayatFilter === val);
-      });
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.toggle('active', p.dataset.riwayatFilter === val));
+      renderMutasiList();
+    }
+    document.querySelectorAll('.filter-pill').forEach(p => p.addEventListener('click', () => setRiwayatFilter(p.dataset.riwayatFilter)));
+
+    function renderDashboard() {
+      const s = waliState.santri;
+      if (!s) return;
+
+      const nama = s.nama_lengkap || s.nama || '-';
+      const nis = s.id_sipecil || s.nis || '-';
+      const saldo = Number(s.total_saldo ?? s.saldo ?? 0);
+      const limitHarian = Number(s.limit_harian ?? 0);
+      const sisaEfektif = getEffectiveSisaLimit(s);
+
+      document.getElementById('waliNamaSantri').textContent = nama;
+      document.getElementById('waliCardNamaSantri').textContent = nama;
+      document.getElementById('waliSaldo').textContent = formatRupiah(saldo);
+      document.getElementById('waliLimitHarian').textContent = formatLimitLabel(limitHarian);
+      document.getElementById('waliSisaLimit').textContent = formatRupiah(sisaEfektif);
+
+      const initials = nama.split(' ').slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'SN';
+      document.getElementById('waliInisial').textContent = initials;
+      document.getElementById('profInisial').textContent = initials;
+
+      document.getElementById('profStatusBadge').textContent = s.status || 'AKTIF';
+      document.getElementById('profNamaHeader').textContent = nama;
+      document.getElementById('profNisHeader').textContent = `ID SiPecil: ${nis}`;
+      document.getElementById('profLimitHarian').textContent = formatLimitLabel(limitHarian);
+      document.getElementById('profKelas').textContent = s.kelas_sekolah || '-';
+      document.getElementById('profNamaAyah').textContent = s.nama_ayah || '-';
+      document.getElementById('profNamaIbu').textContent = s.nama_ibu || '-';
+      document.getElementById('profNoHp').textContent = s.no_hp_wali || '-';
+      document.getElementById('profAlamat').textContent = s.alamat_lengkap || '-';
+
       renderMutasiList();
     }
 
-    document.querySelectorAll('.filter-pill').forEach(pill => {
-      pill.addEventListener('click', () => setRiwayatFilter(pill.dataset.riwayatFilter));
-    });
+    function renderMutasiList() {
+      const el = document.getElementById('listMutasiWali');
+      const recentEl = document.getElementById('listAktivitasTerbaru');
+      const allList = waliState.riwayat || [];
 
-    // ================= UBAH LIMIT HARIAN ANAK =================
-    function openUbahLimitModal() {
+      const filtered = allList.filter(t => {
+        const j = String(t.jenis_transaksi || t.jenis || '').toUpperCase();
+        const isSetor = j.includes('SETOR') || j.includes('TOPUP');
+        if (riwayatFilter === 'TOPUP') return isSetor;
+        if (riwayatFilter === 'TARIK') return !isSetor;
+        return true;
+      });
+
+      document.getElementById('countMutasi').textContent = `${filtered.length} Transaksi`;
+
+      const mapRow = (t) => {
+        const j = String(t.jenis_transaksi || t.jenis || '').toUpperCase();
+        const isSetor = j.includes('SETOR') || j.includes('TOPUP');
+        const nominal = Number(t.nominal_transaksi ?? t.nominal ?? 0);
+        const saldoAkhir = Number(t.saldo_akhir ?? 0);
+        return `
+          <div class="list-row">
+            <div class="row-left">
+              <span class="tx-badge ${isSetor ? 'in' : 'out'}"><i class="fa-solid ${isSetor ? 'fa-arrow-down' : 'fa-arrow-up'}"></i></span>
+              <div>
+                <div class="row-title">${t.jenis_transaksi || t.jenis || 'Transaksi'}</div>
+                <div class="row-sub">${formatTanggalWib(t.waktu_transaksi || t.waktu)} • ${t.petugas || 'Kasir Pondok'}</div>
+              </div>
+            </div>
+            <div class="row-right">
+              <div style="font-size:13.5px; font-weight:800; color:${isSetor ? 'var(--green-mid)' : 'var(--danger)'};">${isSetor ? '+' : '-'}${formatRupiah(nominal)}</div>
+              <div class="row-sub">Saldo: ${formatRupiah(saldoAkhir)}</div>
+            </div>
+          </div>
+        `;
+      };
+
+      el.innerHTML = filtered.length ? filtered.map(mapRow).join('') : '<p class="row-sub">Belum ada riwayat transaksi.</p>';
+      recentEl.innerHTML = allList.length ? allList.slice(0, 3).map(mapRow).join('') : '<p class="row-sub">Belum ada riwayat transaksi untuk santri ini.</p>';
+    }
+
+    async function refreshFromSupabase() {
+      if (!stored?.nis) return;
+      const btn = document.getElementById('waliStatusKartu');
+      btn.disabled = true;
+      btn.textContent = 'MEMUAT...';
+      try {
+        const [santriRes, trxRes] = await Promise.all([
+          fetchSantriView(stored.nis),
+          supabase.from('riwayat_transaksi').select('*').eq('id_sipecil', stored.nis).order('waktu_transaksi', { ascending: false }).limit(50)
+        ]);
+        if (santriRes.ok && santriRes.data.length) {
+          waliState.santri = santriRes.data[0];
+          waliState.riwayat = trxRes.data || [];
+          renderDashboard();
+        }
+      } catch (err) {
+        showAlert('statusAlert', err.message || 'Gagal sinkronisasi Supabase.', 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'REFRESH';
+      }
+    }
+
+    document.getElementById('waliStatusKartu').addEventListener('click', refreshFromSupabase);
+
+    // Ubah Limit Harian
+    function openLimitModal() {
       const s = waliState.santri || {};
       const limitVal = Number(s.limit_harian || 0);
       hideAlert('limitAlert');
-      document.getElementById('modalLimitCurrent').textContent = limitVal === 0 ? 'Unlimited' : formatRp(limitVal);
+      document.getElementById('modalLimitCurrent').textContent = formatLimitLabel(limitVal);
       document.getElementById('inputLimitBaru').value = limitVal;
       openModal('modalLimit');
     }
-
-    document.getElementById('btnQuickLimit').addEventListener('click', openUbahLimitModal);
-    document.getElementById('btnStatLimit').addEventListener('click', openUbahLimitModal);
-
-    document.querySelectorAll('.limit-chip').forEach(ch => {
-      ch.addEventListener('click', () => {
-        document.getElementById('inputLimitBaru').value = ch.dataset.limit;
-      });
-    });
+    document.getElementById('btnQuickLimit').addEventListener('click', openLimitModal);
+    document.getElementById('btnStatLimit').addEventListener('click', openLimitModal);
+    document.querySelectorAll('.limit-chip').forEach(c => c.addEventListener('click', () => {
+      document.getElementById('inputLimitBaru').value = c.dataset.limit;
+    }));
 
     document.getElementById('formUbahLimit').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!currentSession) return;
-      hideAlert('limitAlert');
+      if (!stored?.nis) return;
+      const limitBaru = Math.max(0, Number(document.getElementById('inputLimitBaru').value || 0));
+      const saldo = Number(waliState.santri?.total_saldo || 0);
+      const sisaBaru = limitBaru <= 0 ? saldo : Math.min(saldo, limitBaru);
 
-      const limitBaru = Number(document.getElementById('inputLimitBaru').value);
-      if (isNaN(limitBaru) || limitBaru < 0) {
-        showAlert('limitAlert', 'Masukkan nominal limit harian yang valid.', 'err');
+      const { error } = await supabase
+        .from('data_santri')
+        .update({ limit_harian: limitBaru, sisa_limit: sisaBaru, tanggal_limit: new Date().toISOString().slice(0, 10) })
+        .eq('id_sipecil', stored.nis);
+
+      if (error) {
+        showAlert('limitAlert', error.message, 'err');
         return;
       }
-
-      const btn = document.getElementById('btnSimpanLimit');
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
-
-      try {
-        const res = await fetch(SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'updateLimitHarian',
-            nis: currentSession.nis,
-            token: currentSession.token,
-            pin: currentSession.pin,
-            limit_harian: limitBaru
-          })
-        });
-        const json = await res.json();
-        if (!json || !json.ok) {
-          throw new Error((json && json.message) || 'Gagal memperbarui limit harian.');
-        }
-
-        showAlert('limitAlert', json.message || 'Limit harian anak berhasil diperbarui!', 'ok');
-        await fetchWaliAccount();
-        setTimeout(() => closeModal('modalLimit'), 900);
-      } catch (err) {
-        showAlert('limitAlert', err.message, 'err');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan Limit';
-      }
+      showAlert('limitAlert', 'Limit harian berhasil diperbarui.', 'ok');
+      await refreshFromSupabase();
+      setTimeout(() => closeModal('modalLimit'), 700);
     });
 
-    // ================= UBAH PIN ANAK =================
+    // Ubah PIN
     document.getElementById('btnQuickPin').addEventListener('click', () => {
       hideAlert('pinAlert');
       document.getElementById('formUbahPin').reset();
@@ -1376,291 +645,39 @@
 
     document.getElementById('formUbahPin').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!currentSession) return;
-      hideAlert('pinAlert');
+      if (!stored?.nis) return;
+      const lama = document.getElementById('inputPinLama').value.trim();
+      const baru = document.getElementById('inputPinBaru').value.trim();
+      const konf = document.getElementById('inputPinKonfirmasi').value.trim();
+      if (baru !== konf) return showAlert('pinAlert', 'Konfirmasi PIN baru tidak cocok.', 'err');
 
-      const pinLama = document.getElementById('inputPinLama').value.trim();
-      const pinBaru = document.getElementById('inputPinBaru').value.trim();
-      const pinKonf = document.getElementById('inputPinKonfirmasi').value.trim();
+      const { data: row, error: errRead } = await supabase.from('data_santri').select('pin').eq('id_sipecil', stored.nis).maybeSingle();
+      if (errRead || !row || String(row.pin) !== lama) return showAlert('pinAlert', 'PIN lama tidak sesuai.', 'err');
 
-      if (!pinLama) {
-        showAlert('pinAlert', 'PIN lama wajib diisi.', 'err');
-        return;
-      }
-      if (!/^\d{4}$/.test(pinBaru)) {
-        showAlert('pinAlert', 'PIN baru harus tepat 4 digit angka (tidak boleh lebih atau kurang).', 'err');
-        return;
-      }
-      if (pinBaru !== pinKonf) {
-        showAlert('pinAlert', 'Konfirmasi PIN baru tidak cocok.', 'err');
-        return;
-      }
+      const { error } = await supabase.from('data_santri').update({ pin: baru }).eq('id_sipecil', stored.nis);
+      if (error) return showAlert('pinAlert', error.message, 'err');
 
-      const btn = document.getElementById('btnSimpanPin');
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan PIN...';
-
-      try {
-        const res = await fetch(SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'updatePinSantri',
-            nis: currentSession.nis,
-            pin_lama: pinLama,
-            pin_baru: pinBaru
-          })
-        });
-        const json = await res.json();
-        if (!json || !json.ok) {
-          throw new Error((json && json.message) || 'Gagal memperbarui PIN.');
-        }
-
-        if (json.session_token) {
-          currentSession.token = json.session_token;
-          delete currentSession.pin;
-        } else {
-          currentSession.pin = pinBaru;
-        }
-        saveWaliSession(waliState);
-
-        showAlert('pinAlert', json.message || 'PIN santri berhasil diubah!', 'ok');
-        await fetchWaliAccount();
-        setTimeout(() => closeModal('modalPin'), 900);
-      } catch (err) {
-        showAlert('pinAlert', err.message, 'err');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-shield-halved"></i> Simpan PIN Baru';
-      }
+      showAlert('pinAlert', 'PIN berhasil diubah.', 'ok');
+      setTimeout(() => closeModal('modalPin'), 700);
     });
 
-    // ================= BANTUAN PENGURUS (WHATSAPP) =================
+    // Bantuan WA
     document.getElementById('btnQuickBantuan').addEventListener('click', () => {
-      const s = waliState.santri || currentSession || {};
-      const msg = [
-        `Assalamu'alaikum Ustadz / Pengurus PPS. NU Raden Keunyeup,`,
-        `Saya wali santri dari:`,
-        `• Nama Santri: ${s.nama || '-'}`,
-        `• ID SiPecil: ${s.nis || '-'}`,
-        `• Kelas: ${s.kelas_sekolah || s.kelas || '-'}`,
-        `Ingin meminta bantuan terkait layanan Portal Wali Santri. Terima kasih.`
-      ].join('\n');
-
+      const s = waliState.santri || {};
+      const msg = `Assalamu'alaikum Pengurus, wali santri ${s.nama_lengkap || '-'} (${stored?.nis || '-'}) butuh bantuan Portal Wali SiPecil.`;
       window.open(`https://wa.me/${PENGURUS_WA_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     });
 
-    // ================= SINKRONISASI KETIKA TOMBOL REFRESH DIKETUK =================
-    async function syncDataNow() {
-      if (!currentSession) return;
-      const statusBtn = document.getElementById('waliStatusKartu');
-      statusBtn.disabled = true;
-      statusBtn.textContent = 'MEMUAT...';
-      try {
-        await fetchWaliAccount();
-      } catch (err) {
-        showAlert('statusAlert', err.message || 'Gagal memperbarui data santri.', 'err');
-      } finally {
-        statusBtn.disabled = false;
-        statusBtn.textContent = 'REFRESH';
-      }
-    }
-
-    document.getElementById('waliStatusKartu').addEventListener('click', syncDataNow);
-
-    // Tombol Keluar di halaman Profile -> kembali ke login.html
+    // Keluar
     document.getElementById('btnLogoutWali').addEventListener('click', () => {
       localStorage.removeItem(WALI_SESSION_KEY);
       sessionStorage.removeItem(WALI_SESSION_KEY);
-      redirectToLogin();
+      clearWaliSession();
+      window.location.replace('login.html');
     });
 
-    function applyPhotoToElement(imgEl, initEl, rawUrl, initials) {
-      initEl.textContent = initials || 'SN';
-      const normFoto = normalizePhotoUrl(rawUrl);
-      if (normFoto) {
-        imgEl.onload = () => {
-          imgEl.classList.remove('hidden');
-          initEl.classList.add('hidden');
-        };
-        imgEl.onerror = () => {
-          imgEl.classList.add('hidden');
-          initEl.classList.remove('hidden');
-        };
-        imgEl.src = normFoto;
-      } else {
-        imgEl.classList.add('hidden');
-        initEl.classList.remove('hidden');
-      }
-    }
-
-    function renderWaliDashboard() {
-      const s = waliState.santri;
-      if (!s) return;
-
-      const initials = (s.nama || 'SN')
-        .split(' ')
-        .slice(0, 2)
-        .map(w => w[0] || '')
-        .join('')
-        .toUpperCase();
-
-      applyPhotoToElement(
-        document.getElementById('waliFoto'),
-        document.getElementById('waliInisial'),
-        s.foto_url,
-        initials
-      );
-      applyPhotoToElement(
-        document.getElementById('profFoto'),
-        document.getElementById('profInisial'),
-        s.foto_url,
-        initials
-      );
-
-      document.getElementById('waliNamaSantri').textContent = s.nama || '-';
-      document.getElementById('waliCardNamaSantri').textContent = s.nama || '-';
-      document.getElementById('waliSaldo').textContent = formatRp(s.saldo);
-
-      const isLimitUnlimited = Number(s.limit_harian || 0) === 0;
-      document.getElementById('waliLimitHarian').textContent = isLimitUnlimited ? 'Unlimited' : formatRp(s.limit_harian);
-      document.getElementById('waliSisaLimit').textContent = isLimitUnlimited ? 'Unlimited' : formatRp(s.sisa_limit);
-
-      document.getElementById('profStatusBadge').textContent = s.status || 'AKTIF';
-      document.getElementById('profNamaHeader').textContent = s.nama || '-';
-      document.getElementById('profNisHeader').textContent = `ID SiPecil: ${s.nis || '-'}`;
-      document.getElementById('profLimitHarian').textContent = isLimitUnlimited ? 'Unlimited' : formatRp(s.limit_harian);
-      document.getElementById('profKelas').textContent = s.kelas_sekolah || s.kelas || '-';
-      document.getElementById('profNamaAyah').textContent = s.nama_ayah || '-';
-      document.getElementById('profNamaIbu').textContent = s.nama_ibu || '-';
-      document.getElementById('profNoHp').textContent = s.no_hp_ortu || '-';
-      document.getElementById('profAlamat').textContent = s.alamat || '-';
-
-      renderMutasiList();
-    }
-
-    function renderMutasiList() {
-      const el = document.getElementById('listMutasiWali');
-      const recentEl = document.getElementById('listAktivitasTerbaru');
-
-      // Sembunyikan transaksi Kas / Syahriah dari riwayat Sangu Pecil
-      const allList = (waliState.riwayat || []).filter(t => {
-        const j = String(t.jenis || '').toUpperCase();
-        return !j.includes('KAS') && !j.includes('SYAHRIAH');
-      });
-
-      const filteredList = allList.filter(t => {
-        const j = String(t.jenis || '').toUpperCase();
-        const isSetor = j.includes('SETOR') || j.includes('TOPUP');
-        const isTarik = j.includes('TARIK') || j.includes('JAJAN');
-
-        if (riwayatFilter === 'TOPUP') return isSetor;
-        if (riwayatFilter === 'TARIK') return isTarik;
-        return true;
-      });
-
-      document.getElementById('countMutasi').textContent = `${filteredList.length} Transaksi`;
-
-      const mapRow = (t) => {
-        const j = String(t.jenis || '').toUpperCase();
-        const isSetor = j.includes('SETOR') || j.includes('TOPUP');
-        const isTarik = !isSetor;
-
-        const badgeClass = isSetor ? 'in' : 'out';
-        const iconClass = isSetor ? 'fa-arrow-down' : 'fa-arrow-up';
-        const amountColor = isSetor ? 'var(--green-mid)' : 'var(--danger)';
-        const prefixSign = isSetor ? '+' : '-';
-
-        const judul = isSetor
-          ? 'Setor Tunai'
-          : isTarik
-            ? 'Tarik Tunai'
-            : (t.jenis || 'Transaksi');
-
-        return `
-          <div class="list-row">
-            <div class="row-left">
-              <span class="tx-badge ${badgeClass}">
-                <i class="fa-solid ${iconClass}"></i>
-              </span>
-              <div>
-                <div class="row-title">${judul}</div>
-                <div class="row-sub">${t.waktu || '-'} • ${t.petugas || 'Kasir Pondok'}</div>
-              </div>
-            </div>
-            <div class="row-right">
-              <div style="font-size:13.5px; font-weight:800; color:${amountColor};">
-                ${prefixSign}${formatRp(t.nominal)}
-              </div>
-              <div class="row-sub">Saldo: ${formatRp(t.saldo_akhir)}</div>
-            </div>
-          </div>
-        `;
-      };
-
-      el.innerHTML = filteredList.length
-        ? filteredList.map(mapRow).join('')
-        : '<p class="row-sub">Belum ada riwayat transaksi.</p>';
-
-      recentEl.innerHTML = allList.length
-        ? allList.slice(0, 3).map(mapRow).join('')
-        : '<p class="row-sub">Belum ada riwayat transaksi untuk santri ini.</p>';
-    }
-
-    async function fetchWaliAccount() {
-      if (!currentSession) return;
-      hideAlert('statusAlert');
-      const authParam = currentSession.token
-        ? `token=${encodeURIComponent(currentSession.token)}`
-        : `pin=${encodeURIComponent(currentSession.pin)}`;
-      const res = await fetch(`${SCRIPT_URL}?action=getWaliData&nis=${encodeURIComponent(currentSession.nis)}&${authParam}&_t=${Date.now()}`);
-      const json = await res.json();
-
-      if (!json || !json.ok) {
-        localStorage.removeItem(WALI_SESSION_KEY);
-        sessionStorage.removeItem(WALI_SESSION_KEY);
-        redirectToLogin();
-        return;
-      }
-
-      if (json.session_token) {
-        currentSession.token = json.session_token;
-        delete currentSession.pin;
-      }
-
-      waliState = {
-        santri: json.santri,
-        riwayat: Array.isArray(json.riwayat) ? json.riwayat : []
-      };
-
-      saveWaliSession(waliState);
-      renderWaliDashboard();
-    }
-
-    (async function initWaliDashboard() {
-      if (!currentSession) return;
-
-      try {
-        const rawLocal = localStorage.getItem(WALI_SESSION_KEY);
-        const rawSess = sessionStorage.getItem(WALI_SESSION_KEY);
-        const raw = JSON.parse((rawLocal || rawSess) || 'null');
-        if (raw && raw.cachedData && raw.cachedData.santri) {
-          waliState = {
-            santri: raw.cachedData.santri,
-            riwayat: Array.isArray(raw.cachedData.riwayat) ? raw.cachedData.riwayat : []
-          };
-          renderWaliDashboard();
-        }
-      } catch (_) {}
-
-      try {
-        await fetchWaliAccount();
-      } catch (err) {
-        if (!waliState.santri) {
-          showAlert('statusAlert', err.message || 'Gagal memuat data santri.', 'err');
-        }
-      }
-    })();
+    renderDashboard();
+    refreshFromSupabase();
   </script>
 </body>
 </html>
