@@ -14,7 +14,7 @@
     (function enforceKasirEntryGate() {
       const SANTRI_SESSION_KEY = 'sangu_pecil_transaksi_santri_v1';
       const ref = String(document.referrer || '').toLowerCase();
-      const fromKasirPage = ref.includes('kasir.html') || ref.includes('/kasir');
+      const fromKasirPage = ref.includes('kasir') || ref.includes('/kasir');
 
       let hasStoredSession = false;
       try {
@@ -444,10 +444,10 @@
 
   <script type="module">
     import {
-      supabase,
       fetchSantriView,
+      fetchRiwayatTransaksiSupabase,
       prosesTransaksiKasirSupabase,
-      ajukanTopupSupabase,
+      setorTunaiKasirSupabase,
       formatRupiah,
       parseRupiah,
       formatTanggalWib
@@ -639,15 +639,11 @@
     }
 
     async function fetchSantriAndRiwayat(idSipecil) {
-      if (!idSipecil) return;
+      const cleanId = String(idSipecil || '').trim().toUpperCase();
+      if (!cleanId) return;
       const [santriRes, trxRes] = await Promise.all([
-        fetchSantriView(idSipecil),
-        supabase
-          .from('riwayat_transaksi')
-          .select('*')
-          .eq('id_sipecil', idSipecil)
-          .order('waktu_transaksi', { ascending: false })
-          .limit(40)
+        fetchSantriView(cleanId),
+        fetchRiwayatTransaksiSupabase(cleanId, 40)
       ]);
 
       if (santriRes.ok && santriRes.data.length) {
@@ -656,7 +652,7 @@
         renderSantriBox(selectedSantri);
       }
 
-      if (!trxRes.error) {
+      if (trxRes.ok) {
         riwayatData = (trxRes.data || []).map(t => ({
           id_trx: t.id_trx,
           waktu: t.waktu_transaksi,
@@ -664,7 +660,7 @@
           nis: t.id_sipecil,
           nama: t.nama || selectedSantri?.nama || '-',
           jenis: t.jenis_transaksi || t.jenis || 'TRANSAKSI',
-          nominal: parseRupiah(t.nominal),
+          nominal: parseRupiah(t.nominal_transaksi ?? t.nominal),
           metode_pembayaran: t.metode_pembayaran || '',
           keterangan: t.keterangan || '',
           saldo_akhir: parseRupiah(t.saldo_akhir),
@@ -834,12 +830,11 @@
 
       let res;
       if (ctx.isSetor) {
-        res = await ajukanTopupSupabase({
+        res = await setorTunaiKasirSupabase({
           id_sipecil: selectedSantri.id_sipecil,
-          nama: selectedSantri.nama,
           nominal: ctx.nominalInput,
-          metode: 'Setor Tunai Kasir',
-          keterangan: ctx.petugas
+          petugas: ctx.petugas,
+          keterangan: `Setor tunai langsung di kasir (${ctx.petugas})`
         });
       } else {
         res = await prosesTransaksiKasirSupabase({
@@ -867,7 +862,7 @@
 
       openSuccessModal(
         ctx.isSetor
-          ? `Pengajuan <strong>Setor Tunai</strong> sebesar <strong>${formatRupiah(ctx.nominalInput)}</strong> berhasil dikirim (${res.id_topup || ''}).`
+          ? `Setor tunai sebesar <strong>${formatRupiah(ctx.nominalInput)}</strong> berhasil! Saldo langsung bertambah.`
           : `Transaksi <strong>${ctx.jenisLabel}</strong> sebesar <strong>${formatRupiah(ctx.nominalInput)}</strong> berhasil!`
       );
       return { ok: true };
