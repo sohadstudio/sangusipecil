@@ -44,6 +44,8 @@
       --danger-soft: #fef2f2;
       --blue: #2563eb;
       --blue-soft: #eff6ff;
+      --purple: #7c3aed;
+      --purple-soft: #f3e8ff;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -122,13 +124,18 @@
     .hero-avatar-square img { width: 100%; height: 100%; object-fit: cover; }
 
     .hero-stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .hero-stats-grid.has-tagihan { grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .hero-stat-box {
       background: rgba(6, 48, 32, 0.76); border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 10px; padding: 11px 8px; text-align: center; color: #ffffff; cursor: pointer;
+      border-radius: 10px; padding: 11px 6px; text-align: center; color: #ffffff; cursor: pointer;
     }
-    .stat-title { display: block; font-size: 11px; color: rgba(255,255,255,0.9); margin-bottom: 3px; }
-    .stat-val { display: block; font-size: 14.5px; font-weight: 800; margin-bottom: 3px; }
-    .stat-sub { display: block; font-size: 9.5px; color: rgba(255,255,255,0.78); }
+    .hero-stat-box.tagihan-alert {
+      background: rgba(91, 33, 182, 0.58);
+      border-color: rgba(221, 214, 254, 0.45);
+    }
+    .stat-title { display: block; font-size: 10.5px; color: rgba(255,255,255,0.9); margin-bottom: 3px; line-height: 1.2; }
+    .stat-val { display: block; font-size: 13.5px; font-weight: 800; margin-bottom: 3px; line-height: 1.2; }
+    .stat-sub { display: block; font-size: 9px; color: rgba(255,255,255,0.78); line-height: 1.2; }
 
     .section-card {
       background: var(--card); border: 1px solid #edf0f4; border-radius: 18px;
@@ -158,6 +165,7 @@
     .tx-badge.in { background: var(--green-soft); color: var(--green-dark); }
     .tx-badge.out { background: var(--danger-soft); color: var(--danger); }
     .tx-badge.lain { background: var(--blue-soft); color: var(--blue); }
+    .tx-badge.admin { background: var(--purple-soft); color: var(--purple); }
     .row-title { font-size: 13px; font-weight: 700; color: var(--ink); }
     .row-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; word-break: break-word; }
     .row-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
@@ -176,9 +184,23 @@
     .trx-kind-badge.in { background: #dcfce7; color: #166534; }
     .trx-kind-badge.out { background: #fee2e2; color: #991b1b; }
     .trx-kind-badge.lain { background: #dbeafe; color: #1e40af; }
+    .trx-kind-badge.admin { background: #ede9fe; color: #6d28d9; }
 
     .status-mini { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #fef3c7; color: #92400e; vertical-align: middle; }
     .status-mini.ok { background: #dcfce7; color: #166534; }
+
+    .tagihan-item-card {
+      border: 1px solid #e9d5ff; background: #faf5ff; border-radius: 14px;
+      padding: 13px 14px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .tagihan-item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .tagihan-item-title { font-size: 13px; font-weight: 800; color: var(--ink); }
+    .tagihan-status-badge {
+      font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: #fef3c7; color: #92400e; text-transform: uppercase;
+    }
+    .tagihan-item-meta { font-size: 11.5px; color: var(--muted); }
+    .tagihan-item-nominal { font-size: 14.5px; font-weight: 800; color: #6d28d9; }
 
     .profile-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 10px 0 18px; border-bottom: 1px solid #f1f5f9; margin-bottom: 14px; }
     .profile-avatar-lg { width: 84px; height: 84px; border-radius: 999px; background: var(--green-soft); border: 2.5px solid var(--green-main); color: var(--green-dark); display: grid; place-items: center; font-size: 26px; font-weight: 800; overflow: hidden; margin-bottom: 10px; }
@@ -195,7 +217,7 @@
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; overflow-y: auto; }
     .modal-card { width: 100%; max-width: 440px; background: #ffffff; border-radius: 20px; padding: 20px 18px; margin: auto; }
     .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-    .modal-title { font-size: 15.5px; font-weight: 800; }
+    .modal-title { font-size: 15.5px; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; }
     .modal-close { width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--line); background: #f9fafb; cursor: pointer; }
     .modal-info-pill { background: var(--green-soft); border: 1px solid var(--green-border); color: var(--green-dark); border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 600; margin-bottom: 14px; }
     .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
@@ -273,7 +295,7 @@
           </div>
         </div>
 
-        <div class="hero-stats-grid">
+        <div id="heroStatsGrid" class="hero-stats-grid">
           <button type="button" class="hero-stat-box" id="btnStatLimit">
             <span class="stat-title">Limit Harian:</span>
             <span id="waliLimitHarian" class="stat-val">Unlimited</span>
@@ -284,6 +306,12 @@
             <span class="stat-title">Sisa Limit:</span>
             <span id="waliSisaLimit" class="stat-val">Rp 0</span>
             <span class="stat-sub">Cek Pengeluaran anak</span>
+          </button>
+
+          <button type="button" class="hero-stat-box tagihan-alert hidden" id="btnStatTagihanAdmin">
+            <span class="stat-title">Tagihan Admin:</span>
+            <span id="waliTagihanAdminVal" class="stat-val">Rp 10.000</span>
+            <span class="stat-sub">Klik lihat tagihan</span>
           </button>
         </div>
       </div>
@@ -364,6 +392,17 @@
       </div>
     </nav>
   </main>
+
+  <div id="modalTagihanAdmin" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title"><i class="fa-solid fa-calendar-check" style="color:var(--purple);"></i> Daftar Tagihan Administrasi</span>
+        <button type="button" class="modal-close" data-close-modal="modalTagihanAdmin"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="daftarTagihanAdminBody" style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;"></div>
+      <button type="button" class="btn-primary" data-close-modal="modalTagihanAdmin">Tutup</button>
+    </div>
+  </div>
 
   <div id="modalLimit" class="modal-backdrop hidden">
     <div class="modal-card">
@@ -447,6 +486,7 @@
     const WALI_SESSION_KEY = 'atm_santri_wali_session_v1';
     const WALI_CACHE_KEY = 'sangu_wali_cache_v1';
     const PENGURUS_WA_NUMBER = '6283188447687';
+    const ADMIN_BULANAN_NOMINAL = 10000;
 
     function getStoredWali() {
       const raw = localStorage.getItem(WALI_SESSION_KEY) || sessionStorage.getItem(WALI_SESSION_KEY) || localStorage.getItem(WALI_CACHE_KEY);
@@ -463,6 +503,31 @@
     const stored = getStoredWali();
     if (!stored && window.location.protocol !== 'blob:' && window.location.protocol !== 'data:') {
       window.location.replace('login.html');
+    }
+
+    function getPeriodeBulanWib(rawDate = new Date()) {
+      const d = rawDate ? new Date(rawDate) : new Date();
+      if (isNaN(d.getTime())) return { key: '', label: '' };
+      const parts = new Intl.DateTimeFormat('id-ID', {
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'Asia/Jakarta'
+      }).formatToParts(d);
+      const month = parts.find(p => p.type === 'month')?.value || '';
+      const year = parts.find(p => p.type === 'year')?.value || '';
+      const label = `${month} ${year}`.trim();
+      const key = new Intl.DateTimeFormat('en-CA', {
+        year: 'numeric',
+        month: '2-digit',
+        timeZone: 'Asia/Jakarta'
+      }).format(d);
+      return { key, label };
+    }
+
+    function isAdminBulananItem(trx) {
+      const ket = String(trx?.keterangan || '').toLowerCase();
+      const jenis = String(trx?.jenis || trx?.jenisLabel || '').toLowerCase();
+      return ket.includes('biaya administrasi bulan') || ket.includes('admin bulanan') || jenis.includes('admin bulanan');
     }
 
     function isSetorType(jenis) { return String(jenis || '').toUpperCase().includes('SETOR') || String(jenis || '').toUpperCase().includes('TOPUP'); }
@@ -512,17 +577,20 @@
         const metode = String(t.metode_pembayaran || '').trim();
         const isCash = isLainnya && metode.toUpperCase() === 'CASH';
         const waktuRaw = t.waktu_transaksi || t.waktu || '';
+        const keterangan = String(t.keterangan || '').trim();
+        const isAdmin = isLainnya && isAdminBulananItem({ jenis: jenisRaw, keterangan });
         return {
           id,
           source: 'TRX',
           isSetor,
           isLainnya,
+          isAdmin,
           isCash,
           jenis: jenisRaw,
-          jenisLabel: formatJenisDisplay(jenisRaw),
+          jenisLabel: isAdmin ? 'ADMIN BULANAN' : formatJenisDisplay(jenisRaw),
           nominal: Number(t.nominal_transaksi ?? t.nominal ?? 0),
           metode_pembayaran: metode,
-          keterangan: String(t.keterangan || '').trim(),
+          keterangan,
           saldoAkhir: t.saldo_akhir !== undefined && t.saldo_akhir !== null ? Number(t.saldo_akhir) : null,
           petugas: t.petugas || 'Kasir Pondok',
           status: '',
@@ -545,6 +613,7 @@
             source: 'TOPUP',
             isSetor: true,
             isLainnya: false,
+            isAdmin: false,
             isCash: false,
             jenis: jenisLabel,
             jenisLabel,
@@ -560,6 +629,25 @@
         });
 
       return [...mappedTrx, ...mappedTopup].sort((a, b) => b.ts - a.ts);
+    }
+
+    function getTagihanAdministrasiList(rows = []) {
+      const { key: currentKey, label: currentLabel } = getPeriodeBulanWib(new Date());
+      if (!currentKey) return [];
+      const sudahBayar = (rows || []).some((t) => {
+        if (!isAdminBulananItem(t)) return false;
+        return getPeriodeBulanWib(t.waktu).key === currentKey;
+      });
+      if (sudahBayar) return [];
+      return [
+        {
+          periode: currentLabel,
+          judul: `Biaya Administrasi Bulan ${currentLabel}`,
+          nominal: ADMIN_BULANAN_NOMINAL,
+          status: 'Belum Dibayar',
+          catatan: 'Pembayaran dapat dilakukan di Kasir / Loket SiPecil (Potong Saldo atau Cash).'
+        }
+      ];
     }
 
     let riwayatFilter = 'ALL';
@@ -599,6 +687,46 @@
       renderMutasiList();
     }
     document.querySelectorAll('.filter-pill').forEach(p => p.addEventListener('click', () => setRiwayatFilter(p.dataset.riwayatFilter)));
+
+    function renderTagihanAdminHero() {
+      const tagihanList = getTagihanAdministrasiList(waliState.riwayat);
+      const gridEl = document.getElementById('heroStatsGrid');
+      const boxEl = document.getElementById('btnStatTagihanAdmin');
+      const valEl = document.getElementById('waliTagihanAdminVal');
+
+      if (!tagihanList.length) {
+        boxEl.classList.add('hidden');
+        gridEl.classList.remove('has-tagihan');
+        return;
+      }
+
+      const total = tagihanList.reduce((sum, item) => sum + Number(item.nominal || 0), 0);
+      valEl.textContent = formatRupiah(total);
+      boxEl.classList.remove('hidden');
+      gridEl.classList.add('has-tagihan');
+    }
+
+    function openTagihanAdminModal() {
+      const tagihanList = getTagihanAdministrasiList(waliState.riwayat);
+      const bodyEl = document.getElementById('daftarTagihanAdminBody');
+      if (!tagihanList.length) {
+        bodyEl.innerHTML = '<div class="modal-info-pill">Tidak ada tagihan administrasi untuk bulan ini.</div>';
+      } else {
+        bodyEl.innerHTML = tagihanList.map(item => `
+          <div class="tagihan-item-card">
+            <div class="tagihan-item-top">
+              <div class="tagihan-item-title">${item.judul}</div>
+              <span class="tagihan-status-badge">${item.status}</span>
+            </div>
+            <div class="tagihan-item-nominal">${formatRupiah(item.nominal)}</div>
+            <div class="tagihan-item-meta">${item.catatan}</div>
+          </div>
+        `).join('');
+      }
+      openModal('modalTagihanAdmin');
+    }
+
+    document.getElementById('btnStatTagihanAdmin').addEventListener('click', openTagihanAdminModal);
 
     function openStrukModal(t) {
       const s = waliState.santri || {};
@@ -714,6 +842,7 @@
       document.getElementById('profNoHp').textContent = s.no_hp_wali || '-';
       document.getElementById('profAlamat').textContent = s.alamat_lengkap || '-';
 
+      renderTagihanAdminHero();
       renderMutasiList();
     }
 
@@ -732,8 +861,8 @@
       document.getElementById('countMutasi').textContent = `${filtered.length} Transaksi`;
 
       const mapRow = (t, idx) => {
-        const badgeClass = t.isLainnya ? 'lain' : (t.isSetor ? 'in' : 'out');
-        const iconClass = t.isLainnya ? 'fa-money-bill-wave' : (t.isSetor ? 'fa-circle-chevron-down' : 'fa-circle-chevron-up');
+        const badgeClass = t.isAdmin ? 'admin' : (t.isLainnya ? 'lain' : (t.isSetor ? 'in' : 'out'));
+        const iconClass = t.isAdmin ? 'fa-calendar-check' : (t.isLainnya ? 'fa-money-bill-wave' : (t.isSetor ? 'fa-circle-chevron-down' : 'fa-circle-chevron-up'));
         const tanda = t.isCash ? '' : (t.isSetor ? '+' : '-');
         const statusHtml = t.status
           ? `<span class="status-mini ${t.status === 'DISETUJUI' || t.status === 'BERHASIL' ? 'ok' : ''}">${t.status}</span>`
@@ -741,7 +870,7 @@
         const ketHtml = (t.isLainnya && t.keterangan)
           ? `<div class="row-sub"><em style="font-style:italic;">Keterangan:</em> (${t.keterangan})</div>`
           : '';
-        const kindBadge = t.isLainnya ? 'BAYAR LAINNYA' : t.jenisLabel;
+        const kindBadge = t.isAdmin ? 'ADMIN BULANAN' : (t.isLainnya ? 'BAYAR LAINNYA' : t.jenisLabel);
 
         return `
           <div class="list-row">
