@@ -1131,14 +1131,18 @@
           const id = String(s.id_sipecil || '').trim().toUpperCase();
           const det = detailMap.get(id) || {};
           const rpcRow = rpcPinMap.get(id) || {};
+          const limitHarian = parseRupiah(s.limit_harian ?? rpcRow.limit_harian ?? det.limit_harian);
+          const saldo = parseRupiah(s.total_saldo ?? rpcRow.total_saldo ?? det.total_saldo ?? s.saldo);
+          const rawSisaLimit = parseRupiah(s.sisa_limit ?? rpcRow.sisa_limit ?? det.sisa_limit ?? saldo);
+          const sisaLimit = limitHarian > 0 ? Math.min(rawSisaLimit, limitHarian) : saldo;
           return {
             id_sipecil: id,
             nama: s.nama_lengkap || rpcRow.nama_lengkap || det.nama_lengkap || s.nama || '-',
             kelas: s.kelas_sekolah || rpcRow.kelas_sekolah || det.kelas_sekolah || s.kelas || '',
             pin: String(rpcRow.pin ?? det.pin ?? s.pin ?? s.pin_santri ?? '-').trim() || '-',
-            limit_harian: parseRupiah(s.limit_harian ?? rpcRow.limit_harian ?? det.limit_harian),
-            sisa_limit: parseRupiah(s.sisa_limit ?? rpcRow.sisa_limit ?? s.total_saldo ?? det.total_saldo ?? s.saldo),
-            saldo: parseRupiah(s.total_saldo ?? rpcRow.total_saldo ?? det.total_saldo ?? s.saldo),
+            limit_harian: limitHarian,
+            sisa_limit: sisaLimit,
+            saldo: saldo,
             status: rpcRow.status || det.status || s.status || 'AKTIF',
             nama_ayah: det.nama_ayah ?? s.nama_ayah ?? '',
             nama_ibu: det.nama_ibu ?? s.nama_ibu ?? '',
