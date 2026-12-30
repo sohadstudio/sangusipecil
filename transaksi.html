@@ -1,1 +1,1217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#146c49" />
+  <title>Transaksi — Sangu SiPecil</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500;600;700;800&family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script>
+    (function enforceKasirEntryGate() {
+      const SANTRI_SESSION_KEY = 'sangu_pecil_transaksi_santri_v1';
+      const ref = String(document.referrer || '').toLowerCase();
+      const fromKasirPage = ref.includes('kasir') || ref.includes('/kasir');
 
+      let hasStoredSession = false;
+      try {
+        const raw = sessionStorage.getItem(SANTRI_SESSION_KEY) || localStorage.getItem(SANTRI_SESSION_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && (parsed.id_sipecil || parsed.nis || parsed.santri?.id_sipecil || parsed.santri?.nis)) {
+            hasStoredSession = true;
+          }
+        }
+      } catch (_) {}
+
+      const hasQueryNis = new URLSearchParams(window.location.search).get('nis');
+      if (!fromKasirPage && !hasStoredSession && !hasQueryNis) {
+        if (window.location.protocol !== 'blob:' && window.location.protocol !== 'data:') {
+          window.location.replace('kasir.html');
+        }
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      --green-header: #18724f;
+      --green-dark: #0b4630;
+      --green-card: #116244;
+      --green-box: #0a462f;
+      --green-mid: #166549;
+      --green-main: #1b7a58;
+      --green-soft: #eaf6f1;
+      --green-border: #bfe5d5;
+      --ink: #111827;
+      --muted: #6b7280;
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --line: #e5e7eb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --purple: #7c3aed;
+      --purple-soft: #f3e8ff;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body, button, input, select, textarea { font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { background: var(--bg); color: var(--ink); min-height: 100vh; padding-bottom: 92px; -webkit-font-smoothing: antialiased; }
+    .hidden { display: none !important; }
+
+    .sticky-header-wrap { position: sticky; top: 0; z-index: 40; background: linear-gradient(180deg, #1b7854 0%, #146646 100%); box-shadow: 0 4px 14px rgba(11, 70, 48, 0.16); }
+    .top-header { width: 100%; max-width: 540px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top)) 16px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .header-brand-logo { height: 36px; width: auto; max-width: 160px; object-fit: contain; display: block; flex-shrink: 0; }
+    .header-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .header-status-pill { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 6px 13px; border-radius: 999px; background: #ffffff; border: 1px solid #d1fae5; color: #166549; font-size: 10.5px; font-weight: 800; letter-spacing: 0.35px; text-transform: uppercase; text-decoration: none; flex-shrink: 0; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
+    .header-status-pill.ghost { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.32); color: #ffffff; box-shadow: none; }
+    .header-status-pill.icon-only { width: 30px; height: 30px; padding: 0; font-size: 12px; }
+    .header-status-pill:disabled { opacity: 0.7; cursor: not-allowed; }
+
+    .kasir-container { max-width: 540px; margin: 0 auto; padding: 14px 16px 24px; }
+    .sapaan-bar { width: 100%; margin: 0 0 16px 0; padding: 2px 2px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .greet-text-wrap { min-width: 0; }
+    .greet-sub { font-size: 12.5px; color: var(--muted); font-weight: 500; margin-bottom: 2px; }
+    .greet-name { font-size: 19px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .status-pill-mini { padding: 4px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: #dcfce7; color: #166534; flex-shrink: 0; }
+    .status-pill-mini.blokir { background: var(--danger-soft); color: var(--danger); }
+
+    .hero-card {
+      position: relative; overflow: hidden;
+      background: radial-gradient(circle at 12% 18%, rgba(52, 211, 153, 0.2) 0%, transparent 45%), radial-gradient(circle at 88% 85%, rgba(6, 78, 59, 0.72) 0%, transparent 55%), linear-gradient(135deg, #167550 0%, #0d5036 58%, #083b27 100%);
+      color: #ffffff; border-radius: 16px; padding: 18px 16px 16px; box-shadow: 0 12px 26px rgba(17, 98, 68, 0.2); margin-bottom: 16px;
+    }
+    .hero-top, .hero-stats-grid { position: relative; z-index: 1; }
+    .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
+    .hero-left-info { flex: 1; min-width: 0; }
+    .hero-name-label { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 500; color: rgba(255, 255, 255, 0.88); margin-bottom: 3px; }
+    .hero-santri-name { font-size: clamp(20px, 5vw, 24px); font-weight: 800; letter-spacing: -0.02em; color: #ffffff; line-height: 1.2; margin-bottom: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hero-saldo-label { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 500; color: rgba(255, 255, 255, 0.88); margin-bottom: 3px; }
+    .hero-saldo-amount { font-size: clamp(22px, 5.5vw, 27px); font-weight: 800; letter-spacing: -0.02em; color: #ffffff; line-height: 1.15; }
+    .hero-avatar-square { width: 92px; height: 92px; border-radius: 12px; background: rgba(6, 48, 32, 0.86); border: 1.5px solid rgba(255, 255, 255, 0.14); color: #a7f3d0; display: grid; place-items: center; font-weight: 800; font-size: 24px; overflow: hidden; flex-shrink: 0; }
+    .hero-avatar-square img { width: 100%; height: 100%; object-fit: cover; }
+
+    .hero-stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .hero-stat-box { background: rgba(6, 48, 32, 0.76); backdrop-filter: blur(4px); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 11px 8px; text-align: center; color: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .stat-title { font-size: 11px; font-weight: 500; color: rgba(255, 255, 255, 0.9); margin-bottom: 3px; }
+    .stat-val { font-size: 14.5px; font-weight: 800; color: #ffffff; margin-bottom: 3px; }
+    .stat-sub { font-size: 9.5px; font-weight: 400; color: rgba(255, 255, 255, 0.78); line-height: 1.2; }
+
+    .section-card { background: var(--card); border: 1px solid #edf0f4; border-radius: 18px; padding: 18px 16px; box-shadow: 0 4px 18px rgba(17, 24, 39, 0.04); margin-bottom: 16px; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+    .section-title { font-size: 14.5px; font-weight: 800; color: var(--ink); display: inline-flex; align-items: center; gap: 7px; }
+    .section-link { border: none; background: transparent; color: var(--green-main); font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    .f-group { margin-bottom: 14px; }
+    .f-label { display: block; font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+    .f-input { width: 100%; padding: 11.5px 13px; border-radius: 13px; border: 1px solid #d1d5db; background: #f9fafb; font-size: 13.5px; color: var(--ink); outline: none; }
+    .f-input:focus { background: #ffffff; border-color: var(--green-main); box-shadow: 0 0 0 3px rgba(27, 122, 88, 0.14); }
+    .f-input.locked { background: #eef2f7; color: #334155; border-color: #cbd5e1; font-weight: 700; cursor: not-allowed; }
+    .f-input.locked:focus { box-shadow: none; border-color: #cbd5e1; }
+
+    .type-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .type-btn { padding: 10px 6px; border-radius: 12px; border: 1.5px solid var(--line); background: #ffffff; color: var(--ink); font-size: 11px; font-weight: 700; cursor: pointer; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 5px; }
+    .type-btn.active { background: var(--green-dark); color: #ffffff; border-color: var(--green-dark); }
+
+    .sub-type-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-top: 8px; }
+    .sub-type-btn { padding: 8.5px 10px; border-radius: 11px; border: 1.5px solid var(--line); background: #f9fafb; color: var(--ink); font-size: 11.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .sub-type-btn.active { background: var(--purple-soft); color: var(--purple); border-color: #c4b5fd; }
+
+    .method-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .method-btn { padding: 10px 10px; border-radius: 12px; border: 1.5px solid var(--line); background: #ffffff; color: var(--ink); font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+    .method-btn.active { background: var(--green-soft); color: var(--green-dark); border-color: var(--green-main); }
+
+    .btn-primary { width: 100%; padding: 12.5px 16px; border: none; border-radius: 13px; background: var(--green-main); color: #ffffff; font-size: 13.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+    .btn-primary:hover { background: var(--green-dark); }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .alert-box { padding: 10px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; margin-bottom: 12px; }
+    .alert-box.err { background: var(--danger-soft); color: var(--danger); border: 1px solid #fecaca; }
+    .alert-box.ok { background: var(--green-soft); color: var(--green-dark); border: 1px solid var(--green-border); }
+
+    .list-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid #f1f5f9; }
+    .list-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .row-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .tx-badge { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 14px; flex-shrink: 0; }
+    .tx-badge.in { background: var(--green-soft); color: var(--green-dark); }
+    .tx-badge.out { background: var(--danger-soft); color: var(--danger); }
+    .tx-badge.lain { background: var(--blue-soft); color: var(--blue); }
+    .tx-badge.admin { background: var(--purple-soft); color: var(--purple); }
+    .row-title { font-size: 13px; font-weight: 700; color: var(--ink); }
+    .row-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; word-break: break-word; }
+    .row-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+    .btn-nota-mini { background: #f8fafc; border: 1px solid var(--line); color: var(--green-dark); border-radius: 999px; padding: 4px 10px; font-size: 10.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+
+    .trx-kind-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; vertical-align: middle; margin-left: 4px; }
+    .trx-kind-badge.in { background: #dcfce7; color: #166534; }
+    .trx-kind-badge.out { background: #fee2e2; color: #991b1b; }
+    .trx-kind-badge.lain { background: #dbeafe; color: #1e40af; }
+    .trx-kind-badge.admin { background: #ede9fe; color: #6d28d9; }
+
+    .profile-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 10px 0 18px; border-bottom: 1px solid #f1f5f9; margin-bottom: 14px; }
+    .profile-avatar-lg { width: 84px; height: 84px; border-radius: 999px; background: var(--green-soft); border: 2.5px solid var(--green-main); color: var(--green-dark); display: grid; place-items: center; font-size: 26px; font-weight: 800; overflow: hidden; margin-bottom: 10px; }
+    .profile-avatar-lg img { width: 100%; height: 100%; object-fit: cover; }
+    .profile-name { font-size: 17px; font-weight: 800; color: var(--ink); }
+    .profile-nis { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .profile-list { display: flex; flex-direction: column; gap: 10px; }
+    .profile-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 9px 12px; background: #f8fafc; border: 1px solid #f1f5f9; border-radius: 12px; font-size: 12.5px; }
+    .profile-item-label { color: var(--muted); font-weight: 600; flex-shrink: 0; }
+    .profile-item-val { color: var(--ink); font-weight: 700; text-align: right; word-break: break-word; }
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; }
+    .pill.ok { background: #dcfce7; color: #166534; }
+    .pill.err { background: #fee2e2; color: #991b1b; }
+
+    .struk-modal-backdrop { position: fixed; inset: 0; z-index: 9999; background: rgba(15, 23, 42, 0.62); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
+    .success-modal-box { width: 100%; max-width: 340px; background: #ffffff; border-radius: 20px; padding: 22px 20px; text-align: center; box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.35); margin: auto; }
+    .success-icon-circle { width: 58px; height: 58px; border-radius: 999px; background: #dcfce7; color: #16a34a; display: grid; place-items: center; font-size: 26px; margin: 0 auto 12px; border: 1.5px solid #bbf7d0; }
+    .warning-icon-circle { width: 58px; height: 58px; border-radius: 999px; background: #fee2e2; color: #dc2626; display: grid; place-items: center; font-size: 26px; margin: 0 auto 12px; border: 1.5px solid #fecaca; }
+    .success-modal-title { font-size: 17px; font-weight: 800; color: var(--ink); margin-bottom: 6px; }
+    .success-modal-desc { font-size: 13px; color: #475569; line-height: 1.5; margin-bottom: 16px; }
+    .success-modal-actions { display: flex; flex-direction: column; gap: 8px; }
+
+    .pin-modal-box { width: 100%; max-width: 380px; background: #ffffff; border: 1px solid var(--line); border-radius: 20px; padding: 20px 18px; color: var(--ink); display: flex; flex-direction: column; gap: 14px; box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.4); margin: auto; }
+    .pin-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .pin-modal-title { font-size: 15.5px; font-weight: 800; color: var(--green-dark); display: flex; align-items: center; gap: 8px; }
+    .btn-close-pin { width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--line); background: #f9fafb; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+    .pin-summary-card { background: var(--green-soft); border: 1px solid var(--green-border); border-radius: 12px; padding: 10px 12px; font-size: 12px; display: flex; flex-direction: column; gap: 4px; }
+    .pin-input-field { width: 100%; padding: 13px 14px; border: 2px solid var(--line); border-radius: 13px; font-size: 1.35rem; font-weight: 800; letter-spacing: 0.35em; text-align: center; color: var(--ink); }
+    .pin-actions-row { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; }
+    .btn-secondary { width: 100%; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 13px; background: #f8fafc; color: var(--ink); font-size: 13.5px; font-weight: 700; cursor: pointer; }
+
+    .struk-modal-box { width: 100%; max-width: 390px; background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-main) 100%); border-radius: 20px; padding: 16px; color: #ffffff; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.45); margin: auto; }
+    .struk-top-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .struk-top-title { font-weight: 800; font-size: 14px; letter-spacing: 0.04em; display: inline-flex; align-items: center; gap: 8px; }
+    .struk-top-actions { display: flex; align-items: center; gap: 6px; }
+    .btn-unduh-png { background: rgba(255, 255, 255, 0.18); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 999px; padding: 7px 12px; font-size: 11.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+    .btn-close-struk { width: 34px; height: 34px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.15); color: #ffffff; cursor: pointer; display: grid; place-items: center; }
+    #area-struk-capture { width: 100%; max-width: 310px; margin: 0 auto; background: transparent; }
+    .nota-paper { width: 100%; background: #ffffff; color: #0f172a; border-radius: 14px 14px 0 0; padding: 20px 18px 16px; font-size: 12.5px; }
+    .zigzag-bottom { width: 100%; height: 12px; margin-top: -1px; display: block; overflow: hidden; line-height: 0; }
+    .zigzag-bottom svg { width: 100%; height: 100%; display: block; }
+    .nota-brand-logo { display: block; max-height: 44px; max-width: 170px; width: auto; margin: 0 auto 6px; object-fit: contain; }
+    .nota-brand-sub { text-align: center; font-size: 11px; color: var(--muted); }
+    .nota-ponpes-name { text-align: center; font-size: 12px; font-weight: 800; margin-top: 3px; }
+    .nota-dash { border-top: 1px dashed #94a3b8; margin: 10px 0; }
+    .nota-receipt-label { text-align: center; font-size: 11px; color: var(--muted); }
+    .nota-trx-code { text-align: center; font-family: 'Geist Mono', monospace; font-size: 12px; font-weight: 700; margin-top: 2px; word-break: break-all; }
+    .nota-meta-grid { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; font-size: 11.5px; }
+    .nota-meta-left { flex: 1; min-width: 0; }
+    .nota-meta-right { text-align: right; flex-shrink: 0; white-space: nowrap; }
+    .nota-meta-item { margin-bottom: 6px; }
+    .nota-meta-item:last-child { margin-bottom: 0; }
+    .nota-meta-label { color: var(--muted); font-size: 11px; }
+    .nota-meta-val { font-weight: 800; color: #0f172a; margin-top: 1px; }
+    .nota-meta-right .nota-meta-val { word-break: normal; }
+    .nota-santri-box { text-align: center; margin-top: 8px; }
+    .nota-santri-label { font-size: 11px; color: var(--muted); }
+    .nota-santri-name { font-size: 13.5px; font-weight: 800; }
+    .nota-item-label { text-align: center; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+    .nota-item-title { font-size: 12px; font-weight: 800; margin-bottom: 6px; text-transform: uppercase; text-align: center; }
+    .nota-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; font-size: 12px; margin: 3px 0; }
+    .nota-row-val-right { text-align: right; word-break: break-word; }
+    .nota-thanks { text-align: center; margin-top: 12px; font-size: 11.5px; color: var(--muted); }
+    .nota-thanks-brand { display: block; font-weight: 800; color: var(--ink); font-size: 13px; margin-top: 2px; }
+
+    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); box-shadow: 0 -6px 20px rgba(17, 24, 39, 0.05); z-index: 30; }
+    .bottom-nav-inner { max-width: 540px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 10px; gap: 6px; }
+    .nav-btn { border: none; background: transparent; padding: 7px 6px; border-radius: 12px; color: var(--muted); font-size: 11.5px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .nav-btn i { font-size: 16px; }
+    .nav-btn.active { color: var(--green-dark); background: var(--green-soft); }
+  </style>
+</head>
+<body>
+  <div class="sticky-header-wrap">
+    <header class="top-header">
+      <img class="header-brand-logo" src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/kasirputih.png" alt="Kasir SiPecil" />
+      <div class="header-actions">
+        <a href="kasir.html" id="btnGantiSantri" class="header-status-pill ghost">GANTI SANTRI</a>
+        <button type="button" id="btnRefreshData" class="header-status-pill icon-only" title="Sinkronkan data dari database" aria-label="Sinkronkan data dari database">
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
+      </div>
+    </header>
+  </div>
+
+  <section id="emptySantriState" class="kasir-container hidden">
+    <div class="section-card" style="text-align:center; padding:28px 20px;">
+      <div style="width:54px; height:54px; border-radius:16px; background:var(--warn-soft); color:var(--warn); display:grid; place-items:center; font-size:22px; margin:0 auto 12px;">
+        <i class="fa-solid fa-user-slash"></i>
+      </div>
+      <h2 style="font-size:16px; font-weight:800; margin-bottom:6px;">Data Santri Belum Dipilih</h2>
+      <p id="emptySantriMessage" class="row-sub" style="margin-bottom:16px;">Silakan pilih atau scan kartu santri terlebih dahulu melalui halaman Cek Santri.</p>
+      <a href="kasir.html" class="btn-primary"><i class="fa-solid fa-qrcode"></i> Kembali ke Cek Santri</a>
+    </div>
+  </section>
+
+  <main id="kasirDashboard" class="kasir-container">
+    <section id="tabBeranda">
+      <div class="sapaan-bar">
+        <div class="greet-text-wrap">
+          <div id="greetingWaktu" class="greet-sub">Selamat datang</div>
+          <div id="santriNamaHeader" class="greet-name">Memuat data...</div>
+        </div>
+        <span id="santriStatusBadge" class="status-pill-mini">AKTIF</span>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-top">
+          <div class="hero-left-info">
+            <div class="hero-name-label"><i class="fa-solid fa-user"></i> Nama Santri:</div>
+            <div id="santriNama" class="hero-santri-name">-</div>
+            <div class="hero-saldo-label"><i class="fa-solid fa-wallet"></i> Saldo Sangu SiPecil</div>
+            <div id="valSaldo" class="hero-saldo-amount">Rp 0</div>
+          </div>
+          <div class="hero-avatar-square">
+            <img id="santriFoto" class="hidden" alt="Foto Santri" />
+            <span id="santriInisial">SN</span>
+          </div>
+        </div>
+
+        <div class="hero-stats-grid">
+          <div class="hero-stat-box">
+            <span class="stat-title">Limit Harian:</span>
+            <span id="valLimit" class="stat-val">Unlimited</span>
+            <span class="stat-sub">Batas jajan harian</span>
+          </div>
+          <div class="hero-stat-box">
+            <span class="stat-title">Sisa Limit:</span>
+            <span id="valSisaLimit" class="stat-val">Unlimited</span>
+            <span class="stat-sub">Sisa limit hari ini</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="cardInputTransaksi" class="section-card">
+        <div class="section-head">
+          <span class="section-title"><i class="fa-solid fa-cash-register" style="color:var(--green-main);"></i> Input Transaksi</span>
+        </div>
+        <div id="kasirAlert" class="alert-box ok hidden"></div>
+
+        <form id="kasirForm">
+          <div class="f-group">
+            <label class="f-label">Jenis Transaksi</label>
+            <div class="type-grid">
+              <button type="button" class="type-btn active" data-jenis="TARIK TUNAI">
+                <i class="fa-solid fa-money-bill-transfer"></i>
+                <span>Tarik Tunai</span>
+              </button>
+              <button type="button" class="type-btn" data-jenis="SETOR TUNAI">
+                <i class="fa-solid fa-piggy-bank"></i>
+                <span>Setor Tunai</span>
+              </button>
+              <button type="button" class="type-btn" data-jenis="PEMBAYARAN LAINNYA">
+                <i class="fa-solid fa-receipt"></i>
+                <span>Pembayaran Lainnya</span>
+              </button>
+            </div>
+
+            <div id="subJenisLainnyaGroup" class="sub-type-grid hidden">
+              <button type="button" class="sub-type-btn active" data-subjenis="LAINNYA">
+                <i class="fa-solid fa-pen"></i>
+                <span>Lainnya</span>
+              </button>
+              <button type="button" class="sub-type-btn" data-subjenis="ADMIN_BULANAN">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Admin Bulanan</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="f-group">
+            <label id="labelNominalTrx" for="inputNominal" class="f-label">Nominal Transaksi (Rp)</label>
+            <input type="number" id="inputNominal" class="f-input" placeholder="Masukkan nominal uang" min="0" step="500" />
+          </div>
+
+          <div id="keteranganFieldGroup" class="f-group hidden">
+            <label for="inputKeterangan" class="f-label">Keterangan Pembayaran *</label>
+            <input type="text" id="inputKeterangan" class="f-input" placeholder="Contoh: Beli kitab, seragam, iuran kegiatan..." />
+          </div>
+
+          <div id="metodeBayarFieldGroup" class="f-group hidden">
+            <label class="f-label">Metode Pembayaran *</label>
+            <div class="method-grid">
+              <button type="button" class="method-btn active" data-metode="POTONG SALDO">
+                <i class="fa-solid fa-wallet"></i>
+                <span>Potong Saldo</span>
+              </button>
+              <button type="button" class="method-btn" data-metode="CASH">
+                <i class="fa-solid fa-money-bill-wave"></i>
+                <span>Cash</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="f-group">
+            <label for="inputPetugas" class="f-label">Nama Petugas / Kasir</label>
+            <input type="text" id="inputPetugas" class="f-input" value="Pengurus" />
+          </div>
+
+          <button type="submit" id="btnSubmitTrx" class="btn-primary">
+            <i class="fa-solid fa-check-circle"></i> Proses Transaksi
+          </button>
+        </form>
+      </div>
+
+      <div class="section-card">
+        <div class="section-head">
+          <span class="section-title"><i class="fa-solid fa-receipt" style="color:var(--green-main);"></i> Aktivitas Terbaru</span>
+          <button type="button" class="section-link" data-jump-tab="riwayat">Lihat Semua</button>
+        </div>
+        <div id="listAktivitasTerbaru"><p class="row-sub">Belum ada transaksi tercatat.</p></div>
+      </div>
+    </section>
+
+    <section id="tabRiwayat" class="section-card hidden">
+      <div class="section-head">
+        <span class="section-title"><i class="fa-solid fa-clock-rotate-left" style="color:var(--green-main);"></i> Riwayat Transaksi Terbaru</span>
+        <span class="row-sub" style="margin:0;">Klik Struk untuk lihat ulang</span>
+      </div>
+      <div id="listRiwayatKasir"></div>
+    </section>
+
+    <section id="tabProfile" class="section-card hidden">
+      <div class="section-head">
+        <span class="section-title"><i class="fa-solid fa-user-graduate" style="color:var(--green-main);"></i> Profile Santri</span>
+        <span id="profStatusBadge" class="pill ok">AKTIF</span>
+      </div>
+      <div class="profile-hero">
+        <div class="profile-avatar-lg">
+          <img id="profFoto" src="" alt="Foto Santri" class="hidden" />
+          <span id="profInisial">SN</span>
+        </div>
+        <div id="profNamaHeader" class="profile-name">-</div>
+        <div id="profNisHeader" class="profile-nis">ID SiPecil: -</div>
+      </div>
+      <div class="profile-list">
+        <div class="profile-item"><span class="profile-item-label">Limit Harian</span><span id="profLimitHarian" class="profile-item-val">-</span></div>
+        <div class="profile-item"><span class="profile-item-label">Kelas Sekolah</span><span id="profKelas" class="profile-item-val">-</span></div>
+        <div class="profile-item"><span class="profile-item-label">Nama Ayah</span><span id="profNamaAyah" class="profile-item-val">-</span></div>
+        <div class="profile-item"><span class="profile-item-label">Nama Ibu</span><span id="profNamaIbu" class="profile-item-val">-</span></div>
+        <div class="profile-item"><span class="profile-item-label">No. HP Ortu / Wali</span><span id="profNoHp" class="profile-item-val">-</span></div>
+        <div class="profile-item"><span class="profile-item-label">Alamat</span><span id="profAlamat" class="profile-item-val">-</span></div>
+      </div>
+    </section>
+
+    <nav class="bottom-nav" aria-label="Navigasi Kasir">
+      <div class="bottom-nav-inner">
+        <button type="button" class="nav-btn active" data-tab="beranda"><i class="fa-solid fa-house"></i><span>Beranda</span></button>
+        <button type="button" class="nav-btn" data-tab="riwayat"><i class="fa-solid fa-clock-rotate-left"></i><span>Riwayat</span></button>
+        <button type="button" class="nav-btn" data-tab="profile"><i class="fa-solid fa-user"></i><span>Profile</span></button>
+      </div>
+    </nav>
+  </main>
+
+  <div id="warningModal" class="struk-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="success-modal-box">
+      <div class="warning-icon-circle"><i class="fa-solid fa-exclamation"></i></div>
+      <h3 class="success-modal-title">Peringatan!</h3>
+      <p id="warningModalDesc" class="success-modal-desc">Terjadi peringatan.</p>
+      <div class="success-modal-actions"><button type="button" id="btnCloseWarningModal" class="btn-primary">Tutup</button></div>
+    </div>
+  </div>
+
+  <div id="successModal" class="struk-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="success-modal-box">
+      <div class="success-icon-circle"><i class="fa-solid fa-check"></i></div>
+      <h3 class="success-modal-title">Transaksi Berhasil!</h3>
+      <p id="successModalDesc" class="success-modal-desc">Transaksi telah berhasil diproses.</p>
+      <div class="success-modal-actions"><button type="button" id="btnCloseSuccessModal" class="btn-primary">Tutup</button></div>
+    </div>
+  </div>
+
+  <div id="cashConfirmModal" class="struk-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="pin-modal-box">
+      <div class="pin-modal-head">
+        <span class="pin-modal-title"><i class="fa-solid fa-money-bill-wave"></i> Konfirmasi Pembayaran Cash</span>
+        <button type="button" id="btnCloseCashModal" class="btn-close-pin" title="Batal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="cashSummaryInfo" class="pin-summary-card"></div>
+      <div id="cashModalAlert" class="alert-box err hidden"></div>
+      <div class="pin-actions-row">
+        <button type="button" id="btnCancelCash" class="btn-secondary">Batal</button>
+        <button type="button" id="btnConfirmCash" class="btn-primary"><i class="fa-solid fa-check"></i> Ya, Konfirmasi Cash</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pinModal" class="struk-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="pin-modal-box">
+      <div class="pin-modal-head">
+        <span class="pin-modal-title"><i class="fa-solid fa-lock"></i> Verifikasi PIN SiPecil</span>
+        <button type="button" id="btnClosePinModal" class="btn-close-pin" title="Batal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="pinSummaryInfo" class="pin-summary-card"></div>
+      <div id="pinModalAlert" class="alert-box err hidden"></div>
+      <form id="pinVerifyForm" style="display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <label for="inputPinSantri" class="f-label">Masukkan PIN SiPecil</label>
+          <input type="password" id="inputPinSantri" class="pin-input-field" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" required />
+        </div>
+        <div class="pin-actions-row">
+          <button type="button" id="btnCancelPin" class="btn-secondary">Batal</button>
+          <button type="submit" id="btnConfirmPin" class="btn-primary"><i class="fa-solid fa-shield-check"></i> Konfirmasi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="strukModal" class="struk-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="struk-modal-box">
+      <div class="struk-top-bar">
+        <span class="struk-top-title"><i class="fa-solid fa-receipt"></i> STRUK</span>
+        <div class="struk-top-actions">
+          <button type="button" id="btnUnduhPng" class="btn-unduh-png"><i class="fa-solid fa-download"></i> Unduh PNG</button>
+          <button type="button" id="btnCloseStruk" class="btn-close-struk" title="Tutup Struk"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+      <div id="area-struk-capture">
+        <div id="strukContent" class="nota-paper"></div>
+        <div class="zigzag-bottom">
+          <svg viewBox="0 0 300 12" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0,0 L300,0 L300,12 L287.5,6 L275,12 L262.5,6 L250,12 L237.5,6 L225,12 L212.5,6 L200,12 L187.5,6 L175,12 L162.5,6 L150,12 L137.5,6 L125,12 L112.5,6 L100,12 L87.5,6 L75,12 L62.5,6 L50,12 L37.5,6 L25,12 L12.5,6 L0,12 Z" fill="#ffffff"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      fetchSantriView,
+      fetchRiwayatTransaksiSupabase,
+      prosesTransaksiKasirSupabase,
+      setorTunaiKasirSupabase,
+      formatRupiah,
+      parseRupiah,
+      formatTanggalWib
+    } from './supabase-config.js';
+
+    const SANTRI_SESSION_KEY = 'sangu_pecil_transaksi_santri_v1';
+    const ADMIN_BULANAN_NOMINAL = 10000;
+
+    let selectedSantri = null;
+    let selectedJenis = 'TARIK TUNAI';
+    let selectedSubJenisLainnya = 'LAINNYA';
+    let selectedMetodeLainnya = 'POTONG SALDO';
+    let riwayatData = [];
+    let pendingTrxContext = null;
+    let pendingCashContext = null;
+
+    function updateGreetingByTime() {
+      const jam = new Date().getHours();
+      let sapaan = 'Selamat malam';
+      if (jam >= 4 && jam < 11) sapaan = 'Selamat pagi';
+      else if (jam >= 11 && jam < 15) sapaan = 'Selamat siang';
+      else if (jam >= 15 && jam < 18) sapaan = 'Selamat sore';
+      document.getElementById('greetingWaktu').textContent = sapaan;
+    }
+
+    function switchTab(target) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === target));
+      document.getElementById('tabBeranda').classList.toggle('hidden', target !== 'beranda');
+      document.getElementById('tabRiwayat').classList.toggle('hidden', target !== 'riwayat');
+      document.getElementById('tabProfile').classList.toggle('hidden', target !== 'profile');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function getPeriodeBulanWib(rawDate = new Date()) {
+      const d = rawDate ? new Date(rawDate) : new Date();
+      if (isNaN(d.getTime())) return { key: '', label: '' };
+      const parts = new Intl.DateTimeFormat('id-ID', {
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'Asia/Jakarta'
+      }).formatToParts(d);
+      const month = parts.find(p => p.type === 'month')?.value || '';
+      const year = parts.find(p => p.type === 'year')?.value || '';
+      const label = `${month} ${year}`.trim();
+      const key = new Intl.DateTimeFormat('en-CA', {
+        year: 'numeric',
+        month: '2-digit',
+        timeZone: 'Asia/Jakarta'
+      }).format(d);
+      return { key, label };
+    }
+
+    function isAdminBulananItem(trx) {
+      const ket = String(trx?.keterangan || '').toLowerCase();
+      const jenis = String(trx?.jenis || '').toLowerCase();
+      return ket.includes('biaya administrasi bulan') || ket.includes('admin bulanan') || jenis.includes('admin bulanan');
+    }
+
+    function hasPaidAdminBulananThisMonth(rows = []) {
+      const currentKey = getPeriodeBulanWib(new Date()).key;
+      if (!currentKey) return false;
+      return (rows || []).some((t) => {
+        if (!isAdminBulananItem(t)) return false;
+        return getPeriodeBulanWib(t.waktu).key === currentKey;
+      });
+    }
+
+    function syncSubJenisLainnyaUI() {
+      const isLainnya = selectedJenis === 'PEMBAYARAN LAINNYA';
+      const sudahBayar = hasPaidAdminBulananThisMonth(riwayatData);
+      const subGroup = document.getElementById('subJenisLainnyaGroup');
+      const ketInput = document.getElementById('inputKeterangan');
+      const nomInput = document.getElementById('inputNominal');
+
+      if (!isLainnya || sudahBayar) {
+        selectedSubJenisLainnya = 'LAINNYA';
+        subGroup.classList.add('hidden');
+        ketInput.readOnly = false;
+        ketInput.classList.remove('locked');
+        nomInput.readOnly = false;
+        nomInput.classList.remove('locked');
+        if (isLainnya) {
+          document.getElementById('labelNominalTrx').textContent = 'Nominal Uang (Rp)';
+        }
+        return;
+      }
+
+      subGroup.classList.remove('hidden');
+      document.querySelectorAll('.sub-type-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.subjenis === selectedSubJenisLainnya);
+      });
+
+      const isAdmin = selectedSubJenisLainnya === 'ADMIN_BULANAN';
+      if (isAdmin) {
+        const { label } = getPeriodeBulanWib(new Date());
+        ketInput.value = `Biaya Administrasi Bulan ${label}`;
+        ketInput.readOnly = true;
+        ketInput.classList.add('locked');
+
+        nomInput.value = String(ADMIN_BULANAN_NOMINAL);
+        nomInput.readOnly = true;
+        nomInput.classList.add('locked');
+        document.getElementById('labelNominalTrx').textContent = 'Nominal Admin Bulanan (Rp)';
+      } else {
+        ketInput.readOnly = false;
+        ketInput.classList.remove('locked');
+        nomInput.readOnly = false;
+        nomInput.classList.remove('locked');
+        document.getElementById('labelNominalTrx').textContent = 'Nominal Uang (Rp)';
+        if (/^biaya administrasi bulan\s+/i.test(ketInput.value)) {
+          ketInput.value = '';
+        }
+        if (Number(nomInput.value) === ADMIN_BULANAN_NOMINAL) {
+          nomInput.value = '';
+        }
+      }
+    }
+
+    function selectMetodeLainnya(metode) {
+      selectedMetodeLainnya = metode;
+      document.querySelectorAll('.method-btn').forEach(b => b.classList.toggle('active', b.dataset.metode === metode));
+    }
+
+    function selectJenisTransaksi(jenis) {
+      selectedJenis = jenis;
+      document.querySelectorAll('.type-btn').forEach(b => b.classList.toggle('active', b.dataset.jenis === jenis));
+      const isLainnya = selectedJenis === 'PEMBAYARAN LAINNYA';
+      document.getElementById('keteranganFieldGroup').classList.toggle('hidden', !isLainnya);
+      document.getElementById('metodeBayarFieldGroup').classList.toggle('hidden', !isLainnya);
+      document.getElementById('labelNominalTrx').textContent = isLainnya
+        ? 'Nominal Uang (Rp)'
+        : (selectedJenis === 'SETOR TUNAI' ? 'Nominal Setor Tunai (Rp)' : 'Nominal Transaksi (Rp)');
+      document.getElementById('inputNominal').value = '';
+      if (!isLainnya) {
+        selectedSubJenisLainnya = 'LAINNYA';
+        document.getElementById('inputKeterangan').value = '';
+        selectMetodeLainnya('POTONG SALDO');
+      }
+      syncSubJenisLainnyaUI();
+    }
+
+    function normalizeSantriRow(raw) {
+      const s = raw?.santri || raw || {};
+      const idSipecil = String(s.id_sipecil || s.nis || '').trim().toUpperCase();
+      const saldo = parseRupiah(s.total_saldo ?? s.saldo);
+      const limitHarian = parseRupiah(s.limit_harian);
+      const sisaLimit = s.sisa_limit !== undefined && s.sisa_limit !== null && s.sisa_limit !== ''
+        ? parseRupiah(s.sisa_limit)
+        : (limitHarian > 0 ? Math.min(saldo, limitHarian) : saldo);
+
+      return {
+        ...s,
+        id_sipecil: idSipecil,
+        nis: idSipecil,
+        nama: String(s.nama_lengkap || s.nama || '').trim(),
+        nama_lengkap: String(s.nama_lengkap || s.nama || '').trim(),
+        kelas_sekolah: String(s.kelas_sekolah || s.kelas || '').trim(),
+        saldo,
+        total_saldo: saldo,
+        limit_harian: limitHarian,
+        sisa_limit: sisaLimit,
+        status: String(s.status || 'AKTIF').toUpperCase().trim(),
+        foto_url: String(s.link_foto_profil || s.foto_url || '').trim()
+      };
+    }
+
+    function saveSantriSession(santriObj) {
+      if (!santriObj) return;
+      const payload = JSON.stringify({
+        id_sipecil: santriObj.id_sipecil,
+        nis: santriObj.id_sipecil,
+        santri: santriObj,
+        updatedAt: new Date().toISOString()
+      });
+      sessionStorage.setItem(SANTRI_SESSION_KEY, payload);
+      localStorage.setItem(SANTRI_SESSION_KEY, payload);
+    }
+
+    function readSantriFromSessionOrUrl() {
+      const nisUrl = String(new URLSearchParams(window.location.search).get('nis') || '').trim().toUpperCase();
+      let cached = null;
+      try {
+        const raw = sessionStorage.getItem(SANTRI_SESSION_KEY) || localStorage.getItem(SANTRI_SESSION_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const norm = normalizeSantriRow(parsed);
+          if (norm.id_sipecil) cached = norm;
+        }
+      } catch (_) {}
+
+      if (nisUrl) {
+        if (cached && cached.id_sipecil === nisUrl) return { nis: nisUrl, cachedSantri: cached };
+        return { nis: nisUrl, cachedSantri: null };
+      }
+      return { nis: cached?.id_sipecil || '', cachedSantri: cached };
+    }
+
+    function openWarningModal(msg) {
+      document.getElementById('warningModalDesc').textContent = msg || 'Terjadi peringatan.';
+      document.getElementById('warningModal').classList.remove('hidden');
+    }
+    function closeWarningModal() { document.getElementById('warningModal').classList.add('hidden'); }
+    function openSuccessModal(htmlMsg) {
+      closeWarningModal();
+      document.getElementById('successModalDesc').innerHTML = htmlMsg || 'Transaksi berhasil diproses.';
+      document.getElementById('successModal').classList.remove('hidden');
+    }
+    function closeSuccessModal() { document.getElementById('successModal').classList.add('hidden'); }
+
+    function normalizePhotoUrl(rawUrl) {
+      const url = String(rawUrl || '').trim();
+      if (!url) return '';
+      const m = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (url.includes('drive.google.com') && m && m[1]) return `https://lh3.googleusercontent.com/d/${m[1]}`;
+      return url;
+    }
+
+    function renderSantriBox(s) {
+      if (!s) return;
+      document.getElementById('emptySantriState').classList.add('hidden');
+      document.getElementById('kasirDashboard').classList.remove('hidden');
+
+      const initials = (s.nama || 'SN').split(' ').slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'SN';
+      const fotoEl = document.getElementById('santriFoto');
+      const initEl = document.getElementById('santriInisial');
+      initEl.textContent = initials;
+
+      const normFoto = normalizePhotoUrl(s.foto_url);
+      if (normFoto) {
+        fotoEl.onload = () => { fotoEl.classList.remove('hidden'); initEl.classList.add('hidden'); };
+        fotoEl.onerror = () => { fotoEl.classList.add('hidden'); initEl.classList.remove('hidden'); };
+        fotoEl.src = normFoto;
+      } else {
+        fotoEl.classList.add('hidden');
+        initEl.classList.remove('hidden');
+      }
+
+      document.getElementById('santriNamaHeader').textContent = s.nama || '-';
+      document.getElementById('santriNama').textContent = s.nama || '-';
+
+      const st = String(s.status || 'AKTIF').toUpperCase();
+      const badge = document.getElementById('santriStatusBadge');
+      badge.textContent = st;
+      badge.classList.toggle('blokir', st !== 'AKTIF');
+
+      const saldo = parseRupiah(s.saldo);
+      const limitHarian = parseRupiah(s.limit_harian);
+      const isUnlimited = limitHarian <= 0;
+      const sisaLimit = isUnlimited ? saldo : parseRupiah(s.sisa_limit);
+
+      document.getElementById('valSaldo').textContent = formatRupiah(saldo);
+      document.getElementById('valLimit').textContent = isUnlimited ? 'Unlimited' : formatRupiah(limitHarian);
+      document.getElementById('valSisaLimit').textContent = isUnlimited ? 'Unlimited' : formatRupiah(sisaLimit);
+
+      const profBadge = document.getElementById('profStatusBadge');
+      profBadge.textContent = st;
+      profBadge.className = `pill ${st === 'AKTIF' ? 'ok' : 'err'}`;
+
+      const profFoto = document.getElementById('profFoto');
+      const profInit = document.getElementById('profInisial');
+      profInit.textContent = initials;
+      if (normFoto) {
+        profFoto.onload = () => { profFoto.classList.remove('hidden'); profInit.classList.add('hidden'); };
+        profFoto.onerror = () => { profFoto.classList.add('hidden'); profInit.classList.remove('hidden'); };
+        profFoto.src = normFoto;
+      } else {
+        profFoto.classList.add('hidden');
+        profInit.classList.remove('hidden');
+      }
+
+      document.getElementById('profNamaHeader').textContent = s.nama || '-';
+      document.getElementById('profNisHeader').textContent = `ID SiPecil: ${s.id_sipecil || '-'}`;
+      document.getElementById('profLimitHarian').textContent = isUnlimited ? 'Unlimited' : formatRupiah(limitHarian);
+      document.getElementById('profKelas').textContent = s.kelas_sekolah || '-';
+      document.getElementById('profNamaAyah').textContent = s.nama_ayah || '-';
+      document.getElementById('profNamaIbu').textContent = s.nama_ibu || '-';
+      document.getElementById('profNoHp').textContent = s.no_hp_ortu || '-';
+      document.getElementById('profAlamat').textContent = s.alamat || '-';
+    }
+
+    async function fetchSantriAndRiwayat(idSipecil) {
+      const cleanId = String(idSipecil || '').trim().toUpperCase();
+      if (!cleanId) return;
+      const [santriRes, trxRes] = await Promise.all([
+        fetchSantriView(cleanId),
+        fetchRiwayatTransaksiSupabase(cleanId, 40)
+      ]);
+
+      if (santriRes.ok && santriRes.data.length) {
+        selectedSantri = normalizeSantriRow(santriRes.data[0]);
+        saveSantriSession(selectedSantri);
+        renderSantriBox(selectedSantri);
+      }
+
+      if (trxRes.ok) {
+        riwayatData = (trxRes.data || []).map(t => ({
+          id_trx: t.id_transaksi || t.id_trx || '',
+          waktu: t.waktu_transaksi,
+          id_sipecil: t.id_sipecil,
+          nis: t.id_sipecil,
+          nama: t.nama || selectedSantri?.nama || '-',
+          jenis: t.jenis_transaksi || t.jenis || 'TRANSAKSI',
+          nominal: parseRupiah(t.nominal_transaksi ?? t.nominal),
+          metode_pembayaran: t.metode_pembayaran || '',
+          keterangan: t.keterangan || '',
+          saldo_akhir: parseRupiah(t.saldo_akhir),
+          petugas: t.petugas || 'Pengurus'
+        }));
+        renderRiwayat();
+        syncSubJenisLainnyaUI();
+      }
+    }
+
+    function isSetorType(jenis) { return String(jenis || '').toUpperCase().includes('SETOR'); }
+    function isLainnyaType(jenis) {
+      const u = String(jenis || '').toUpperCase();
+      return u.includes('LAINNYA') || u.includes('PEMBAYARAN');
+    }
+    function formatJenisDisplay(jenis) {
+      const u = String(jenis || '').toUpperCase();
+      if (u.includes('SETOR')) return 'SETOR TUNAI';
+      if (u.includes('LAINNYA') || u.includes('PEMBAYARAN')) return 'PEMBAYARAN LAINNYA';
+      if (u.includes('TARIK')) return 'TARIK TUNAI';
+      return jenis || 'TRANSAKSI';
+    }
+    function formatMetodeLabel(rawMetode) {
+      const clean = String(rawMetode || '').trim();
+      if (!clean) return 'Potong Saldo';
+      const upper = clean.toUpperCase();
+      if (upper === 'POTONG SALDO') return 'Potong Saldo';
+      if (upper === 'CASH') return 'Cash';
+      return clean;
+    }
+    function formatTanggalWaktuStruk(rawDate) {
+      const d = rawDate ? new Date(rawDate) : new Date();
+      if (isNaN(d.getTime())) {
+        const fallback = formatTanggalWib(rawDate);
+        return { tanggal: fallback, waktu: '-' };
+      }
+      const hari = new Intl.DateTimeFormat('id-ID', { weekday: 'long', timeZone: 'Asia/Jakarta' }).format(d);
+      const tgl = new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(d);
+      const jam = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Jakarta' }).format(d).replace(':', '.');
+      return {
+        tanggal: `${hari}, ${tgl}`,
+        waktu: `${jam} WIB`
+      };
+    }
+
+    function openStrukModal(trx) {
+      closeSuccessModal();
+      closeWarningModal();
+      const isSetor = isSetorType(trx.jenis);
+      const isLainnya = isLainnyaType(trx.jenis);
+      const isAdmin = isLainnya && isAdminBulananItem(trx);
+      const jenisLabel = isAdmin ? 'ADMIN BULANAN' : formatJenisDisplay(trx.jenis);
+      const nominal = parseRupiah(trx.nominal);
+      const saldoAkhir = parseRupiah(trx.saldo_akhir);
+      const metodeLabel = formatMetodeLabel(trx.metode_pembayaran);
+      const isCash = isLainnya && metodeLabel.toUpperCase() === 'CASH';
+      const tanda = isCash ? '' : (isSetor ? '+' : '-');
+      const saldoAwal = isCash ? saldoAkhir : (isSetor ? saldoAkhir - nominal : saldoAkhir + nominal);
+      const { tanggal, waktu } = formatTanggalWaktuStruk(trx.waktu);
+
+      const showKet =
+        Boolean(trx.keterangan) &&
+        !isSetor &&
+        !/^setor tunai langsung di kasir/i.test(String(trx.keterangan));
+
+      document.getElementById('strukContent').innerHTML = `
+        <img class="nota-brand-logo" src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/logostruk.png" alt="Sangu SiPecil" />
+        <div class="nota-brand-sub">Layanan Keuangan &amp; Tabungan SiPecil</div>
+        <div class="nota-ponpes-name">PPS. NU Raden Keunyeup</div>
+        <div class="nota-dash"></div>
+        <div class="nota-receipt-label">Bukti Struk Resmi SiPecil</div>
+        <div class="nota-trx-code">${trx.id_trx || '-'}</div>
+        <div class="nota-dash"></div>
+        <div class="nota-meta-grid">
+          <div class="nota-meta-left">
+            <div class="nota-meta-item">
+              <div class="nota-meta-label">Tanggal</div>
+              <div class="nota-meta-val">${tanggal}</div>
+            </div>
+            <div class="nota-meta-item">
+              <div class="nota-meta-label">Waktu</div>
+              <div class="nota-meta-val">${waktu}</div>
+            </div>
+          </div>
+          <div class="nota-meta-right">
+            <div class="nota-meta-item">
+              <div class="nota-meta-label">Kasir</div>
+              <div class="nota-meta-val">${trx.petugas || 'Pengurus'}</div>
+            </div>
+            <div class="nota-meta-item">
+              <div class="nota-meta-label">ID SiPecil</div>
+              <div class="nota-meta-val">${trx.id_sipecil || selectedSantri?.id_sipecil || '-'}</div>
+            </div>
+          </div>
+        </div>
+        <div class="nota-santri-box">
+          <div class="nota-santri-label">Nama Santri</div>
+          <div class="nota-santri-name">${trx.nama || selectedSantri?.nama || '-'}</div>
+        </div>
+        <div class="nota-dash"></div>
+        <div class="nota-item-label">Jenis Transaksi</div>
+        <div class="nota-item-title">${jenisLabel}</div>
+        ${isLainnya ? `
+          <div class="nota-row"><span>Metode Pembayaran</span><strong class="nota-row-val-right">${metodeLabel}</strong></div>
+          <div class="nota-row"><span>Nominal Pembayaran</span><strong>${formatRupiah(nominal)}</strong></div>
+        ` : ''}
+        ${showKet ? `<div class="nota-row"><span>Keterangan</span><strong class="nota-row-val-right">${trx.keterangan}</strong></div>` : ''}
+        <div class="nota-dash"></div>
+        <div class="nota-row"><span>Saldo Awal</span><strong>${formatRupiah(saldoAwal)}</strong></div>
+        <div class="nota-row"><span>Nominal Transaksi</span><strong>${tanda}${formatRupiah(nominal)}</strong></div>
+        <div class="nota-row"><span>Saldo Akhir</span><strong>${formatRupiah(saldoAkhir)}</strong></div>
+        <div class="nota-dash"></div>
+        <div class="nota-thanks">Terima kasih telah mempercayai<span class="nota-thanks-brand">Sangu SiPecil</span></div>
+      `;
+      document.getElementById('strukModal').classList.remove('hidden');
+    }
+
+    function renderRiwayat() {
+      const el = document.getElementById('listRiwayatKasir');
+      const recentEl = document.getElementById('listAktivitasTerbaru');
+      if (!riwayatData.length) {
+        el.innerHTML = '<p class="row-sub">Belum ada transaksi tercatat.</p>';
+        recentEl.innerHTML = '<p class="row-sub">Belum ada transaksi tercatat.</p>';
+        return;
+      }
+
+      const mapRow = (t, idx) => {
+        const isSetor = isSetorType(t.jenis);
+        const isLainnya = isLainnyaType(t.jenis);
+        const isAdmin = isLainnya && isAdminBulananItem(t);
+        const isCash = String(t.metode_pembayaran || t.keterangan || '').toUpperCase().includes('CASH');
+        const badgeClass = isAdmin ? 'admin' : (isLainnya ? 'lain' : (isSetor ? 'in' : 'out'));
+        const iconClass = isAdmin ? 'fa-calendar-check' : (isLainnya ? 'fa-money-bill-wave' : (isSetor ? 'fa-circle-chevron-down' : 'fa-circle-chevron-up'));
+        const badgeLabel = isAdmin ? 'ADMIN BULANAN' : (isLainnya ? 'BAYAR LAINNYA' : formatJenisDisplay(t.jenis));
+        const tanda = isCash ? '' : (isSetor ? '+' : '-');
+        const ketHtml = (isLainnya && t.keterangan)
+          ? `<div class="row-sub"><em style="font-style:italic;">Keterangan:</em> (${t.keterangan})</div>`
+          : '';
+
+        return `
+          <div class="list-row">
+            <div class="row-left">
+              <span class="tx-badge ${badgeClass}"><i class="fa-solid ${iconClass}"></i></span>
+              <div>
+                <div class="row-title">${t.nama || '-'} <span class="trx-kind-badge ${badgeClass}">${badgeLabel}</span></div>
+                <div class="row-sub">${formatTanggalWib(t.waktu)}</div>
+                ${ketHtml}
+              </div>
+            </div>
+            <div class="row-right">
+              <div style="font-size:13px; font-weight:800; color:var(--ink);">${tanda}${formatRupiah(t.nominal)}</div>
+              <button type="button" class="btn-nota-mini" data-riwayat-idx="${idx}"><i class="fa-solid fa-file-lines"></i> Lihat Struk</button>
+            </div>
+          </div>
+        `;
+      };
+
+      el.innerHTML = riwayatData.slice(0, 25).map((t, idx) => mapRow(t, idx)).join('');
+      recentEl.innerHTML = riwayatData.slice(0, 3).map((t, idx) => mapRow(t, idx)).join('');
+
+      document.querySelectorAll('[data-riwayat-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = riwayatData[Number(btn.dataset.riwayatIdx)];
+          if (item) openStrukModal(item);
+        });
+      });
+    }
+
+    function openCashConfirmModal(ctx) {
+      pendingCashContext = ctx;
+      document.getElementById('cashModalAlert').classList.add('hidden');
+      document.getElementById('cashSummaryInfo').innerHTML = `
+        <div>Nama Santri: <strong>${selectedSantri.nama}</strong></div>
+        <div>ID SiPecil: <strong>${selectedSantri.id_sipecil}</strong></div>
+        <div>Kategori: <strong>${ctx.jenisLabel}</strong></div>
+        <div>Sub-jenis: <strong>${ctx.isAdminBulanan ? 'Admin Bulanan' : 'Lainnya'}</strong></div>
+        <div>Metode: <strong>Cash</strong></div>
+        <div>Nominal: <strong>${formatRupiah(ctx.nominalInput)}</strong></div>
+        <div>Keterangan: <strong>${ctx.keterangan}</strong></div>
+        <div>Kasir: <strong>${ctx.petugas}</strong></div>
+      `;
+      document.getElementById('cashConfirmModal').classList.remove('hidden');
+    }
+
+    function setCashLoading(loading) {
+      const btnConfirm = document.getElementById('btnConfirmCash');
+      const btnCancel = document.getElementById('btnCancelCash');
+      const btnClose = document.getElementById('btnCloseCashModal');
+      btnConfirm.disabled = loading;
+      btnCancel.disabled = loading;
+      btnClose.disabled = loading;
+      btnConfirm.innerHTML = loading
+        ? '<i class="fa-solid fa-spinner fa-spin"></i> Memproses...'
+        : '<i class="fa-solid fa-check"></i> Ya, Konfirmasi Cash';
+    }
+
+    function closeCashConfirmModal() {
+      pendingCashContext = null;
+      setCashLoading(false);
+      document.getElementById('cashConfirmModal').classList.add('hidden');
+    }
+
+    function openPinModal(ctx) {
+      pendingTrxContext = ctx;
+      document.getElementById('pinModalAlert').classList.add('hidden');
+      document.getElementById('inputPinSantri').value = '';
+      document.getElementById('pinSummaryInfo').innerHTML = `
+        <div>Nama Santri: <strong>${selectedSantri.nama}</strong></div>
+        <div>ID SiPecil: <strong>${selectedSantri.id_sipecil}</strong></div>
+        <div>Transaksi: <strong>${ctx.isAdminBulanan ? 'Admin Bulanan' : ctx.jenisLabel}</strong></div>
+        ${ctx.isLainnya ? `<div>Metode: <strong>${ctx.metodePembayaran}</strong></div>` : ''}
+        <div>Nominal: <strong>${formatRupiah(ctx.nominalInput)}</strong></div>
+        ${ctx.keterangan ? `<div>Keterangan: <strong>${ctx.keterangan}</strong></div>` : ''}
+      `;
+      document.getElementById('pinModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('inputPinSantri').focus(), 50);
+    }
+
+    function setPinLoading(loading) {
+      const btnConfirm = document.getElementById('btnConfirmPin');
+      const btnCancel = document.getElementById('btnCancelPin');
+      const btnClose = document.getElementById('btnClosePinModal');
+      btnConfirm.disabled = loading;
+      btnCancel.disabled = loading;
+      btnClose.disabled = loading;
+      btnConfirm.innerHTML = loading
+        ? '<i class="fa-solid fa-spinner fa-spin"></i> Memproses...'
+        : '<i class="fa-solid fa-shield-check"></i> Konfirmasi';
+    }
+
+    function closePinModal() {
+      pendingTrxContext = null;
+      setPinLoading(false);
+      document.getElementById('pinModal').classList.add('hidden');
+      document.getElementById('inputPinSantri').value = '';
+    }
+
+    async function executeTransaksi(ctx, pinVal) {
+      const btn = document.getElementById('btnSubmitTrx');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses...';
+
+      let res;
+      if (ctx.isSetor) {
+        res = await setorTunaiKasirSupabase({
+          id_sipecil: selectedSantri.id_sipecil,
+          nominal: ctx.nominalInput,
+          petugas: ctx.petugas,
+          keterangan: ''
+        });
+      } else {
+        res = await prosesTransaksiKasirSupabase({
+          id_sipecil: selectedSantri.id_sipecil,
+          jenis: selectedJenis,
+          nominal: ctx.nominalInput,
+          metode: ctx.isLainnya ? ctx.metodePembayaran : 'POTONG SALDO',
+          petugas: ctx.petugas,
+          pin: pinVal,
+          keterangan: ctx.keterangan
+        });
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-check-circle"></i> Proses Transaksi';
+
+      if (!res || !res.ok) {
+        return { ok: false, message: res?.message || 'Transaksi gagal diproses.' };
+      }
+
+      closePinModal();
+      closeCashConfirmModal();
+      selectedSubJenisLainnya = 'LAINNYA';
+      document.getElementById('inputNominal').value = '';
+      document.getElementById('inputKeterangan').value = '';
+      await fetchSantriAndRiwayat(selectedSantri.id_sipecil);
+
+      openSuccessModal(
+        ctx.isSetor
+          ? `Setor tunai sebesar <strong>${formatRupiah(ctx.nominalInput)}</strong> berhasil! Saldo langsung bertambah.`
+          : `Transaksi <strong>${ctx.isAdminBulanan ? 'Admin Bulanan' : ctx.jenisLabel}</strong> sebesar <strong>${formatRupiah(ctx.nominalInput)}</strong> berhasil!`
+      );
+      return { ok: true };
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.querySelectorAll('[data-jump-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.jumpTab)));
+    document.querySelectorAll('.type-btn').forEach(b => b.addEventListener('click', () => selectJenisTransaksi(b.dataset.jenis)));
+    document.querySelectorAll('.sub-type-btn').forEach(b => b.addEventListener('click', () => {
+      selectedSubJenisLainnya = b.dataset.subjenis;
+      syncSubJenisLainnyaUI();
+    }));
+    document.querySelectorAll('.method-btn').forEach(b => b.addEventListener('click', () => selectMetodeLainnya(b.dataset.metode)));
+
+    document.getElementById('btnRefreshData').addEventListener('click', async () => {
+      const btn = document.getElementById('btnRefreshData');
+      const icon = btn.querySelector('i');
+      btn.disabled = true;
+      icon?.classList.add('fa-spin');
+      await fetchSantriAndRiwayat(selectedSantri?.id_sipecil);
+      btn.disabled = false;
+      icon?.classList.remove('fa-spin');
+    });
+
+    document.getElementById('btnCloseWarningModal').addEventListener('click', closeWarningModal);
+    document.getElementById('btnCloseSuccessModal').addEventListener('click', closeSuccessModal);
+    document.getElementById('btnCloseCashModal').addEventListener('click', closeCashConfirmModal);
+    document.getElementById('btnCancelCash').addEventListener('click', closeCashConfirmModal);
+    document.getElementById('btnClosePinModal').addEventListener('click', closePinModal);
+    document.getElementById('btnCancelPin').addEventListener('click', closePinModal);
+    document.getElementById('btnCloseStruk').addEventListener('click', () => document.getElementById('strukModal').classList.add('hidden'));
+
+    document.getElementById('btnConfirmCash').addEventListener('click', async () => {
+      if (!pendingCashContext || !selectedSantri) return;
+      const alertEl = document.getElementById('cashModalAlert');
+      alertEl.classList.add('hidden');
+      setCashLoading(true);
+      const res = await executeTransaksi(pendingCashContext, '');
+      if (!res.ok) {
+        alertEl.textContent = res.message || 'Konfirmasi Cash gagal diproses.';
+        alertEl.classList.remove('hidden');
+        setCashLoading(false);
+      }
+    });
+
+    document.getElementById('btnUnduhPng').addEventListener('click', async () => {
+      const target = document.getElementById('area-struk-capture');
+      if (!target) return;
+      const canvas = await html2canvas(target, { scale: 3, backgroundColor: null, useCORS: true });
+      const trxMatch = target.innerText.match(/TRX-[A-Z0-9-]+/);
+      const link = document.createElement('a');
+      link.download = trxMatch ? `${trxMatch[0]}.png` : `struk-sipecil-${Date.now()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+
+    document.getElementById('pinVerifyForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const alertEl = document.getElementById('pinModalAlert');
+      const pinVal = String(document.getElementById('inputPinSantri').value || '').trim();
+      if (!pendingTrxContext || !selectedSantri) return;
+      if (!pinVal) {
+        alertEl.textContent = 'PIN SiPecil wajib diisi.';
+        alertEl.classList.remove('hidden');
+        return;
+      }
+      alertEl.classList.add('hidden');
+      setPinLoading(true);
+      const res = await executeTransaksi(pendingTrxContext, pinVal);
+      if (!res.ok) {
+        alertEl.textContent = res.message || 'Verifikasi PIN gagal.';
+        alertEl.classList.remove('hidden');
+        setPinLoading(false);
+      }
+    });
+
+    document.getElementById('kasirForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!selectedSantri) return openWarningModal('Data santri tidak ditemukan.');
+      if (String(selectedSantri.status || 'AKTIF').toUpperCase() !== 'AKTIF') {
+        return openWarningModal(`Kartu santri berstatus ${selectedSantri.status}. Transaksi tidak dapat diproses.`);
+      }
+
+      const isSetor = isSetorType(selectedJenis);
+      const isLainnya = isLainnyaType(selectedJenis);
+      const sudahBayarAdmin = hasPaidAdminBulananThisMonth(riwayatData);
+      const isAdminBulanan = isLainnya && !sudahBayarAdmin && selectedSubJenisLainnya === 'ADMIN_BULANAN';
+      const metodePembayaran = isLainnya ? selectedMetodeLainnya : 'POTONG SALDO';
+      const isCash = isLainnya && metodePembayaran === 'CASH';
+      const petugas = String(document.getElementById('inputPetugas').value || 'Pengurus').trim() || 'Pengurus';
+
+      const { label: periodeLabel } = getPeriodeBulanWib(new Date());
+      const keterangan = isAdminBulanan
+        ? `Biaya Administrasi Bulan ${periodeLabel}`
+        : String(document.getElementById('inputKeterangan').value || '').trim();
+      const nominalInput = isAdminBulanan
+        ? ADMIN_BULANAN_NOMINAL
+        : parseRupiah(document.getElementById('inputNominal').value);
+
+      if (isLainnya && !keterangan) return openWarningModal('Keterangan pembayaran wajib diisi.');
+      if (nominalInput <= 0) return openWarningModal('Nominal transaksi harus lebih dari Rp 0.');
+
+      const ctx = {
+        isSetor,
+        isLainnya,
+        isAdminBulanan,
+        isCash,
+        metodePembayaran,
+        jenisLabel: formatJenisDisplay(selectedJenis),
+        nominalInput,
+        keterangan,
+        petugas
+      };
+
+      if (isLainnya && isCash) {
+        openCashConfirmModal(ctx);
+        return;
+      }
+
+      if (!isSetor && !isCash) {
+        openPinModal(ctx);
+        return;
+      }
+
+      const res = await executeTransaksi(ctx, '');
+      if (!res.ok) openWarningModal(res.message);
+    });
+
+    async function initKasirPage() {
+      updateGreetingByTime();
+      const { nis, cachedSantri } = readSantriFromSessionOrUrl();
+      if (cachedSantri) {
+        selectedSantri = cachedSantri;
+        renderSantriBox(selectedSantri);
+      } else if (!nis) {
+        document.getElementById('kasirDashboard').classList.add('hidden');
+        document.getElementById('emptySantriState').classList.remove('hidden');
+        return;
+      }
+      await fetchSantriAndRiwayat(selectedSantri?.id_sipecil || nis);
+    }
+
+    initKasirPage();
+  </script>
+</body>
+</html>
