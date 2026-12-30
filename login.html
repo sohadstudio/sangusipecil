@@ -503,6 +503,7 @@ textarea {
           class="brand-logo-img"
           src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/sanguhijau.png"
           alt="Logo Sangu Pecil"
+          onerror="this.style.display='none'"
         />
       </div>
     </header>
@@ -627,13 +628,14 @@ textarea {
 
 <script type="module">
 import {
+  STORAGE_KEYS,
   loginWaliSupabase,
   getWaliSession,
   setWaliSession
 } from './supabase-config.js';
 
-const WALI_SESSION_KEY = 'atm_santri_wali_session_v1';
-const WALI_CACHE_KEY = 'sangu_wali_cache_v1';
+const WALI_SESSION_KEY = STORAGE_KEYS.WALI_SESSION;
+const WALI_CACHE_KEY = STORAGE_KEYS.WALI_CACHE;
 const ADMIN_WA_NUMBER = '6283188447687';
 
 function writeWaliStorage(sessionData, cacheObj, remember) {
@@ -772,7 +774,7 @@ formWali.addEventListener('submit', async (e) => {
   btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Memverifikasi...</span>';
 
   try {
-    const res = await loginWaliSupabase(nis, pin);
+    const res = await loginWaliSupabase(nis, pin, remember);
     if (!res || !res.ok) {
       throw new Error((res && res.message) || 'ID SiPecil atau PIN SiPecil tidak sesuai.');
     }
