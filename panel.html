@@ -219,10 +219,6 @@
       </div>
 
       <div class="p-4 border-t border-forest-800/70 bg-forest-950/35 shrink-0 space-y-2 text-sm">
-        <a href="transaksi.html" class="w-full py-2 px-3 rounded-xl bg-forest-800/80 hover:bg-forest-700 text-forest-100 font-semibold flex items-center justify-center gap-2 transition">
-          <i class="fa-solid fa-cash-register"></i>
-          <span>Buka Kasir</span>
-        </a>
         <button onclick="handleLogout()" class="w-full py-2 px-3 rounded-xl bg-forest-950/90 hover:bg-red-600 text-forest-200 hover:text-white font-bold flex items-center justify-center gap-2 transition cursor-pointer">
           <i class="fa-solid fa-right-from-bracket"></i>
           <span>Keluar Akun</span>
@@ -283,14 +279,14 @@
         <!-- ==================== SECTION: BERANDA ==================== -->
         <div id="section-dashboard" class="space-y-5">
           <!-- HERO BANNER -->
-          <div class="hero-mint rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative overflow-hidden">
+          <div id="heroBanner" class="hero-mint rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative overflow-hidden transition-all duration-500">
             <div class="relative z-10">
-              <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-forest-800 bg-white/75 px-3 py-1 rounded-full mb-2">
-                <i class="fa-regular fa-calendar"></i>
+              <div id="greetingDateBadge" class="inline-flex items-center gap-1.5 text-xs font-semibold text-forest-800 bg-white/75 px-3 py-1 rounded-full mb-2">
+                <i id="greetingIcon" class="fa-regular fa-calendar"></i>
                 <span id="greetingDate">-</span>
               </div>
-              <h2 id="greetingTitle" class="text-xl sm:text-2xl font-extrabold text-forest-950 tracking-tight">Selamat datang, Admin!</h2>
-              <p class="text-sm text-forest-800/80 mt-1">Ringkasan saldo, transaksi harian, dan biaya administrasi Sangu SiPecil.</p>
+              <h2 id="greetingTitle" class="text-xl sm:text-2xl font-extrabold text-forest-950 tracking-tight">Selamat pagi, Admin!</h2>
+              <p id="greetingSubtitle" class="text-sm text-forest-800/80 mt-1">Ringkasan saldo, transaksi harian, dan biaya administrasi Sangu SiPecil.</p>
               <div class="flex flex-wrap items-center gap-2 mt-4">
                 <button onclick="switchSection('transaksi')" class="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-bold inline-flex items-center gap-2 transition cursor-pointer shadow-sm">
                   <i class="fa-solid fa-receipt"></i>
@@ -304,6 +300,7 @@
             </div>
             <div class="hidden md:flex items-center justify-center shrink-0 pr-2">
               <img
+                id="heroLogoImg"
                 src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/sanguhijau.png"
                 alt="Sangu SiPecil"
                 class="h-20 w-auto object-contain opacity-90"
@@ -349,7 +346,7 @@
                   <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400"></i>
                 </div>
                 <div id="kpiBiayaAdmin" class="text-lg font-extrabold text-slate-900 truncate">Rp 0</div>
-                <div id="kpiBiayaAdminCount" class="text-xs text-amber-700 font-semibold">0 transaksi</div>
+                <div id="kpiBiayaAdminCount" class="text-xs text-amber-700 font-semibold">0 transaksi bulan ini</div>
               </div>
             </button>
 
@@ -451,10 +448,10 @@
                 <tr class="bg-forest-50 border-b border-forest-100 text-forest-900">
                   <th class="py-2.5 px-3">ID Transaksi</th>
                   <th class="py-2.5 px-3">Waktu</th>
-                  <th class="py-2.5 px-3">Santri</th>
-                  <th class="py-2.5 px-3">Keterangan</th>
+                  <th class="py-2.5 px-3">Nama Santri</th>
+                  <th class="py-2.5 px-3">Jenis Transaksi</th>
                   <th class="py-2.5 px-3">Nominal</th>
-                  <th class="py-2.5 px-3">Jenis</th>
+                  <th class="py-2.5 px-3">Keterangan</th>
                   <th class="py-2.5 px-3 text-right">Struk</th>
                 </tr>
               </thead>
@@ -473,13 +470,14 @@
             <table class="w-full text-left text-sm whitespace-nowrap">
               <thead>
                 <tr class="bg-forest-50 border-b border-forest-100 text-forest-900">
-                  <th class="py-2.5 px-3">ID Top Up</th>
+                  <th class="py-2.5 px-3">ID Transaksi</th>
                   <th class="py-2.5 px-3">Waktu</th>
-                  <th class="py-2.5 px-3">Santri</th>
+                  <th class="py-2.5 px-3">Nama Santri</th>
                   <th class="py-2.5 px-3">Nominal</th>
                   <th class="py-2.5 px-3">Metode</th>
                   <th class="py-2.5 px-3">Petugas</th>
                   <th class="py-2.5 px-3">Status</th>
+                  <th class="py-2.5 px-3 text-right">Struk</th>
                 </tr>
               </thead>
               <tbody id="tableTopupBody" class="divide-y divide-slate-100"></tbody>
@@ -523,13 +521,13 @@
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
         <div>
           <h3 class="text-base font-extrabold text-slate-900">Pembagian Biaya Admin</h3>
-          <p id="biayaAdminModalCount" class="text-xs text-slate-500">0 transaksi biaya administrasi</p>
+          <p id="biayaAdminModalCount" class="text-xs text-slate-500">0 transaksi biaya administrasi bulan ini</p>
         </div>
         <button type="button" onclick="closeBiayaAdminModal()" class="p-1.5 text-slate-500 hover:text-slate-900 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="p-5 space-y-3 text-sm">
         <div class="p-3.5 rounded-2xl bg-forest-50 border border-forest-100 flex items-center justify-between">
-          <span class="font-bold text-forest-900">Total Terkumpul</span>
+          <span class="font-bold text-forest-900">Total Terkumpul (Bulan Ini)</span>
           <span id="biayaAdminModalTotal" class="text-base font-extrabold text-forest-950">Rp 0</span>
         </div>
         <div class="grid grid-cols-1 gap-2.5">
@@ -620,15 +618,17 @@
               <div style="font-size:7px;color:#64748b;">Jenis Transaksi</div>
               <div id="strukAdminJenis" style="font-size:9.5px;font-weight:800;">-</div>
             </div>
-            <div class="struk-row" style="font-size:8px;">
-              <span style="color:#475569;">Metode Pembayaran</span>
-              <strong id="strukAdminMetode">Cash</strong>
+            <div id="strukAdminDetailWrap">
+              <div class="struk-row" style="font-size:8px;">
+                <span style="color:#475569;">Metode Pembayaran</span>
+                <strong id="strukAdminMetode">Cash</strong>
+              </div>
+              <div class="struk-row" style="font-size:8px;">
+                <span style="color:#475569;">Nominal Pembayaran</span>
+                <strong id="strukAdminNominal">Rp 0</strong>
+              </div>
+              <div id="strukAdminRows" style="font-size:8px;"></div>
             </div>
-            <div class="struk-row" style="font-size:8px;">
-              <span style="color:#475569;">Nominal Pembayaran</span>
-              <strong id="strukAdminNominal">Rp 0</strong>
-            </div>
-            <div id="strukAdminRows" style="font-size:8px;"></div>
             <hr class="struk-dash" />
             <div class="struk-row" style="font-size:8px;">
               <span style="color:#475569;">Saldo Awal</span>
@@ -965,6 +965,67 @@
       return year && month && day ? `${year}-${month}-${day}` : '';
     };
 
+    const getJakartaMonthKey = (isoStr) => {
+      const dateKey = getJakartaDateKey(isoStr);
+      return dateKey ? dateKey.slice(0, 7) : '';
+    };
+
+    const getGreetingThemeByWib = () => {
+      const hourStr = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Jakarta',
+        hour: '2-digit',
+        hour12: false
+      }).format(new Date());
+      const h = parseInt(hourStr, 10) || 0;
+
+      if (h >= 4 && h < 11) {
+        return {
+          greeting: 'Selamat pagi',
+          icon: 'fa-solid fa-cloud-sun',
+          bannerStyle: 'linear-gradient(120deg, #fef3c7 0%, #fde68a 45%, #e7f6ee 100%)',
+          borderColor: '#fcd34d',
+          titleClass: 'text-xl sm:text-2xl font-extrabold text-amber-950 tracking-tight',
+          subClass: 'text-sm text-amber-900/80 mt-1',
+          badgeClass: 'inline-flex items-center gap-1.5 text-xs font-semibold text-amber-900 bg-white/80 px-3 py-1 rounded-full mb-2',
+          logoSrc: 'https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/sanguhijau.png'
+        };
+      }
+      if (h >= 11 && h < 15) {
+        return {
+          greeting: 'Selamat siang',
+          icon: 'fa-solid fa-sun',
+          bannerStyle: 'linear-gradient(120deg, #e0f2fe 0%, #bae6fd 50%, #e7f6ee 100%)',
+          borderColor: '#7dd3fc',
+          titleClass: 'text-xl sm:text-2xl font-extrabold text-sky-950 tracking-tight',
+          subClass: 'text-sm text-sky-900/80 mt-1',
+          badgeClass: 'inline-flex items-center gap-1.5 text-xs font-semibold text-sky-900 bg-white/80 px-3 py-1 rounded-full mb-2',
+          logoSrc: 'https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/sanguhijau.png'
+        };
+      }
+      if (h >= 15 && h < 18) {
+        return {
+          greeting: 'Selamat sore',
+          icon: 'fa-solid fa-cloud-sun',
+          bannerStyle: 'linear-gradient(120deg, #ffedd5 0%, #fed7aa 50%, #fde68a 100%)',
+          borderColor: '#fdba74',
+          titleClass: 'text-xl sm:text-2xl font-extrabold text-orange-950 tracking-tight',
+          subClass: 'text-sm text-orange-900/80 mt-1',
+          badgeClass: 'inline-flex items-center gap-1.5 text-xs font-semibold text-orange-900 bg-white/80 px-3 py-1 rounded-full mb-2',
+          logoSrc: 'https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/sanguhijau.png'
+        };
+      }
+      return {
+        greeting: 'Selamat malam',
+        icon: 'fa-solid fa-moon',
+        bannerStyle: 'linear-gradient(120deg, #0f172a 0%, #1e293b 55%, #0d3629 100%)',
+        borderColor: '#334155',
+        titleClass: 'text-xl sm:text-2xl font-extrabold text-white tracking-tight',
+        subClass: 'text-sm text-slate-200/85 mt-1',
+        badgeClass: 'inline-flex items-center gap-1.5 text-xs font-semibold text-amber-200 bg-white/10 px-3 py-1 rounded-full mb-2',
+        logoSrc: 'https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/sanguputih.png'
+      };
+    };
+
     const getAdminSession = () => {
       const raw = localStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) || sessionStorage.getItem(STORAGE_KEYS.ADMIN_SESSION);
       if (!raw) return null;
@@ -1014,6 +1075,7 @@
     let currentUser = null;
     let jenisDonutInstance = null;
     let lastRenderedTrxList = [];
+    let lastRenderedTopupList = [];
     let lastTodayTrxList = [];
     let lastBiayaAdminList = [];
     let lastRenderedSantriList = [];
@@ -1036,8 +1098,23 @@
     const renderHeaderUser = () => {
       const name = currentUser?.nama_lengkap || currentUser?.username || 'Admin';
       const initials = name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'AD';
+      const theme = getGreetingThemeByWib();
+
       document.getElementById('headerUserName').textContent = name;
-      document.getElementById('greetingTitle').textContent = `Selamat datang, ${name}!`;
+      document.getElementById('greetingTitle').textContent = `${theme.greeting}, ${name}!`;
+      document.getElementById('greetingTitle').className = theme.titleClass;
+      document.getElementById('greetingSubtitle').className = theme.subClass;
+      document.getElementById('greetingDateBadge').className = theme.badgeClass;
+      document.getElementById('greetingIcon').className = theme.icon;
+
+      const hero = document.getElementById('heroBanner');
+      if (hero) {
+        hero.style.background = theme.bannerStyle;
+        hero.style.borderColor = theme.borderColor;
+      }
+      const heroLogo = document.getElementById('heroLogoImg');
+      if (heroLogo) heroLogo.src = theme.logoSrc;
+
       const wrap = document.getElementById('headerUserAvatarWrap');
       if (currentUser?.foto_url) {
         wrap.innerHTML = `<img src="${escapeHtml(currentUser.foto_url)}" alt="Admin" class="w-full h-full object-cover" />`;
@@ -1179,6 +1256,7 @@
             id_trx: t.id_transaksi || t.id_trx || t.id || '-',
             waktu: formatTanggalWib(rawTime),
             date_key: getJakartaDateKey(rawTime),
+            month_key: getJakartaMonthKey(rawTime),
             struk_tanggal: strukWaktu.tanggal,
             struk_waktu: strukWaktu.waktu,
             nis,
@@ -1195,16 +1273,22 @@
 
         const topup = (topupRes.data || []).map((tp) => {
           const nis = String(tp.id_sipecil || '').trim().toUpperCase();
+          const rawTime = tp.waktu_topup || tp.created_at || '';
+          const strukWaktu = formatTanggalStruk(rawTime);
+          const s = santri.find((row) => row.id_sipecil === nis);
           return {
             id_topup: tp.id_topup || '-',
-            waktu: formatTanggalWib(tp.waktu_topup || tp.created_at),
+            waktu: formatTanggalWib(rawTime),
+            struk_tanggal: strukWaktu.tanggal,
+            struk_waktu: strukWaktu.waktu,
             nis,
             nama: tp.nama || namaById.get(nis) || nis,
             nominal: parseRupiah(tp.nominal_topup ?? tp.nominal),
             metode: tp.metode_pembayaran || '-',
             petugas: tp.petugas || tp.admin || tp.kasir || '-',
             status: tp.status || 'MENUNGGU',
-            catatan: tp.keterangan || ''
+            catatan: tp.keterangan || '',
+            saldo_akhir: s ? s.saldo : 0
           };
         });
 
@@ -1258,6 +1342,7 @@
       const q = (document.getElementById('globalSearch')?.value || '').toLowerCase().trim();
       const fKelas = document.getElementById('filterKelas')?.value || 'ALL';
       const todayKey = getJakartaDateKey();
+      const currentMonthKey = getJakartaMonthKey();
 
       const santriMap = new Map(dbState.santri.map((s) => [s.id_sipecil, s]));
 
@@ -1282,6 +1367,7 @@
       });
 
       lastRenderedTrxList = trx;
+      lastRenderedTopupList = topup;
       lastRenderedSantriList = santri;
 
       const totalSaldo = santri.reduce((a, s) => a + s.saldo, 0);
@@ -1289,7 +1375,9 @@
       const trxHariIniCount = trxHariIniList.length;
       const trxHariIniVolume = trxHariIniList.reduce((a, t) => a + t.nominal, 0);
 
+      // Biaya Admin Terkumpul khusus bulan berjalan (otomatis reset tiap tanggal 1 bulan baru)
       const biayaAdminList = trx.filter((t) => {
+        if (t.month_key !== currentMonthKey) return false;
         const jenisLabel = normalizeJenisLabel(t.jenis, t.catatan);
         const catatanLower = String(t.catatan || '').toLowerCase();
         return jenisLabel === 'ADMIN BULANAN' || (jenisLabel === 'BAYAR LAINNYA' && catatanLower.includes('biaya administrasi'));
@@ -1304,7 +1392,7 @@
       document.getElementById('kpiTotalSaldo').textContent = formatRupiah(totalSaldo);
       document.getElementById('kpiTrxHariIni').textContent = `(${trxHariIniCount}) ${formatRupiah(trxHariIniVolume)}`;
       document.getElementById('kpiBiayaAdmin').textContent = formatRupiah(totalBiayaAdmin);
-      document.getElementById('kpiBiayaAdminCount').textContent = `${biayaAdminList.length} transaksi`;
+      document.getElementById('kpiBiayaAdminCount').textContent = `${biayaAdminList.length} transaksi bulan ini`;
       document.getElementById('kpiJumlahSantri').textContent = `${santri.length} Santri`;
 
       document.getElementById('countSantriBadge').textContent = `${santri.length} santri`;
@@ -1379,9 +1467,9 @@
             <td class="py-2.5 px-3 id-mono text-xs text-slate-700">${escapeHtml(t.id_trx)}</td>
             <td class="py-2.5 px-3 text-slate-500">${escapeHtml(t.waktu)}</td>
             <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(t.nama)}</td>
-            <td class="py-2.5 px-3 text-slate-600 max-w-[260px] truncate" title="${escapeHtml(t.catatan || '-')}">${escapeHtml(t.catatan || '-')}</td>
-            <td class="py-2.5 px-3 font-bold text-slate-900">${isMasuk ? '+' : '-'}${formatRupiah(t.nominal)}</td>
             <td class="py-2.5 px-3">${getJenisBadgeHtml(jenisLabel)}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900">${isMasuk ? '+' : '-'}${formatRupiah(t.nominal)}</td>
+            <td class="py-2.5 px-3 text-slate-600 max-w-[260px] truncate" title="${escapeHtml(t.catatan || '-')}">${escapeHtml(t.catatan || '-')}</td>
             <td class="py-2.5 px-3 text-right">
               <button type="button" onclick="bukaStrukTransaksiByIndex(${i})" class="px-2.5 py-1 rounded-lg bg-forest-50 hover:bg-forest-100 border border-forest-200 text-forest-800 text-xs font-bold cursor-pointer">
                 Struk
@@ -1391,17 +1479,32 @@
         `;
       }).join('') || '<tr><td colspan="7" class="py-6 text-center text-slate-400">Belum ada riwayat transaksi.</td></tr>';
 
-      document.getElementById('tableTopupBody').innerHTML = topup.map((tp) => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-2.5 px-3 id-mono text-xs text-slate-700">${escapeHtml(tp.id_topup)}</td>
-          <td class="py-2.5 px-3 text-slate-500">${escapeHtml(tp.waktu)}</td>
-          <td class="py-2.5 px-3 font-bold">${escapeHtml(tp.nama)}</td>
-          <td class="py-2.5 px-3 font-bold text-slate-900">${formatRupiah(tp.nominal)}</td>
-          <td class="py-2.5 px-3">${escapeHtml(tp.metode)}</td>
-          <td class="py-2.5 px-3 text-slate-700">${escapeHtml(tp.petugas || '-')}</td>
-          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-xs font-bold">${escapeHtml(tp.status)}</span></td>
-        </tr>
-      `).join('');
+      document.getElementById('tableTopupBody').innerHTML = topup.map((tp, i) => {
+        const rawStatus = String(tp.status || '').trim().toUpperCase();
+        const isBerhasil = rawStatus === 'DISETUJUI' || rawStatus === 'BERHASIL' || rawStatus === 'SELESAI';
+        const statusLabel = isBerhasil ? 'BERHASIL' : (rawStatus || 'MENUNGGU');
+        const statusClass = isBerhasil
+          ? 'bg-emerald-100 text-emerald-800'
+          : (rawStatus === 'DITOLAK' || rawStatus === 'GAGAL'
+            ? 'bg-rose-100 text-rose-700'
+            : 'bg-amber-50 text-amber-700');
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 id-mono text-xs text-slate-700">${escapeHtml(tp.id_topup)}</td>
+            <td class="py-2.5 px-3 text-slate-500">${escapeHtml(tp.waktu)}</td>
+            <td class="py-2.5 px-3 font-bold">${escapeHtml(tp.nama)}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900">${formatRupiah(tp.nominal)}</td>
+            <td class="py-2.5 px-3">${escapeHtml(tp.metode)}</td>
+            <td class="py-2.5 px-3 text-slate-700">${escapeHtml(tp.petugas || '-')}</td>
+            <td class="py-2.5 px-3"><span class="px-2.5 py-0.5 rounded-full ${statusClass} text-xs font-bold">${escapeHtml(statusLabel)}</span></td>
+            <td class="py-2.5 px-3 text-right">
+              <button type="button" onclick="bukaStrukTopupByIndex(${i})" class="px-2.5 py-1 rounded-lg bg-forest-50 hover:bg-forest-100 border border-forest-200 text-forest-800 text-xs font-bold cursor-pointer">
+                Struk
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="8" class="py-6 text-center text-slate-400">Belum ada pengajuan setor tunai.</td></tr>';
 
       const komposisiDate = document.getElementById('filterKomposisiTanggal')?.value || '';
       const trxKomposisi = komposisiDate ? trx.filter((t) => t.date_key === komposisiDate) : trx;
@@ -1484,7 +1587,7 @@
       const pengurus = Math.round(total * 0.50);
       const developer = total - pesantren - pengurus;
 
-      document.getElementById('biayaAdminModalCount').textContent = `${list.length} transaksi biaya administrasi`;
+      document.getElementById('biayaAdminModalCount').textContent = `${list.length} transaksi biaya administrasi bulan ini`;
       document.getElementById('biayaAdminModalTotal').textContent = formatRupiah(total);
       document.getElementById('splitPesantren').textContent = formatRupiah(pesantren);
       document.getElementById('splitPengurus').textContent = formatRupiah(pengurus);
@@ -1583,6 +1686,7 @@
       if (!t) return;
       const fallbackSplit = splitTanggalJam(t.waktu);
       const jenisLabel = normalizeJenisLabel(t.jenis, t.catatan);
+      const isSetor = jenisLabel === 'SETOR TUNAI';
 
       document.getElementById('strukAdminId').textContent = t.id_trx || '-';
       document.getElementById('strukAdminTanggal').textContent = t.struk_tanggal || fallbackSplit.tanggal;
@@ -1591,14 +1695,51 @@
       document.getElementById('strukAdminNis').textContent = t.nis || '-';
       document.getElementById('strukAdminPetugas').textContent = t.petugas || 'Pengurus';
       document.getElementById('strukAdminJenis').textContent = jenisLabel;
-      document.getElementById('strukAdminMetode').textContent = t.metode || 'Cash';
-      document.getElementById('strukAdminNominal').textContent = formatRupiah(t.nominal);
-      document.getElementById('strukAdminRows').innerHTML = t.catatan
-        ? `<div class="struk-row"><span style="color:#475569;">Keterangan</span><strong style="text-align:right;max-width:36mm;">${escapeHtml(t.catatan)}</strong></div>`
-        : '';
+
+      const detailWrap = document.getElementById('strukAdminDetailWrap');
+      if (isSetor) {
+        if (detailWrap) detailWrap.style.display = 'none';
+        document.getElementById('strukAdminRows').innerHTML = '';
+      } else {
+        if (detailWrap) detailWrap.style.display = 'block';
+        document.getElementById('strukAdminMetode').textContent = t.metode || 'Cash';
+        document.getElementById('strukAdminNominal').textContent = formatRupiah(t.nominal);
+        document.getElementById('strukAdminRows').innerHTML = t.catatan
+          ? `<div class="struk-row"><span style="color:#475569;">Keterangan</span><strong style="text-align:right;max-width:36mm;">${escapeHtml(t.catatan)}</strong></div>`
+          : '';
+      }
+
       document.getElementById('strukAdminSaldoAwal').textContent = formatRupiah(t.saldo_awal);
-      document.getElementById('strukAdminNominalTrx').textContent = formatRupiah(t.nominal);
+      document.getElementById('strukAdminNominalTrx').textContent = `${isSetor ? '+' : '-'}${formatRupiah(t.nominal)}`;
       document.getElementById('strukAdminSaldo').textContent = formatRupiah(t.saldo_akhir);
+
+      const m = document.getElementById('modalStrukAdmin');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    };
+
+    window.bukaStrukTopupByIndex = (idx) => {
+      const tp = lastRenderedTopupList[idx];
+      if (!tp) return;
+      const fallbackSplit = splitTanggalJam(tp.waktu);
+      const saldoAkhir = parseRupiah(tp.saldo_akhir);
+      const saldoAwal = Math.max(0, saldoAkhir - parseRupiah(tp.nominal));
+
+      document.getElementById('strukAdminId').textContent = tp.id_topup || '-';
+      document.getElementById('strukAdminTanggal').textContent = tp.struk_tanggal || fallbackSplit.tanggal;
+      document.getElementById('strukAdminWaktu').textContent = tp.struk_waktu || fallbackSplit.waktu;
+      document.getElementById('strukAdminNama').textContent = tp.nama || '-';
+      document.getElementById('strukAdminNis').textContent = tp.nis || '-';
+      document.getElementById('strukAdminPetugas').textContent = tp.petugas || 'Pengurus';
+      document.getElementById('strukAdminJenis').textContent = 'SETOR TUNAI';
+
+      const detailWrap = document.getElementById('strukAdminDetailWrap');
+      if (detailWrap) detailWrap.style.display = 'none';
+      document.getElementById('strukAdminRows').innerHTML = '';
+
+      document.getElementById('strukAdminSaldoAwal').textContent = formatRupiah(saldoAwal);
+      document.getElementById('strukAdminNominalTrx').textContent = `+${formatRupiah(tp.nominal)}`;
+      document.getElementById('strukAdminSaldo').textContent = formatRupiah(saldoAkhir);
 
       const m = document.getElementById('modalStrukAdmin');
       m.classList.remove('hidden');
@@ -1709,7 +1850,6 @@
       const namaAyah = document.getElementById('editNamaAyah').value.trim();
       const namaIbu = document.getElementById('editNamaIbu').value.trim();
       const alamatLengkap = document.getElementById('editAlamatLengkap').value.trim();
-      const fotoUrl = document.getElementById('editFotoUrl').value.trim();
 
       openKonfirmasiSantriModal({
         title: 'Konfirmasi Simpan Perubahan',
