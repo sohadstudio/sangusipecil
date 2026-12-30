@@ -2340,27 +2340,44 @@
       const fotoUrl = document.getElementById('admFotoUrl').value.trim();
 
       if (!namaLengkap || !username) {
-        window.showToastNotif('Nama lengkap dan username wajib diisi.', 'Validasi Gagal');
+        window.showToastNotif('Nama lengkap dan username wajib diisi.', 'Validasi');
         return;
       }
 
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i><span>Menyimpan...</span>';
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>Menyimpan...';
       }
 
-      try {
-        let saved = false;
-        let lastErrorMessage = '';
-        const targetUsername = oldUsername || username;
+      const targetUsername = oldUsername || username;
+      let saved = false;
+      let lastErrorMessage = '';
 
-        // 1. Coba RPC terlebih dahulu (paling aman karena tidak mengekspos tabel admin ke anon UPDATE)
-        const { data: rpcData, error: rpcError } = await supabase.rpc('rpc_admin_update_profile', {
+      try {
+        // 1. Coba RPC terlebih dahulu (kirim p_password: null agar tidak ambigu jika ada overload)
+        let rpcData = null;
+        let rpcError = null;
+
+        ({ data: rpcData, error: rpcError } = await supabase.rpc('rpc_admin_update_profile', {
           p_old_username: targetUsername,
           p_username: username,
           p_nama_lengkap: namaLengkap,
-          p_foto_url: fotoUrl
-        });
+          p_foto_url: fotoUrl,
+          p_password: null
+        }));
+
+        const isAmbiguousRpc =
+          rpcError?.code === 'PGRST203' ||
+          String(rpcError?.message || '').toLowerCase().includes('could not choose the best candidate');
+
+        if (isAmbiguousRpc) {
+          ({ data: rpcData, error: rpcError } = await supabase.rpc('rpc_admin_update_profile', {
+            p_old_username: targetUsername,
+            p_username: username,
+            p_nama_lengkap: namaLengkap,
+            p_foto_url: fotoUrl
+          }));
+        }
 
         const isMissingRpc =
           rpcError?.code === 'PGRST202' ||
