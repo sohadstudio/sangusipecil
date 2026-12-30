@@ -258,8 +258,8 @@
           id="btnPanelLogin"
           class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-forest-800 to-forest-600 hover:from-forest-900 hover:to-forest-700 text-white font-extrabold transition cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-forest-900/20"
         >
-          <span>Masuk ke Panel</span>
-          <i class="fa-solid fa-arrow-right"></i>
+          <span id="btnPanelLoginText">Masuk ke Panel</span>
+          <i id="btnPanelLoginIcon" class="fa-solid fa-arrow-right"></i>
         </button>
       </form>
     </div>
@@ -1116,7 +1116,7 @@
 
       const avatarWrap = document.getElementById('admProfileAvatarWrap');
       if (currentUser?.foto_url) {
-        avatarWrap.innerHTML = `<img src="${escapeHtml(currentUser.foto_url)}" alt="Admin" class="w-full h-full object-cover" />`;
+        avatarWrap.innerHTML = `<img src="${escapeHtml(currentUser.foto_url)}" alt="Admin" class="w-full h-full object-cover" onerror="this.parentElement.textContent='${escapeHtml(initials)}'" />`;
       } else {
         avatarWrap.textContent = initials;
       }
@@ -1318,6 +1318,14 @@
       sessionStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
     };
 
+    const getAdminPhotoUrl = (row = {}) =>
+      String(
+        row?.link_foto_profil ||
+        row?.foto_url ||
+        row?.avatar_url ||
+        ''
+      ).trim();
+
     const loginAdminSupabase = async (username, pin, remember = true) => {
       const u = String(username || '').trim().toLowerCase();
       const p = String(pin || '').trim();
@@ -1326,11 +1334,20 @@
       if (error) return { ok: false, message: error.message };
       const row = Array.isArray(data) ? data[0] : data;
       if (!row || !row.ok) return { ok: false, message: row?.message || 'Username atau password tidak sesuai.' };
+      let fotoUrl = getAdminPhotoUrl(row);
+      if (!fotoUrl) {
+        const { data: adminRow } = await supabase
+          .from('admin')
+          .select('username, nama_petugas, link_foto_profil, status')
+          .eq('username', row.username)
+          .maybeSingle();
+        fotoUrl = getAdminPhotoUrl(adminRow);
+      }
       const user = {
         username: row.username,
-        nama_lengkap: row.nama_lengkap || row.username,
+        nama_lengkap: row.nama_lengkap || row.nama_petugas || row.username,
         role: String(row.role || 'ADMIN').toUpperCase(),
-        foto_url: row.foto_url || ''
+        foto_url: fotoUrl
       };
       setAdminSession(user, remember);
       return { ok: true, user };
@@ -1384,13 +1401,35 @@
 
       const wrap = document.getElementById('headerUserAvatarWrap');
       if (currentUser?.foto_url) {
-        wrap.innerHTML = `<img src="${escapeHtml(currentUser.foto_url)}" alt="Admin" class="w-full h-full object-cover" />`;
+        wrap.innerHTML = `<img src="${escapeHtml(currentUser.foto_url)}" alt="Admin" class="w-full h-full object-cover" onerror="this.parentElement.textContent='${escapeHtml(initials)}'" />`;
       } else {
         wrap.textContent = initials;
       }
     };
 
-    const enterDashboard = (userObj) => {
+    const syncAdminProfileFromDb = async (userObj) => {
+      if (!userObj?.username) return userObj;
+      try {
+        const { data, error } = await supabase
+          .from('admin')
+          .select('username, nama_petugas, link_foto_profil, status')
+          .eq('username', String(userObj.username).trim().toLowerCase())
+          .maybeSingle();
+        if (error || !data) return userObj;
+        const dbPhoto = getAdminPhotoUrl(data);
+        const merged = {
+          ...userObj,
+          nama_lengkap: data.nama_petugas || userObj.nama_lengkap || userObj.username,
+          foto_url: dbPhoto || userObj.foto_url || ''
+        };
+        setAdminSession(merged, true);
+        return merged;
+      } catch (_) {
+        return userObj;
+      }
+    };
+
+    const enterDashboard = async (userObj) => {
       currentUser = userObj;
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('mainDashboard').classList.remove('hidden');
@@ -1403,6 +1442,11 @@
         year: 'numeric'
       });
       renderHeaderUser();
+      const synced = await syncAdminProfileFromDb(userObj);
+      if (synced && synced.foto_url !== userObj?.foto_url) {
+        currentUser = synced;
+        renderHeaderUser();
+      }
       refreshAllData();
     };
 
@@ -1415,6 +1459,8 @@
       e.preventDefault();
       const errEl = document.getElementById('panelLoginError');
       const btn = document.getElementById('btnPanelLogin');
+      const btnText = document.getElementById('btnPanelLoginText');
+      const btnIcon = document.getElementById('btnPanelLoginIcon');
       errEl.classList.add('hidden');
 
       const username = document.getElementById('panelUsername').value.trim();
@@ -1422,6 +1468,10 @@
       const remember = document.getElementById('panelRemember').checked;
 
       btn.disabled = true;
+      btn.classList.add('opacity-85', 'cursor-wait');
+      if (btnText) btnText.textContent = 'Verifikasi...';
+      if (btnIcon) btnIcon.className = 'fa-solid fa-spinner fa-spin';
+
       try {
         const res = await loginAdminSupabase(username, pin, remember);
         if (!res?.ok || !res.user) throw new Error(res?.message || 'Username atau password tidak valid.');
@@ -1431,6 +1481,9 @@
         errEl.classList.remove('hidden');
       } finally {
         btn.disabled = false;
+        btn.classList.remove('opacity-85', 'cursor-wait');
+        if (btnText) btnText.textContent = 'Masuk ke Panel';
+        if (btnIcon) btnIcon.className = 'fa-solid fa-arrow-right';
       }
     });
 
@@ -2395,16 +2448,15 @@
 
         // 2. Jika RPC belum ada, coba update langsung ke kandidat tabel admin (abaikan jika tabel tidak ada)
         if (!saved) {
-          for (const tableName of ['admin_users', 'data_admin', 'admins', 'users_admin']) {
+          for (const tableName of ['admin', 'admin_users', 'data_admin', 'admins', 'users_admin']) {
+            const updatePayload = tableName === 'admin'
+              ? { username, nama_petugas: namaLengkap, link_foto_profil: fotoUrl }
+              : { username, nama_lengkap: namaLengkap, foto_url: fotoUrl };
             const { data: updatedRows, error: tableError } = await supabase
               .from(tableName)
-              .update({
-                username,
-                nama_lengkap: namaLengkap,
-                foto_url: fotoUrl
-              })
+              .update(updatePayload)
               .eq('username', targetUsername)
-              .select('username, nama_lengkap, foto_url');
+              .select('*');
 
             if (!tableError && Array.isArray(updatedRows) && updatedRows.length > 0) {
               saved = true;
