@@ -84,6 +84,7 @@
       font-size: 9px;
       line-height: 1.4;
       box-sizing: border-box;
+      overflow-wrap: anywhere;
     }
     .struk-zigzag {
       height: 10px;
@@ -93,8 +94,7 @@
       background-repeat: repeat-x;
       background-size: 10px 10px;
     }
-    #print-area * { box-sizing: border-box; color: #000000; }
-    #print-area .struk-logo-bw {
+    #print-area * { box-sizing: border-box; color: #000000; max-width: 100%; }
       display: block;
       max-height: 36px;
       max-width: 140px;
@@ -279,11 +279,11 @@
           <img
             src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/sanguputih.png"
             alt="Sangu SiPecil"
-            class="h-20 w-auto object-contain drop-shadow-sm"
+            class="h-16 sm:h-20 w-auto object-contain drop-shadow-sm"
           />
-          <div class="min-w-0">
+          <div class="min-w-0 max-w-full">
             <div class="text-xs text-forest-200/85 truncate mt-0.5">Panel Admin Sangu SiPecil</div>
-            <div class="text-lg font-extrabold leading-tight tracking-tight truncate">PPS. NU Erka</div>
+            <div class="text-base sm:text-lg font-extrabold leading-snug tracking-tight break-words">Sangu SiPecil PPS. NU Raden Keunyeup</div>
           </div>
         </div>
 
@@ -559,15 +559,15 @@
               <span>Riwayat Transaksi</span>
             </h2>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" id="btnBackupSheets" onclick="backupKeGoogleSheets()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-forest-950 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition cursor-pointer shadow-sm">
+              <button type="button" id="btnBackupSheets" onclick="backupKeGoogleSheets()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-forest-950 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition cursor-pointer shadow-sm whitespace-nowrap">
                 <i class="fa-solid fa-cloud-arrow-up"></i>
                 <span>Backup Sheets</span>
               </button>
-              <button type="button" onclick="downloadRiwayatPdf()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition cursor-pointer shadow-sm">
+              <button type="button" onclick="downloadRiwayatPdf()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition cursor-pointer shadow-sm whitespace-nowrap">
                 <i class="fa-solid fa-file-pdf"></i>
                 <span>Unduh PDF</span>
               </button>
-              <button type="button" onclick="printRiwayatTransaksi()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition cursor-pointer">
+              <button type="button" onclick="printRiwayatTransaksi()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap">
                 <i class="fa-solid fa-print"></i>
                 <span>Print</span>
               </button>
