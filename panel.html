@@ -145,94 +145,89 @@
   </div>
 
   <!-- ==================== 1. LOGIN PANEL ADMIN ==================== -->
-  <div id="loginScreen" class="min-h-screen w-full flex items-center justify-center p-4 sm:p-8 lg:p-12 relative overflow-hidden bg-gradient-to-br from-[#023d2e] via-[#045640] to-[#067054]">
-    <div class="pointer-events-none absolute -top-32 -left-32 w-96 h-96 rounded-full bg-emerald-400/20 blur-3xl"></div>
-    <div class="pointer-events-none absolute -bottom-32 -right-32 w-[28rem] h-[28rem] rounded-full bg-amber-300/15 blur-3xl"></div>
+  <div id="loginScreen" class="min-h-screen w-full grid grid-cols-1 lg:grid-cols-12 overflow-hidden bg-white">
+    <!-- Panel Kiri Fresh Brand -->
+    <div class="lg:col-span-6 hero-mint p-8 sm:p-12 lg:p-16 text-white flex flex-col justify-between relative overflow-hidden">
+      <i class="fa-solid fa-sparkles hero-star text-amber-300/90 text-base top-8 right-8"></i>
+      <div class="relative z-10 space-y-5 max-w-xl">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/20 text-amber-200 text-xs font-bold">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Portal Pengurus Erka</span>
+        </div>
+        <img
+          src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/sanguputih.png"
+          alt="Sangu SiPecil"
+          class="h-14 w-auto object-contain"
+        />
+        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight">Kelola Tabungan Santri Lebih Mudah &amp; Cepat</h2>
+        <p class="text-sm sm:text-base text-emerald-100/85 leading-relaxed max-w-lg">
+          Pantau saldo santri, verifikasi setor tunai, cetak struk thermal, dan kelola data santri dalam satu panel terpadu.
+        </p>
+      </div>
 
-    <div class="relative z-10 w-full max-w-6xl min-h-[78vh] bg-white/95 backdrop-blur-xl rounded-[32px] shadow-[0_28px_80px_-15px_rgba(0,0,0,0.45)] border border-white/20 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-      <!-- Panel Kiri Fresh Brand -->
-      <div class="lg:col-span-6 hero-mint p-8 sm:p-12 text-white flex flex-col justify-between relative overflow-hidden">
-        <i class="fa-solid fa-sparkles hero-star text-amber-300/90 text-base top-8 right-8"></i>
-        <div class="relative z-10 space-y-5">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/20 text-amber-200 text-xs font-bold">
-            <i class="fa-solid fa-shield-halved"></i>
-            <span>Portal Pengurus Erka</span>
-          </div>
+      <div class="relative z-10 mt-10 pt-6 border-t border-white/15 flex items-center gap-3 text-sm text-emerald-100/90 max-w-xl">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-300 animate-pulse"></span>
+        <span>PPS. NU Raden Keunyeup • SiPecil</span>
+      </div>
+    </div>
+
+    <!-- Panel Kanan Form Login -->
+    <div class="lg:col-span-6 p-8 sm:p-12 lg:p-16 flex flex-col justify-center bg-white">
+      <div class="mb-7 max-w-md w-full mx-auto">
+        <div class="flex items-center gap-2.5 mb-2">
           <img
-            src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/sanguputih.png"
-            alt="Sangu SiPecil"
-            class="h-14 w-auto object-contain"
+            src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/sanguhijau.png"
+            alt="Logo Sangu SiPecil"
+            class="h-8 w-auto object-contain lg:hidden"
           />
-          <h2 class="text-3xl sm:text-4xl font-black tracking-tight leading-tight">Kelola Tabungan Santri Lebih Mudah &amp; Cepat</h2>
-          <p class="text-sm sm:text-base text-emerald-100/85 leading-relaxed max-w-lg">
-            Pantau saldo santri, verifikasi setor tunai, cetak struk thermal, dan kelola data santri dalam satu panel terpadu.
-          </p>
+          <h1 class="text-2xl sm:text-3xl font-black text-forest-950 tracking-tight">Masuk Panel Admin</h1>
         </div>
-
-        <div class="relative z-10 mt-10 pt-6 border-t border-white/15 flex items-center gap-3 text-sm text-emerald-100/90">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-300 animate-pulse"></span>
-          <span>PPS. NU Raden Keunyeup • SiPecil</span>
-        </div>
+        <p class="text-sm text-slate-500">Silakan masukkan kredensial admin untuk melanjutkan.</p>
       </div>
 
-      <!-- Panel Kanan Form Login -->
-      <div class="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-center bg-white">
-        <div class="mb-7 max-w-md w-full mx-auto">
-          <div class="flex items-center gap-2.5 mb-2">
-            <img
-              src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/sanguhijau.png"
-              alt="Logo Sangu SiPecil"
-              class="h-8 w-auto object-contain lg:hidden"
+      <form id="formPanelLogin" class="space-y-4 text-sm max-w-md w-full mx-auto">
+        <div>
+          <label class="font-bold text-slate-700 block mb-1.5">Username Admin</label>
+          <div class="relative">
+            <i class="fa-regular fa-user text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input
+              type="text"
+              id="panelUsername"
+              required
+              autocomplete="username"
+              placeholder="Masukkan username"
+              class="w-full pl-10 pr-4 py-3 rounded-2xl bg-slate-50/90 border border-slate-200 text-sm font-medium focus:outline-none focus:bg-white focus:border-forest-600 focus:ring-4 focus:ring-forest-600/10 transition"
             />
-            <h1 class="text-2xl sm:text-3xl font-black text-forest-950 tracking-tight">Masuk Panel Admin</h1>
           </div>
-          <p class="text-sm text-slate-500">Silakan masukkan kredensial admin untuk melanjutkan.</p>
         </div>
-
-        <form id="formPanelLogin" class="space-y-4 text-sm max-w-md w-full mx-auto">
-          <div>
-            <label class="font-bold text-slate-700 block mb-1.5">Username Admin</label>
-            <div class="relative">
-              <i class="fa-regular fa-user text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-              <input
-                type="text"
-                id="panelUsername"
-                required
-                autocomplete="username"
-                placeholder="Masukkan username"
-                class="w-full pl-10 pr-4 py-3 rounded-2xl bg-slate-50/90 border border-slate-200 text-sm font-medium focus:outline-none focus:bg-white focus:border-forest-600 focus:ring-4 focus:ring-forest-600/10 transition"
-              />
-            </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1.5">PIN / Password</label>
+          <div class="relative">
+            <i class="fa-solid fa-lock text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input
+              type="password"
+              id="panelPin"
+              required
+              autocomplete="current-password"
+              placeholder="Masukkan password"
+              class="w-full pl-10 pr-4 py-3 rounded-2xl bg-slate-50/90 border border-slate-200 text-sm font-medium focus:outline-none focus:bg-white focus:border-forest-600 focus:ring-4 focus:ring-forest-600/10 transition"
+            />
           </div>
-          <div>
-            <label class="font-bold text-slate-700 block mb-1.5">PIN / Password</label>
-            <div class="relative">
-              <i class="fa-solid fa-lock text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-              <input
-                type="password"
-                id="panelPin"
-                required
-                autocomplete="current-password"
-                placeholder="Masukkan password"
-                class="w-full pl-10 pr-4 py-3 rounded-2xl bg-slate-50/90 border border-slate-200 text-sm font-medium focus:outline-none focus:bg-white focus:border-forest-600 focus:ring-4 focus:ring-forest-600/10 transition"
-              />
-            </div>
-          </div>
-          <label class="flex items-center gap-2.5 text-slate-600 cursor-pointer pt-0.5 select-none">
-            <input type="checkbox" id="panelRemember" checked class="w-4 h-4 rounded accent-forest-700" />
-            <span class="font-medium">Ingat sesi di perangkat ini</span>
-          </label>
-          <div id="panelLoginError" class="hidden p-3 rounded-2xl bg-red-50 border border-red-200 text-red-700 font-semibold"></div>
-          <button
-            type="submit"
-            id="btnPanelLogin"
-            class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-forest-800 to-forest-600 hover:from-forest-900 hover:to-forest-700 text-white font-extrabold transition cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-forest-900/20"
-          >
-            <span>Masuk ke Panel</span>
-            <i class="fa-solid fa-arrow-right"></i>
-          </button>
-        </form>
-      </div>
+        </div>
+        <label class="flex items-center gap-2.5 text-slate-600 cursor-pointer pt-0.5 select-none">
+          <input type="checkbox" id="panelRemember" checked class="w-4 h-4 rounded accent-forest-700" />
+          <span class="font-medium">Ingat sesi di perangkat ini</span>
+        </label>
+        <div id="panelLoginError" class="hidden p-3 rounded-2xl bg-red-50 border border-red-200 text-red-700 font-semibold"></div>
+        <button
+          type="submit"
+          id="btnPanelLogin"
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-forest-800 to-forest-600 hover:from-forest-900 hover:to-forest-700 text-white font-extrabold transition cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-forest-900/20"
+        >
+          <span>Masuk ke Panel</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </form>
     </div>
   </div>
 
