@@ -84,22 +84,31 @@ function removeStorage(key) {
   sessionStorage.removeItem(key);
 }
 
-// --- SESI ADMIN (panel.html) ---
+function normalizeAdminUser(rawUser = {}, fallbackUsername = '') {
+  const username = String(rawUser.username || fallbackUsername || '').trim();
+  const fotoUrl = String(
+    rawUser.link_foto_profil ?? rawUser.foto_url ?? rawUser.avatar_url ?? ''
+  ).trim();
+  return {
+    username,
+    nama_lengkap: String(rawUser.nama_petugas || rawUser.nama_lengkap || username).trim(),
+    role: String(rawUser.role || 'ADMIN').toUpperCase(),
+    foto_url: fotoUrl,
+    link_foto_profil: fotoUrl
+  };
+}
+
+// --- SESI ADMIN (admin.html / panel.html) ---
 export function getAdminSession() {
   const raw = readFromStorages(STORAGE_KEYS.ADMIN_SESSION);
   if (!raw) return null;
   const user = raw.user || raw;
-  return user && user.username ? user : null;
+  return user && user.username ? normalizeAdminUser(user) : null;
 }
 
 export function setAdminSession(userObj, remember = true) {
   if (!userObj || !userObj.username) return;
-  const normalized = {
-    username: String(userObj.username).trim(),
-    nama_lengkap: String(userObj.nama_lengkap || userObj.username).trim(),
-    role: String(userObj.role || 'ADMIN').toUpperCase(),
-    foto_url: String(userObj.foto_url || '').trim()
-  };
+  const normalized = normalizeAdminUser(userObj);
   writeStorage(
     STORAGE_KEYS.ADMIN_SESSION,
     { user: normalized, remember: Boolean(remember), loginAt: new Date().toISOString() },
@@ -179,14 +188,95 @@ export async function loginAdminSupabase(username, pin, remember = true) {
     return { ok: false, message: row?.message || 'Username atau PIN tidak sesuai.' };
   }
 
-  const user = {
-    username: row.username,
-    nama_lengkap: row.nama_lengkap || row.username,
-    role: String(row.role || 'ADMIN').toUpperCase(),
-    foto_url: row.foto_url || ''
-  };
+  const user = normalizeAdminUser(row, u);
   setAdminSession(user, remember);
   return { ok: true, user };
+}
+
+export async function fetchAdminProfileSupabase(username) {
+  const u = String(username || '').trim().toLowerCase();
+  if (!u) return { ok: false, message: 'Username kosong.', user: null };
+
+  const { data, error } = await supabase
+    .from('admin')
+    .select('username, nama_petugas, status, link_foto_profil')
+    .ilike('username', u)
+    .maybeSingle();
+
+  if (error || !data) {
+    return { ok: false, message: error?.message || 'Profil tidak ditemukan.', user: null };
+  }
+
+  const user = normalizeAdminUser(data, u);
+  return { ok: true, user };
+}
+
+export async function updateAdminProfileSupabase({
+  old_username,
+  username,
+  nama_lengkap,
+  foto_url,
+  password = null
+}) {
+  const oldU = String(old_username || username || '').trim().toLowerCase();
+  const newU = String(username || '').trim().toLowerCase();
+  const nama = String(nama_lengkap || '').trim();
+  const foto = String(foto_url || '').trim();
+  const pass = password ? String(password).trim() : null;
+
+  if (!oldU || !newU || !nama) {
+    return { ok: false, message: 'Nama lengkap dan username wajib diisi.' };
+  }
+
+  const { data: rpcData, error: rpcError } = await supabase.rpc('rpc_admin_update_profile', {
+    p_old_username: oldU,
+    p_username: newU,
+    p_nama_lengkap: nama,
+    p_foto_url: foto,
+    p_password: pass
+  });
+
+  const rpcRow = Array.isArray(rpcData) ? rpcData[0] : rpcData;
+  if (!rpcError && rpcRow?.ok !== false) {
+    return {
+      ok: true,
+      source: 'rpc',
+      user: normalizeAdminUser(
+        {
+          username: rpcRow?.username || newU,
+          nama_petugas: rpcRow?.nama_lengkap || nama,
+          link_foto_profil: rpcRow?.foto_url ?? foto
+        },
+        newU
+      )
+    };
+  }
+
+  const payload = {
+    username: newU,
+    nama_petugas: nama,
+    link_foto_profil: foto || null
+  };
+  if (pass) payload.password = pass;
+
+  const { data: updatedRows, error: tableError } = await supabase
+    .from('admin')
+    .update(payload)
+    .eq('username', oldU)
+    .select('username, nama_petugas, link_foto_profil');
+
+  if (!tableError && Array.isArray(updatedRows) && updatedRows.length > 0) {
+    return {
+      ok: true,
+      source: 'table',
+      user: normalizeAdminUser(updatedRows[0], newU)
+    };
+  }
+
+  return {
+    ok: false,
+    message: rpcRow?.message || rpcError?.message || tableError?.message || 'Gagal memperbarui profil admin.'
+  };
 }
 
 export async function loginWaliSupabase(idSipecil, pin, remember = true) {
