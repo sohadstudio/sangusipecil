@@ -454,7 +454,6 @@
                   <th class="py-2.5 px-3">Santri</th>
                   <th class="py-2.5 px-3">Keterangan</th>
                   <th class="py-2.5 px-3">Nominal</th>
-                  <th class="py-2.5 px-3">Saldo Akhir</th>
                   <th class="py-2.5 px-3">Jenis</th>
                   <th class="py-2.5 px-3 text-right">Struk</th>
                 </tr>
@@ -477,9 +476,9 @@
                   <th class="py-2.5 px-3">ID Top Up</th>
                   <th class="py-2.5 px-3">Waktu</th>
                   <th class="py-2.5 px-3">Santri</th>
-                  <th class="py-2.5 px-3">Keterangan</th>
                   <th class="py-2.5 px-3">Nominal</th>
                   <th class="py-2.5 px-3">Metode</th>
+                  <th class="py-2.5 px-3">Petugas</th>
                   <th class="py-2.5 px-3">Status</th>
                 </tr>
               </thead>
@@ -1199,6 +1198,7 @@
             nama: tp.nama || namaById.get(nis) || nis,
             nominal: parseRupiah(tp.nominal_topup ?? tp.nominal),
             metode: tp.metode_pembayaran || '-',
+            petugas: tp.petugas || tp.admin || tp.kasir || '-',
             status: tp.status || 'MENUNGGU',
             catatan: tp.keterangan || ''
           };
@@ -1377,7 +1377,6 @@
             <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(t.nama)}</td>
             <td class="py-2.5 px-3 text-slate-600 max-w-[260px] truncate" title="${escapeHtml(t.catatan || '-')}">${escapeHtml(t.catatan || '-')}</td>
             <td class="py-2.5 px-3 font-bold text-slate-900">${isMasuk ? '+' : '-'}${formatRupiah(t.nominal)}</td>
-            <td class="py-2.5 px-3 text-slate-800">${formatRupiah(t.saldo_akhir)}</td>
             <td class="py-2.5 px-3">${getJenisBadgeHtml(jenisLabel)}</td>
             <td class="py-2.5 px-3 text-right">
               <button type="button" onclick="bukaStrukTransaksiByIndex(${i})" class="px-2.5 py-1 rounded-lg bg-forest-50 hover:bg-forest-100 border border-forest-200 text-forest-800 text-xs font-bold cursor-pointer">
@@ -1386,16 +1385,16 @@
             </td>
           </tr>
         `;
-      }).join('') || '<tr><td colspan="8" class="py-6 text-center text-slate-400">Belum ada riwayat transaksi.</td></tr>';
+      }).join('') || '<tr><td colspan="7" class="py-6 text-center text-slate-400">Belum ada riwayat transaksi.</td></tr>';
 
       document.getElementById('tableTopupBody').innerHTML = topup.map((tp) => `
         <tr class="hover:bg-slate-50">
           <td class="py-2.5 px-3 id-mono text-xs text-slate-700">${escapeHtml(tp.id_topup)}</td>
           <td class="py-2.5 px-3 text-slate-500">${escapeHtml(tp.waktu)}</td>
           <td class="py-2.5 px-3 font-bold">${escapeHtml(tp.nama)}</td>
-          <td class="py-2.5 px-3">${escapeHtml(tp.catatan || '-')}</td>
           <td class="py-2.5 px-3 font-bold text-slate-900">${formatRupiah(tp.nominal)}</td>
           <td class="py-2.5 px-3">${escapeHtml(tp.metode)}</td>
+          <td class="py-2.5 px-3 text-slate-700">${escapeHtml(tp.petugas || '-')}</td>
           <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-xs font-bold">${escapeHtml(tp.status)}</span></td>
         </tr>
       `).join('');
@@ -1768,25 +1767,6 @@
               .eq('id_sipecil', s.id_sipecil);
             if (error) throw error;
           }
-          await refreshAllData();
-        }
-      });
-    };
-
-    window.confirmHapusSantri = (idx) => {
-      const s = lastRenderedSantriList[idx];
-      if (!s) return;
-      openKonfirmasiSantriModal({
-        title: 'Konfirmasi Hapus Santri',
-        message: `Hapus data santri ${s.nama} (${s.id_sipecil})? Tindakan ini tidak dapat dibatalkan.`,
-        buttonText: 'Ya, Hapus',
-        variant: 'danger',
-        onConfirm: async () => {
-          const { error } = await supabase
-            .from('data_santri')
-            .delete()
-            .eq('id_sipecil', s.id_sipecil);
-          if (error) throw error;
           await refreshAllData();
         }
       });
