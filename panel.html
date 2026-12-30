@@ -2407,7 +2407,6 @@
       let lastErrorMessage = '';
 
       try {
-        // 1. Coba RPC terlebih dahulu (kirim p_password: null agar tidak ambigu jika ada overload)
         let rpcData = null;
         let rpcError = null;
 
@@ -2446,7 +2445,6 @@
           lastErrorMessage = rpcError.message;
         }
 
-        // 2. Jika RPC belum ada, coba update langsung ke kandidat tabel admin (abaikan jika tabel tidak ada)
         if (!saved) {
           for (const tableName of ['admin', 'admin_users', 'data_admin', 'admins', 'users_admin']) {
             const updatePayload = tableName === 'admin'
