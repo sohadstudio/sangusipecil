@@ -13,6 +13,14 @@ export const STORAGE_KEYS = {
   ADMIN_SESSION: 'sangu_pecil_admin_session_v1'
 };
 
+export const escapeHtml = (s) =>
+  String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
 export const parseRupiah = (v) =>
   typeof v === 'number' && Number.isFinite(v)
     ? Math.trunc(v)
@@ -25,8 +33,13 @@ export const formatLimitLabel = (limitHarian) =>
 
 export const getEffectiveSisaLimit = (s) => {
   if (!s) return 0;
-  if (parseRupiah(s.limit_harian) <= 0) return parseRupiah(s.total_saldo);
-  return parseRupiah(s.sisa_limit);
+  const limitHarian = parseRupiah(s.limit_harian);
+  const saldo = parseRupiah(s.total_saldo ?? s.saldo);
+  if (limitHarian <= 0) return saldo;
+  const rawSisa = s.sisa_limit !== undefined && s.sisa_limit !== null && s.sisa_limit !== ''
+    ? parseRupiah(s.sisa_limit)
+    : saldo;
+  return Math.min(rawSisa, limitHarian);
 };
 
 export function formatTanggalWib(isoStr) {
@@ -85,7 +98,7 @@ function removeStorage(key) {
 }
 
 function normalizeAdminUser(rawUser = {}, fallbackUsername = '') {
-  const username = String(rawUser.username || fallbackUsername || '').trim();
+  const username = String(rawUser.username || fallbackUsername || '').trim().toLowerCase();
   const fotoUrl = String(
     rawUser.link_foto_profil ?? rawUser.foto_url ?? rawUser.avatar_url ?? ''
   ).trim();
@@ -130,7 +143,7 @@ export function getWaliSession() {
     id_sipecil: id,
     nis: id,
     nama_lengkap: String(raw.nama_lengkap || '').trim(),
-    remember: Boolean(raw.remember)
+    remember: raw.remember !== undefined ? Boolean(raw.remember) : true
   };
 }
 
@@ -158,7 +171,7 @@ export function getKasirSantriSession() {
   return readFromStorages(STORAGE_KEYS.KASIR_SANTRI);
 }
 
-export function setKasirSantriSession(santriObj) {
+export function setKasirSantriSession(santriObj, remember = true) {
   if (!santriObj) return;
   const id = String(santriObj.id_sipecil || santriObj.nis || '').trim().toUpperCase();
   if (!id) return;
@@ -167,7 +180,7 @@ export function setKasirSantriSession(santriObj) {
     id_sipecil: id,
     nis: id
   };
-  localStorage.setItem(STORAGE_KEYS.KASIR_SANTRI, JSON.stringify(payload));
+  writeStorage(STORAGE_KEYS.KASIR_SANTRI, payload, Boolean(remember));
 }
 
 // --- AUTH & RPC ---
@@ -290,11 +303,12 @@ export async function loginWaliSupabase(idSipecil, pin, remember = true) {
   });
 
   if (error) return { ok: false, message: error.message };
-  if (!data || !data.ok) {
-    return { ok: false, message: data?.message || 'ID SiPecil atau PIN tidak sesuai.' };
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row || !row.ok) {
+    return { ok: false, message: row?.message || 'ID SiPecil atau PIN tidak sesuai.' };
   }
 
-  const santri = data.santri || {};
+  const santri = row.santri || {};
   const finalId = String(santri.id_sipecil || nis).trim().toUpperCase();
   setWaliSession({
     id_sipecil: finalId,
@@ -306,8 +320,8 @@ export async function loginWaliSupabase(idSipecil, pin, remember = true) {
   return {
     ok: true,
     santri: { ...santri, id_sipecil: finalId },
-    riwayat: data.riwayat || [],
-    topup: data.topup || []
+    riwayat: row.riwayat || [],
+    topup: row.topup || []
   };
 }
 
@@ -337,10 +351,11 @@ export async function updateLimitWaliSupabase(idSipecil, pin, limitBaru) {
   const { data, error } = await supabase.rpc('rpc_update_limit_wali', {
     p_id_sipecil: String(idSipecil || '').trim().toUpperCase(),
     p_pin: String(pin || '').trim(),
-    p_limit_baru: parseRupiah(limitBaru)
+    p_limit_baru: Math.max(0, parseRupiah(limitBaru))
   });
   if (error) return { ok: false, message: error.message };
-  return data || { ok: false, message: 'Respons RPC kosong.' };
+  const row = Array.isArray(data) ? data[0] : data;
+  return row || { ok: false, message: 'Respons RPC kosong.' };
 }
 
 export async function updatePinWaliSupabase(idSipecil, pinLama, pinBaru) {
@@ -350,7 +365,8 @@ export async function updatePinWaliSupabase(idSipecil, pinLama, pinBaru) {
     p_pin_baru: String(pinBaru || '').trim()
   });
   if (error) return { ok: false, message: error.message };
-  return data || { ok: false, message: 'Respons RPC kosong.' };
+  const row = Array.isArray(data) ? data[0] : data;
+  return row || { ok: false, message: 'Respons RPC kosong.' };
 }
 
 export async function prosesTransaksiKasirSupabase(p) {
@@ -363,9 +379,9 @@ export async function prosesTransaksiKasirSupabase(p) {
     p_pin: String(p.pin || '').trim(),
     p_keterangan: String(p.keterangan || '').trim()
   });
-  return error
-    ? { ok: false, message: error.message }
-    : data || { ok: false, message: 'Respons RPC kosong.' };
+  if (error) return { ok: false, message: error.message };
+  const row = Array.isArray(data) ? data[0] : data;
+  return row || { ok: false, message: 'Respons RPC kosong.' };
 }
 
 export async function setorTunaiKasirSupabase({
@@ -383,7 +399,8 @@ export async function setorTunaiKasirSupabase({
     p_keterangan: String(keterangan || '').trim()
   });
   if (error) return { ok: false, message: error.message };
-  return data || { ok: false, message: 'Respons RPC kosong.' };
+  const row = Array.isArray(data) ? data[0] : data;
+  return row || { ok: false, message: 'Respons RPC kosong.' };
 }
 
 export async function ajukanTopupSupabase({
@@ -454,19 +471,21 @@ export async function getAdminDashboardSupabase() {
     kamar: s.kamar || '',
     kelas_sekolah: s.kelas_sekolah || '',
     limit_harian: parseRupiah(s.limit_harian),
+    sisa_limit: getEffectiveSisaLimit(s),
     saldo: parseRupiah(s.total_saldo),
     tunggakan: parseRupiah(s.tunggakan || 0),
     status: s.status || 'AKTIF'
   }));
 
   const transaksi = (trxRes.data || []).map((t) => ({
-    id_trx: t.id_trx,
+    id_trx: t.id_transaksi || t.id_trx || '-',
     waktu: formatTanggalWib(t.waktu_transaksi),
     nis: t.id_sipecil,
-    nama: t.nama_lengkap || t.id_sipecil,
+    nama: t.nama_santri || t.nama_lengkap || t.id_sipecil,
     jenis: t.jenis_transaksi,
-    nominal: parseRupiah(t.nominal),
-    saldo_akhir: parseRupiah(t.saldo_sesudah),
+    nominal: parseRupiah(t.nominal_transaksi ?? t.nominal),
+    saldo_awal: parseRupiah(t.saldo_sebelum ?? t.saldo_awal),
+    saldo_akhir: parseRupiah(t.saldo_sesudah ?? t.saldo_akhir),
     petugas: t.petugas || 'Admin',
     catatan: t.keterangan || ''
   }));
@@ -475,7 +494,7 @@ export async function getAdminDashboardSupabase() {
     id_topup: tp.id_topup,
     waktu: formatTanggalWib(tp.waktu_topup),
     nis: tp.id_sipecil,
-    nama: tp.nama || tp.id_sipecil,
+    nama: tp.nama_santri || tp.nama || tp.id_sipecil,
     nominal: parseRupiah(tp.nominal_topup),
     metode: tp.metode_pembayaran || '-',
     link_bukti: tp.link_bukti || '',
