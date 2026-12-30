@@ -130,56 +130,109 @@
 </head>
 <body class="min-h-screen">
 
+  <!-- Toast Notifikasi Sukses / Info -->
+  <div id="toastNotif" class="fixed top-5 right-5 z-[95] hidden max-w-sm w-[calc(100vw-2.5rem)] rounded-2xl bg-forest-950/95 backdrop-blur-md text-white px-4 py-3.5 shadow-2xl border border-emerald-400/30 flex items-center gap-3 transition-all duration-300">
+    <div class="w-9 h-9 rounded-xl bg-emerald-400/20 text-emerald-300 flex items-center justify-center shrink-0">
+      <i class="fa-solid fa-circle-check text-lg"></i>
+    </div>
+    <div class="min-w-0 flex-1">
+      <div id="toastTitle" class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Berhasil</div>
+      <div id="toastMessage" class="text-sm font-semibold text-white leading-snug">Santri baru berhasil ditambahkan.</div>
+    </div>
+    <button type="button" onclick="hideToastNotif()" class="text-emerald-200/70 hover:text-white p-1 cursor-pointer" aria-label="Tutup Notifikasi">
+      <i class="fa-solid fa-xmark text-sm"></i>
+    </button>
+  </div>
+
   <!-- ==================== 1. LOGIN PANEL ADMIN ==================== -->
-  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-forest-950 via-forest-900 to-forest-700">
-    <div class="w-full max-w-sm bg-white rounded-3xl p-6 shadow-xl border border-forest-100">
-      <div class="text-center mb-5">
-        <img
-          src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/sanguhijau.png"
-          alt="Sangu SiPecil"
-          class="h-12 w-auto mx-auto mb-2 object-contain"
-        />
-        <h1 class="text-lg font-extrabold text-slate-900">Login Panel Admin</h1>
-        <p class="text-xs text-slate-500 mt-0.5">Sangu SiPecil • PPS. NU Raden Keunyeup</p>
+  <div id="loginScreen" class="min-h-screen w-full flex items-center justify-center p-4 sm:p-8 lg:p-12 relative overflow-hidden bg-gradient-to-br from-[#023d2e] via-[#045640] to-[#067054]">
+    <div class="pointer-events-none absolute -top-32 -left-32 w-96 h-96 rounded-full bg-emerald-400/20 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-32 -right-32 w-[28rem] h-[28rem] rounded-full bg-amber-300/15 blur-3xl"></div>
+
+    <div class="relative z-10 w-full max-w-6xl min-h-[78vh] bg-white/95 backdrop-blur-xl rounded-[32px] shadow-[0_28px_80px_-15px_rgba(0,0,0,0.45)] border border-white/20 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+      <!-- Panel Kiri Fresh Brand -->
+      <div class="lg:col-span-6 hero-mint p-8 sm:p-12 text-white flex flex-col justify-between relative overflow-hidden">
+        <i class="fa-solid fa-sparkles hero-star text-amber-300/90 text-base top-8 right-8"></i>
+        <div class="relative z-10 space-y-5">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/20 text-amber-200 text-xs font-bold">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>Portal Pengurus Erka</span>
+          </div>
+          <img
+            src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/sanguputih.png"
+            alt="Sangu SiPecil"
+            class="h-14 w-auto object-contain"
+          />
+          <h2 class="text-3xl sm:text-4xl font-black tracking-tight leading-tight">Kelola Tabungan Santri Lebih Mudah &amp; Cepat</h2>
+          <p class="text-sm sm:text-base text-emerald-100/85 leading-relaxed max-w-lg">
+            Pantau saldo santri, verifikasi setor tunai, cetak struk thermal, dan kelola data santri dalam satu panel terpadu.
+          </p>
+        </div>
+
+        <div class="relative z-10 mt-10 pt-6 border-t border-white/15 flex items-center gap-3 text-sm text-emerald-100/90">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-300 animate-pulse"></span>
+          <span>PPS. NU Raden Keunyeup • SiPecil</span>
+        </div>
       </div>
 
-      <form id="formPanelLogin" class="space-y-3 text-sm">
-        <div>
-          <label class="font-bold text-slate-700 block mb-1">Username Admin</label>
-          <input
-            type="text"
-            id="panelUsername"
-            required
-            autocomplete="username"
-            placeholder="Masukkan username"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-forest-600"
-          />
+      <!-- Panel Kanan Form Login -->
+      <div class="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-center bg-white">
+        <div class="mb-7 max-w-md w-full mx-auto">
+          <div class="flex items-center gap-2.5 mb-2">
+            <img
+              src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/sanguhijau.png"
+              alt="Logo Sangu SiPecil"
+              class="h-8 w-auto object-contain lg:hidden"
+            />
+            <h1 class="text-2xl sm:text-3xl font-black text-forest-950 tracking-tight">Masuk Panel Admin</h1>
+          </div>
+          <p class="text-sm text-slate-500">Silakan masukkan kredensial admin untuk melanjutkan.</p>
         </div>
-        <div>
-          <label class="font-bold text-slate-700 block mb-1">PIN / Password</label>
-          <input
-            type="password"
-            id="panelPin"
-            required
-            autocomplete="current-password"
-            placeholder="Masukkan password"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-forest-600"
-          />
-        </div>
-        <label class="flex items-center gap-2 text-slate-600 cursor-pointer pt-0.5">
-          <input type="checkbox" id="panelRemember" checked class="rounded accent-forest-600" />
-          <span>Ingat sesi di perangkat ini</span>
-        </label>
-        <div id="panelLoginError" class="hidden p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 font-medium"></div>
-        <button
-          type="submit"
-          id="btnPanelLogin"
-          class="w-full py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-bold transition cursor-pointer flex items-center justify-center gap-2"
-        >
-          <span>Masuk ke Panel</span>
-          <i class="fa-solid fa-arrow-right"></i>
-        </button>
-      </form>
+
+        <form id="formPanelLogin" class="space-y-4 text-sm max-w-md w-full mx-auto">
+          <div>
+            <label class="font-bold text-slate-700 block mb-1.5">Username Admin</label>
+            <div class="relative">
+              <i class="fa-regular fa-user text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input
+                type="text"
+                id="panelUsername"
+                required
+                autocomplete="username"
+                placeholder="Masukkan username"
+                class="w-full pl-10 pr-4 py-3 rounded-2xl bg-slate-50/90 border border-slate-200 text-sm font-medium focus:outline-none focus:bg-white focus:border-forest-600 focus:ring-4 focus:ring-forest-600/10 transition"
+              />
+            </div>
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1.5">PIN / Password</label>
+            <div class="relative">
+              <i class="fa-solid fa-lock text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input
+                type="password"
+                id="panelPin"
+                required
+                autocomplete="current-password"
+                placeholder="Masukkan password"
+                class="w-full pl-10 pr-4 py-3 rounded-2xl bg-slate-50/90 border border-slate-200 text-sm font-medium focus:outline-none focus:bg-white focus:border-forest-600 focus:ring-4 focus:ring-forest-600/10 transition"
+              />
+            </div>
+          </div>
+          <label class="flex items-center gap-2.5 text-slate-600 cursor-pointer pt-0.5 select-none">
+            <input type="checkbox" id="panelRemember" checked class="w-4 h-4 rounded accent-forest-700" />
+            <span class="font-medium">Ingat sesi di perangkat ini</span>
+          </label>
+          <div id="panelLoginError" class="hidden p-3 rounded-2xl bg-red-50 border border-red-200 text-red-700 font-semibold"></div>
+          <button
+            type="submit"
+            id="btnPanelLogin"
+            class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-forest-800 to-forest-600 hover:from-forest-900 hover:to-forest-700 text-white font-extrabold transition cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-forest-900/20"
+          >
+            <span>Masuk ke Panel</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+      </div>
     </div>
   </div>
 
@@ -269,41 +322,41 @@
         </div>
       </header>
 
-      <main class="flex-1 lg:overflow-y-auto px-3.5 sm:px-6 pt-3 pb-5 sm:pb-6 space-y-4 text-[15px]">
+      <main class="flex-1 lg:overflow-y-auto px-3.5 sm:px-6 pt-5 sm:pt-6 pb-5 sm:pb-6 space-y-5 text-[15px]">
         <!-- ==================== SECTION: BERANDA ==================== -->
-        <div id="section-dashboard" class="space-y-4">
+        <div id="section-dashboard" class="space-y-5">
           <!-- HERO BANNER -->
-          <div id="heroBanner" class="hero-mint rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative overflow-hidden transition-all duration-500 shadow-sm">
+          <div id="heroBanner" class="hero-mint rounded-2xl p-6 sm:p-8 lg:p-9 flex flex-col sm:flex-row sm:items-center justify-between gap-5 relative overflow-hidden transition-all duration-500 shadow-sm min-h-[220px] sm:min-h-[250px]">
             <i class="fa-solid fa-star hero-star text-amber-300/90 text-xs top-6 left-[46%]"></i>
             <i class="fa-solid fa-star hero-star text-emerald-300/75 text-[10px] top-12 left-[58%]"></i>
             <i class="fa-solid fa-star hero-star text-amber-200/90 text-sm top-8 right-6"></i>
 
             <div class="relative z-10 max-w-xl">
-              <div id="greetingDateBadge" class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-200 bg-white/10 backdrop-blur-sm border border-white/15 px-3 py-1 rounded-full mb-2.5">
+              <div id="greetingDateBadge" class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-200 bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-1.5 rounded-full mb-3">
                 <i id="greetingIcon" class="fa-regular fa-calendar"></i>
                 <span id="greetingDate">-</span>
               </div>
-              <h2 id="greetingTitle" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Selamat pagi, Admin!</h2>
-              <p id="greetingSubtitle" class="text-[15px] text-emerald-100/85 mt-1">Ringkasan saldo, transaksi harian, dan biaya administrasi Sangu SiPecil.</p>
-              <div class="flex flex-wrap items-center gap-2 mt-4">
-                <button onclick="switchSection('transaksi')" class="px-4 py-2 rounded-xl bg-amber-300 hover:bg-amber-200 text-forest-950 text-sm font-bold inline-flex items-center gap-2 transition cursor-pointer shadow-sm">
+              <h2 id="greetingTitle" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Selamat pagi, Admin!</h2>
+              <p id="greetingSubtitle" class="text-base text-emerald-100/85 mt-1.5">Ringkasan saldo, transaksi harian, dan biaya administrasi Sangu SiPecil.</p>
+              <div class="flex flex-wrap items-center gap-2.5 mt-5">
+                <button onclick="switchSection('transaksi')" class="px-4 py-2.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-forest-950 text-sm font-bold inline-flex items-center gap-2 transition cursor-pointer shadow-sm">
                   <i class="fa-solid fa-receipt"></i>
                   <span>Lihat Transaksi</span>
                 </button>
-                <button onclick="switchSection('santri')" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 text-sm font-bold inline-flex items-center gap-2 transition cursor-pointer backdrop-blur-sm">
-                  <i class="fa-solid fa-users"></i>
-                  <span>Data Santri</span>
+                <button type="button" onclick="openTambahSantriModal()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 text-sm font-bold inline-flex items-center gap-2 transition cursor-pointer backdrop-blur-sm">
+                  <i class="fa-solid fa-user-plus"></i>
+                  <span>Tambahkan Santri Baru</span>
                 </button>
               </div>
             </div>
 
-            <div class="hidden md:flex items-end justify-end shrink-0 relative z-10 -mb-6 -mr-2">
+            <div class="hidden md:flex items-end justify-end shrink-0 relative z-10 -mb-8 lg:-mb-9 -mr-2">
               <img
                 id="heroLogoImg"
                 src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/gedungerka.png"
                 alt="Gedung PPS. NU Raden Keunyeup"
                 onerror="this.src='https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/sanguputih.png'"
-                class="h-44 lg:h-48 w-auto object-contain object-bottom drop-shadow-md select-none"
+                class="h-52 lg:h-56 w-auto object-contain object-bottom drop-shadow-md select-none"
               />
             </div>
           </div>
@@ -467,12 +520,17 @@
 
         <!-- ==================== SECTION: RIWAYAT TRANSAKSI ==================== -->
         <div id="section-transaksi" class="hidden bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
-          <div class="bg-forest-900 px-4 sm:px-5 py-3.5 flex items-center justify-between text-white">
+          <div class="bg-forest-900 px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-white">
             <h2 class="text-lg font-extrabold tracking-tight flex items-center gap-2">
               <i class="fa-solid fa-clock-rotate-left text-amber-300"></i>
               <span>Riwayat Transaksi</span>
             </h2>
-            <span id="countTrxBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white/15 text-amber-200">0 transaksi</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="countTrxBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white/15 text-amber-200">0 transaksi</span>
+              <select id="filterKelasTrx" onchange="renderAllViews()" class="px-3 py-1.5 rounded-xl bg-white text-forest-950 text-sm font-bold border border-forest-200 focus:outline-none cursor-pointer shadow-sm">
+                <option value="ALL">Semua Kelas</option>
+              </select>
+            </div>
           </div>
           <div class="p-4 sm:p-5 overflow-x-auto">
             <table class="w-full text-left text-[15px] whitespace-nowrap">
@@ -494,12 +552,17 @@
 
         <!-- ==================== SECTION: SETOR TUNAI ==================== -->
         <div id="section-topup" class="hidden bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
-          <div class="bg-forest-900 px-4 sm:px-5 py-3.5 flex items-center justify-between text-white">
+          <div class="bg-forest-900 px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-white">
             <h2 class="text-lg font-extrabold tracking-tight flex items-center gap-2">
               <i class="fa-solid fa-wallet text-amber-300"></i>
               <span>Pengajuan Setor Tunai</span>
             </h2>
-            <span id="countTopupBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white/15 text-amber-200">0 pengajuan</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="countTopupBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white/15 text-amber-200">0 pengajuan</span>
+              <select id="filterKelasTopup" onchange="renderAllViews()" class="px-3 py-1.5 rounded-xl bg-white text-forest-950 text-sm font-bold border border-forest-200 focus:outline-none cursor-pointer shadow-sm">
+                <option value="ALL">Semua Kelas</option>
+              </select>
+            </div>
           </div>
           <div class="p-4 sm:p-5 overflow-x-auto">
             <table class="w-full text-left text-[15px] whitespace-nowrap">
@@ -725,8 +788,8 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="font-bold text-slate-700 block mb-1">Kelas</label>
-            <input type="text" id="addKelasSantri" placeholder="Contoh: 2 Mts" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+            <label class="font-bold text-slate-700 block mb-1">Kelas <span class="text-rose-600">*</span></label>
+            <input type="text" id="addKelasSantri" required placeholder="Contoh: 2 Mts" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
           </div>
           <div>
             <label class="font-bold text-slate-700 block mb-1">No. HP Wali Santri</label>
@@ -739,8 +802,8 @@
             <input type="text" id="addNamaAyah" placeholder="Nama lengkap ayah" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
           </div>
           <div>
-            <label class="font-bold text-slate-700 block mb-1">Nama Ibu</label>
-            <input type="text" id="addNamaIbu" placeholder="Nama lengkap ibu" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
+            <label class="font-bold text-slate-700 block mb-1">Saldo Awal (Rp) <span class="text-rose-600">*</span></label>
+            <input type="number" id="addSaldoSantri" required min="0" value="0" placeholder="0" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600" />
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -960,6 +1023,31 @@
 
     const STORAGE_KEYS = {
       ADMIN_SESSION: 'sangu_pecil_admin_session_v1'
+    };
+
+    let toastTimer = null;
+    window.hideToastNotif = () => {
+      const el = document.getElementById('toastNotif');
+      if (!el) return;
+      el.classList.add('hidden');
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+        toastTimer = null;
+      }
+    };
+
+    window.showToastNotif = (message, title = 'Berhasil') => {
+      const el = document.getElementById('toastNotif');
+      const titleEl = document.getElementById('toastTitle');
+      const msgEl = document.getElementById('toastMessage');
+      if (!el || !titleEl || !msgEl) return;
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 3600);
     };
 
     window.toggleAdminEditMode = (isEdit) => {
@@ -1459,13 +1547,18 @@
         dbState = { santri, transaksi, topup };
 
         const filterKelasEl = document.getElementById('filterKelas');
-        if (filterKelasEl) {
-          const prev = filterKelasEl.value || 'ALL';
-          const kelasList = [...new Set(santri.map((s) => s.kelas).filter((k) => k && k !== '-'))].sort();
-          filterKelasEl.innerHTML = '<option value="ALL">Semua Kelas</option>' +
-            kelasList.map((k) => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
-          filterKelasEl.value = kelasList.includes(prev) ? prev : 'ALL';
-        }
+        const filterKelasTrxEl = document.getElementById('filterKelasTrx');
+        const filterKelasTopupEl = document.getElementById('filterKelasTopup');
+        const kelasList = [...new Set(santri.map((s) => s.kelas).filter((k) => k && k !== '-'))].sort();
+        const kelasOptionsHtml = '<option value="ALL">Semua Kelas</option>' +
+          kelasList.map((k) => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
+
+        [filterKelasEl, filterKelasTrxEl, filterKelasTopupEl].forEach((el) => {
+          if (!el) return;
+          const prev = el.value || 'ALL';
+          el.innerHTML = kelasOptionsHtml;
+          el.value = kelasList.includes(prev) ? prev : 'ALL';
+        });
 
         renderAllViews();
       } catch (err) {
@@ -1600,6 +1693,8 @@
     window.renderAllViews = () => {
       const q = (document.getElementById('globalSearch')?.value || '').toLowerCase().trim();
       const fKelas = document.getElementById('filterKelas')?.value || 'ALL';
+      const fKelasTrx = document.getElementById('filterKelasTrx')?.value || 'ALL';
+      const fKelasTopup = document.getElementById('filterKelasTopup')?.value || 'ALL';
       const periode = document.getElementById('berandaPeriodeFilter')?.value || 'today';
       const todayKey = getJakartaDateKey();
       const currentMonthKey = getJakartaMonthKey();
@@ -1614,14 +1709,14 @@
 
       const trx = dbState.transaksi.filter((t) => {
         const s = santriMap.get(t.nis);
-        if (fKelas !== 'ALL' && s?.kelas !== fKelas) return false;
+        if (fKelasTrx !== 'ALL' && s?.kelas !== fKelasTrx) return false;
         if (!q) return true;
         return JSON.stringify(t).toLowerCase().includes(q);
       });
 
       const topup = dbState.topup.filter((tp) => {
         const s = santriMap.get(tp.nis);
-        if (fKelas !== 'ALL' && s?.kelas !== fKelas) return false;
+        if (fKelasTopup !== 'ALL' && s?.kelas !== fKelasTopup) return false;
         if (!q) return true;
         return JSON.stringify(tp).toLowerCase().includes(q);
       });
@@ -1891,6 +1986,9 @@
     };
 
     window.openTambahSantriModal = () => {
+      if (typeof window.switchSection === 'function') {
+        window.switchSection('santri');
+      }
       document.getElementById('formTambahSantri').reset();
       document.getElementById('tambahSantriError').classList.add('hidden');
       document.getElementById('addIdSipecil').value = getNextNurkId();
@@ -1947,6 +2045,8 @@
         }
         closeTambahSantriModal();
         await refreshAllData();
+        window.switchSection('santri');
+        window.showToastNotif(`Santri ${payload.nama_lengkap} (${payload.id_sipecil}) berhasil ditambahkan.`, 'Santri Baru Tersimpan');
       } catch (err) {
         errEl.textContent = err?.message || 'Gagal menambah santri.';
         errEl.classList.remove('hidden');
