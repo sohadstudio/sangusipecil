@@ -95,6 +95,7 @@
       background-size: 10px 10px;
     }
     #print-area * { box-sizing: border-box; color: #000000; max-width: 100%; }
+    #print-area .struk-logo-bw {
       display: block;
       max-height: 36px;
       max-width: 140px;
@@ -1889,7 +1890,9 @@
 
       document.getElementById('dashAllTrxList').innerHTML = trxListHtml;
 
-      document.getElementById('tableSantriBody').innerHTML = santri.map((s, i) => `
+      document.getElementById('tableSantriBody').innerHTML = santri.map((s, i) => {
+        const isAktif = String(s.status || '').toUpperCase() === 'AKTIF';
+        return `
         <tr class="hover:bg-slate-50">
           <td class="py-3 px-3 font-semibold">${escapeHtml(s.id_sipecil)}</td>
           <td class="py-3 px-3 font-bold">${escapeHtml(s.nama)}</td>
@@ -1898,19 +1901,28 @@
           <td class="py-3 px-3">${escapeHtml(formatLimitLabel(s.limit_harian))}</td>
           <td class="py-3 px-3 font-semibold text-blue-700">${s.limit_harian <= 0 ? 'Unlimited' : formatRupiah(s.sisa_limit)}</td>
           <td class="py-3 px-3 font-bold text-forest-700">${formatRupiah(s.saldo)}</td>
-          <td class="py-3 px-3"><span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">${escapeHtml(s.status)}</span></td>
+          <td class="py-3 px-3">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none" title="${isAktif ? 'Klik untuk nonaktifkan' : 'Klik untuk aktifkan'}">
+              <input
+                type="checkbox"
+                class="sr-only peer"
+                ${isAktif ? 'checked' : ''}
+                onchange="toggleStatusSantri(${i}, this)"
+              />
+              <div class="relative w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:bg-emerald-600 transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:border-slate-300 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5 peer-checked:after:border-white"></div>
+              <span class="text-xs font-bold ${isAktif ? 'text-emerald-700' : 'text-slate-500'}">${isAktif ? 'AKTIF' : 'NONAKTIF'}</span>
+            </label>
+          </td>
           <td class="py-3 px-3 text-right">
             <div class="inline-flex items-center gap-1.5">
               <button type="button" onclick="openEditSantriModal(${i})" class="px-2.5 py-1 rounded-lg bg-forest-50 hover:bg-forest-100 border border-forest-200 text-forest-800 text-xs font-bold cursor-pointer">
                 <i class="fa-solid fa-pen-to-square mr-1"></i>Ubah
               </button>
-              <button type="button" onclick="confirmHapusSantri(${i})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold cursor-pointer">
-                <i class="fa-solid fa-trash mr-1"></i>Hapus
-              </button>
             </div>
           </td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
 
       document.getElementById('tableTrxBody').innerHTML = trx.map((t, i) => {
         const jenisLabel = normalizeJenisLabel(t.jenis, t.catatan);
@@ -2497,6 +2509,55 @@
       }
     };
 
+    window.toggleStatusSantri = async (idx, checkboxEl) => {
+      const s = lastRenderedSantriList[idx];
+      if (!s) return;
+      const newStatus = checkboxEl.checked ? 'AKTIF' : 'NONAKTIF';
+      const oldStatus = s.status;
+
+      checkboxEl.disabled = true;
+      try {
+        const { error: rpcError } = await supabase.rpc('rpc_admin_update_santri', {
+          p_id_sipecil: s.id_sipecil,
+          p_nama_lengkap: s.nama === '-' ? '' : s.nama,
+          p_kelas_sekolah: s.kelas === '-' ? '' : s.kelas,
+          p_pin: s.pin === '-' ? '' : s.pin,
+          p_status: newStatus,
+          p_no_hp_wali: s.no_hp_wali || '',
+          p_limit_harian: s.limit_harian || 0,
+          p_nama_ayah: s.nama_ayah || '',
+          p_nama_ibu: s.nama_ibu || '',
+          p_alamat_lengkap: s.alamat_lengkap || ''
+        });
+        if (rpcError) {
+          const { error } = await supabase
+            .from('data_santri')
+            .update({ status: newStatus })
+            .eq('id_sipecil', s.id_sipecil);
+          if (error) throw error;
+        }
+
+        s.status = newStatus;
+        const targetInState = dbState.santri.find((item) => item.id_sipecil === s.id_sipecil);
+        if (targetInState) targetInState.status = newStatus;
+
+        const labelSpan = checkboxEl.parentElement?.querySelector('span');
+        if (labelSpan) {
+          labelSpan.textContent = newStatus;
+          labelSpan.className = `text-xs font-bold ${newStatus === 'AKTIF' ? 'text-emerald-700' : 'text-slate-500'}`;
+        }
+        window.showToastNotif(
+          `Status ${s.nama} (${s.id_sipecil}) diubah menjadi ${newStatus}.`,
+          'Status Diperbarui'
+        );
+      } catch (err) {
+        checkboxEl.checked = String(oldStatus || '').toUpperCase() === 'AKTIF';
+        window.showToastNotif(err?.message || 'Gagal mengubah status santri.', 'Gagal');
+      } finally {
+        checkboxEl.disabled = false;
+      }
+    };
+
     window.openEditSantriModal = (idx) => {
       const s = lastRenderedSantriList[idx];
       if (!s) return;
@@ -2622,30 +2683,6 @@
             if (error) throw error;
           }
           closeEditSantriModal();
-          await refreshAllData();
-        }
-      });
-    };
-
-    window.confirmHapusSantri = (idx) => {
-      const s = lastRenderedSantriList[idx];
-      if (!s) return;
-      openKonfirmasiSantriModal({
-        title: 'Konfirmasi Hapus Santri',
-        message: `Hapus data santri ${s.nama} (${s.id_sipecil})? Tindakan ini tidak dapat dibatalkan.`,
-        buttonText: 'Ya, Hapus',
-        variant: 'danger',
-        onConfirm: async () => {
-          const { error: rpcError } = await supabase.rpc('rpc_admin_delete_santri', {
-            p_id_sipecil: s.id_sipecil
-          });
-          if (rpcError) {
-            const { error } = await supabase
-              .from('data_santri')
-              .delete()
-              .eq('id_sipecil', s.id_sipecil);
-            if (error) throw error;
-          }
           await refreshAllData();
         }
       });
