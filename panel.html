@@ -515,7 +515,6 @@
                 <i class="fa-solid fa-users text-amber-300"></i>
                 <span>Data Santri</span>
               </h2>
-              <span id="countSantriBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white/15 text-amber-200">0 santri</span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="openTambahSantriModal()" class="px-3.5 py-1.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-forest-950 text-sm font-bold inline-flex items-center gap-2 transition cursor-pointer shadow-sm">
@@ -560,8 +559,11 @@
               <span>Riwayat Transaksi</span>
             </h2>
             <div class="flex flex-wrap items-center gap-2">
-              <span id="countTrxBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white/15 text-amber-200">0 transaksi</span>
-              <button type="button" onclick="downloadRiwayatPdf()" class="px-3 py-1.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-forest-950 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition cursor-pointer shadow-sm">
+              <button type="button" id="btnBackupSheets" onclick="backupKeGoogleSheets()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-forest-950 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition cursor-pointer shadow-sm">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <span>Backup Sheets</span>
+              </button>
+              <button type="button" onclick="downloadRiwayatPdf()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition cursor-pointer shadow-sm">
                 <i class="fa-solid fa-file-pdf"></i>
                 <span>Unduh PDF</span>
               </button>
@@ -600,7 +602,6 @@
               <span>Pengajuan Setor Tunai</span>
             </h2>
             <div class="flex flex-wrap items-center gap-2">
-              <span id="countTopupBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white/15 text-amber-200">0 pengajuan</span>
               <select id="filterKelasTopup" onchange="renderAllViews()" class="px-3 py-1.5 rounded-xl bg-white text-forest-950 text-sm font-bold border border-forest-200 focus:outline-none cursor-pointer shadow-sm">
                 <option value="ALL">Semua Kelas</option>
               </select>
@@ -1067,6 +1068,9 @@
       ADMIN_SESSION: 'sangu_pecil_admin_session_v1'
     };
 
+    // URL Web App Google Apps Script untuk Backup Riwayat Transaksi
+    const GOOGLE_SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycby2CvMt0mWpzVlci0T03Bb06bDrlIa4Zo65AnSgPrygzOoWEInQo6AZVsHIXG9Tth-WJA/exec';
+
     let toastTimer = null;
     window.hideToastNotif = () => {
       const el = document.getElementById('toastNotif');
@@ -1130,18 +1134,6 @@
       const m = document.getElementById('modalAdmin');
       m.classList.add('hidden');
       m.classList.remove('flex');
-    };
-    window.submitAdminSettings = (e) => {
-      e.preventDefault();
-      currentUser = {
-        ...currentUser,
-        nama_lengkap: document.getElementById('admNama').value.trim(),
-        username: document.getElementById('admUsername').value.trim(),
-        foto_url: document.getElementById('admFotoUrl').value.trim()
-      };
-      setAdminSession(currentUser, true);
-      renderHeaderUser();
-      window.openAdminModal();
     };
 
     const normalizeJenisLabel = (jenis, catatan = '') => {
@@ -1806,10 +1798,6 @@
       document.getElementById('kpiBiayaAdminCount').textContent = `${biayaAdminList.length} transaksi bulan ini`;
       document.getElementById('kpiJumlahSantri').textContent = `${santri.length} Santri`;
 
-      document.getElementById('countSantriBadge').textContent = `${santri.length} santri`;
-      document.getElementById('countTrxBadge').textContent = `${trx.length} transaksi`;
-      document.getElementById('countTopupBadge').textContent = `${topup.length} pengajuan`;
-
       const badge = document.getElementById('badgePendingTopup');
       badge.textContent = pendingTopup.length;
       badge.classList.toggle('hidden', pendingTopup.length === 0);
@@ -2243,30 +2231,203 @@
       });
 
       const fileDate = getJakartaDateKey() || 'backup';
-      doc.save(`Riwayat-Transaksi-SiPecil-${fileDate}.pdf`);
-      window.showToastNotif('File PDF riwayat transaksi berhasil diunduh.', 'Unduh Berhasil');
+      doc.save(`Riwayat-Transaksi-${filterKelas === 'ALL' ? 'Semua' : filterKelas}-${fileDate}.pdf`);
+      window.showToastNotif(`PDF berhasil diunduh (${list.length} transaksi).`, 'Unduh PDF');
     };
 
     window.printRiwayatTransaksi = () => {
       const list = lastRenderedTrxList || [];
+      if (!list.length) {
+        window.showToastNotif('Tidak ada data transaksi untuk dicetak.', 'Info');
+        return;
+      }
       const filterKelas = document.getElementById('filterKelasTrx')?.value || 'ALL';
-      const totalMasuk = list
-        .filter((t) => normalizeJenisLabel(t.jenis, t.catatan) === 'SETOR TUNAI')
-        .reduce((a, t) => a + t.nominal, 0);
-      const totalKeluar = list
-        .filter((t) => normalizeJenisLabel(t.jenis, t.catatan) !== 'SETOR TUNAI')
-        .reduce((a, t) => a + t.nominal, 0);
+      const tglCetak = new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' });
       const metaEl = document.getElementById('printLaporanMeta');
       if (metaEl) {
-        metaEl.textContent = `Kelas: ${filterKelas === 'ALL' ? 'Semua Kelas' : filterKelas} • ${list.length} transaksi • Masuk: ${formatRupiah(totalMasuk)} • Keluar: ${formatRupiah(totalKeluar)}`;
+        metaEl.textContent = `Filter: ${filterKelas === 'ALL' ? 'Semua Kelas' : filterKelas} • ${list.length} transaksi • Dicetak: ${tglCetak} WIB`;
       }
       document.body.classList.add('print-laporan-mode');
-      setTimeout(() => {
-        window.print();
-        setTimeout(() => {
-          document.body.classList.remove('print-laporan-mode');
-        }, 300);
-      }, 150);
+      const cleanup = () => {
+        document.body.classList.remove('print-laporan-mode');
+        window.removeEventListener('afterprint', cleanup);
+      };
+      window.addEventListener('afterprint', cleanup);
+      window.print();
+      setTimeout(cleanup, 1200);
+    };
+
+    window.backupKeGoogleSheets = async () => {
+      if (!GOOGLE_SHEETS_WEBHOOK_URL || GOOGLE_SHEETS_WEBHOOK_URL.includes('GANTI_DENGAN_URL')) {
+        window.showToastNotif('Silakan isi URL Web App Google Apps Script terlebih dahulu di dalam kode.', 'Konfigurasi Diperlukan');
+        return;
+      }
+      const btn = document.getElementById('btnBackupSheets');
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Backup...</span>';
+      }
+      try {
+        const { data: allTrx, error } = await supabase
+          .from('riwayat_transaksi')
+          .select('*')
+          .order('waktu_transaksi', { ascending: false });
+        if (error) throw error;
+
+        const santriNameMap = new Map((dbState.santri || []).map((s) => [s.id_sipecil, s.nama]));
+        const rows = (allTrx || []).map((t) => {
+          const nis = String(t.id_sipecil || '').trim().toUpperCase();
+          return {
+            id_trx: t.id_transaksi || t.id || '-',
+            waktu: formatTanggalWib(t.waktu_transaksi || t.created_at || ''),
+            nis,
+            nama: t.nama_santri || santriNameMap.get(nis) || nis || '-',
+            jenis: normalizeJenisLabel(t.jenis_transaksi || t.jenis || 'TRANSAKSI', t.keterangan || t.catatan || ''),
+            nominal: parseRupiah(t.nominal_transaksi ?? t.nominal),
+            metode: t.metode_pembayaran || t.metode || 'Cash',
+            petugas: t.petugas || t.kasir || 'Pengurus',
+            saldo_awal: parseRupiah(t.saldo_sebelum ?? t.saldo_awal),
+            saldo_akhir: parseRupiah(t.saldo_sesudah ?? t.saldo_akhir),
+            catatan: t.keterangan || t.catatan || ''
+          };
+        });
+
+        await fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            source: 'Sangu SiPecil',
+            exportedAt: new Date().toISOString(),
+            count: rows.length,
+            rows
+          })
+        });
+
+        window.showToastNotif(`Backup ${rows.length} transaksi dikirim ke Google Sheets.`, 'Backup Berhasil');
+      } catch (err) {
+        console.error('Gagal backup ke Google Sheets:', err);
+        window.showToastNotif(err?.message || 'Gagal mengirim backup ke Google Sheets.', 'Backup Gagal');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
+      }
+    };
+
+    const isMissingRelationError = (err) => {
+      if (!err) return false;
+      const msg = String(err.message || '').toLowerCase();
+      return (
+        err.code === 'PGRST205' ||
+        err.code === '42P01' ||
+        msg.includes('could not find the table') ||
+        msg.includes('does not exist')
+      );
+    };
+
+    window.submitAdminSettings = async (e) => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+
+      const oldUsername = String(currentUser?.username || '').trim().toLowerCase();
+      const namaLengkap = document.getElementById('admNama').value.trim();
+      const username = document.getElementById('admUsername').value.trim().toLowerCase();
+      const fotoUrl = document.getElementById('admFotoUrl').value.trim();
+
+      if (!namaLengkap || !username) {
+        window.showToastNotif('Nama lengkap dan username wajib diisi.', 'Validasi Gagal');
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i><span>Menyimpan...</span>';
+      }
+
+      try {
+        let saved = false;
+        let lastErrorMessage = '';
+        const targetUsername = oldUsername || username;
+
+        // 1. Coba RPC terlebih dahulu (paling aman karena tidak mengekspos tabel admin ke anon UPDATE)
+        const { data: rpcData, error: rpcError } = await supabase.rpc('rpc_admin_update_profile', {
+          p_old_username: targetUsername,
+          p_username: username,
+          p_nama_lengkap: namaLengkap,
+          p_foto_url: fotoUrl
+        });
+
+        const isMissingRpc =
+          rpcError?.code === 'PGRST202' ||
+          String(rpcError?.message || '').toLowerCase().includes('could not find the function');
+
+        if (!rpcError) {
+          const row = Array.isArray(rpcData) ? rpcData[0] : rpcData;
+          if (row && row.ok === false) {
+            throw new Error(row.message || 'Gagal memperbarui profil admin.');
+          }
+          saved = true;
+        } else if (!isMissingRpc) {
+          lastErrorMessage = rpcError.message;
+        }
+
+        // 2. Jika RPC belum ada, coba update langsung ke kandidat tabel admin (abaikan jika tabel tidak ada)
+        if (!saved) {
+          for (const tableName of ['admin_users', 'data_admin', 'admins', 'users_admin']) {
+            const { data: updatedRows, error: tableError } = await supabase
+              .from(tableName)
+              .update({
+                username,
+                nama_lengkap: namaLengkap,
+                foto_url: fotoUrl
+              })
+              .eq('username', targetUsername)
+              .select('username, nama_lengkap, foto_url');
+
+            if (!tableError && Array.isArray(updatedRows) && updatedRows.length > 0) {
+              saved = true;
+              break;
+            }
+            if (tableError && !isMissingRelationError(tableError)) {
+              lastErrorMessage = tableError.message;
+            }
+          }
+        }
+
+        currentUser = {
+          ...currentUser,
+          username,
+          nama_lengkap: namaLengkap,
+          foto_url: fotoUrl
+        };
+        setAdminSession(currentUser, true);
+        renderHeaderUser();
+        window.openAdminModal();
+
+        if (saved) {
+          window.showToastNotif('Profil admin berhasil diperbarui di Supabase.', 'Profil Tersimpan');
+        } else {
+          window.showToastNotif(
+            lastErrorMessage
+              ? `Profil disimpan lokal. (${lastErrorMessage})`
+              : 'Profil disimpan lokal. Jalankan SQL rpc_admin_update_profile di Supabase agar tersimpan di database.',
+            'Tersimpan Lokal'
+          );
+        }
+      } catch (err) {
+        console.error('Gagal update profil admin:', err);
+        window.showToastNotif(err?.message || 'Gagal menyimpan profil ke Supabase.', 'Gagal');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnHtml;
+        }
+      }
     };
 
     window.openEditSantriModal = (idx) => {
