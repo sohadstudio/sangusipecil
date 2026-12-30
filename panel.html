@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -125,6 +127,38 @@
         padding: 0 !important;
       }
       #print-area { width: 58mm !important; margin: 0 !important; padding: 2mm 2.5mm !important; }
+
+      /* Mode Print Laporan Riwayat Transaksi (A4 Landscape) */
+      body.print-laporan-mode {
+        background: #ffffff !important;
+      }
+      body.print-laporan-mode #modalStrukAdmin,
+      body.print-laporan-mode #toastNotif,
+      body.print-laporan-mode #sidebar,
+      body.print-laporan-mode #sidebarBackdrop,
+      body.print-laporan-mode header,
+      body.print-laporan-mode #section-dashboard,
+      body.print-laporan-mode #section-santri,
+      body.print-laporan-mode #section-topup,
+      body.print-laporan-mode .no-print {
+        display: none !important;
+      }
+      body.print-laporan-mode #mainDashboard,
+      body.print-laporan-mode #section-transaksi {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        border: 0 !important;
+        box-shadow: none !important;
+      }
+      body.print-laporan-mode #print-laporan-header {
+        display: block !important;
+      }
+    }
+    #print-laporan-header {
+      display: none;
     }
   </style>
 </head>
@@ -515,13 +549,26 @@
 
         <!-- ==================== SECTION: RIWAYAT TRANSAKSI ==================== -->
         <div id="section-transaksi" class="hidden bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
-          <div class="bg-forest-900 px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-white">
+          <div id="print-laporan-header" class="p-4 border-b border-slate-300 text-center">
+            <h2 class="text-lg font-extrabold text-slate-900">LAPORAN RIWAYAT TRANSAKSI</h2>
+            <p class="text-xs text-slate-600">Sangu SiPecil — PPS. NU Raden Keunyeup</p>
+            <p id="printLaporanMeta" class="text-[11px] text-slate-500 mt-1">-</p>
+          </div>
+          <div class="bg-forest-900 px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-white no-print">
             <h2 class="text-lg font-extrabold tracking-tight flex items-center gap-2">
               <i class="fa-solid fa-clock-rotate-left text-amber-300"></i>
               <span>Riwayat Transaksi</span>
             </h2>
             <div class="flex flex-wrap items-center gap-2">
               <span id="countTrxBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white/15 text-amber-200">0 transaksi</span>
+              <button type="button" onclick="downloadRiwayatPdf()" class="px-3 py-1.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-forest-950 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition cursor-pointer shadow-sm">
+                <i class="fa-solid fa-file-pdf"></i>
+                <span>Unduh PDF</span>
+              </button>
+              <button type="button" onclick="printRiwayatTransaksi()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition cursor-pointer">
+                <i class="fa-solid fa-print"></i>
+                <span>Print</span>
+              </button>
               <select id="filterKelasTrx" onchange="renderAllViews()" class="px-3 py-1.5 rounded-xl bg-white text-forest-950 text-sm font-bold border border-forest-200 focus:outline-none cursor-pointer shadow-sm">
                 <option value="ALL">Semua Kelas</option>
               </select>
@@ -537,7 +584,7 @@
                   <th class="py-2.5 px-3">Jenis Transaksi</th>
                   <th class="py-2.5 px-3">Nominal</th>
                   <th class="py-2.5 px-3">Keterangan</th>
-                  <th class="py-2.5 px-3 text-right">Struk</th>
+                  <th class="py-2.5 px-3 text-right no-print">Struk</th>
                 </tr>
               </thead>
               <tbody id="tableTrxBody" class="divide-y divide-slate-100"></tbody>
@@ -1835,7 +1882,7 @@
             <td class="py-2.5 px-3">${getJenisBadgeHtml(jenisLabel)}</td>
             <td class="py-2.5 px-3 font-bold text-slate-900">${isMasuk ? '+' : '-'}${formatRupiah(t.nominal)}</td>
             <td class="py-2.5 px-3 text-slate-600 max-w-[260px] truncate" title="${escapeHtml(t.catatan || '-')}">${escapeHtml(t.catatan || '-')}</td>
-            <td class="py-2.5 px-3 text-right">
+            <td class="py-2.5 px-3 text-right no-print">
               <button type="button" onclick="bukaStrukTransaksiByIndex(${i})" class="px-2.5 py-1 rounded-lg bg-forest-50 hover:bg-forest-100 border border-forest-200 text-forest-800 text-xs font-bold cursor-pointer">
                 Struk
               </button>
@@ -2129,6 +2176,97 @@
       a.download = `Struk-${document.getElementById('strukAdminId').textContent || 'panel'}.png`;
       a.href = canvas.toDataURL('image/png');
       a.click();
+    };
+
+    window.downloadRiwayatPdf = () => {
+      const list = lastRenderedTrxList || [];
+      if (!list.length) {
+        window.showToastNotif('Tidak ada data transaksi untuk diunduh.', 'Info');
+        return;
+      }
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        window.showToastNotif('Library PDF belum siap, silakan muat ulang halaman.', 'Gagal');
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      const filterKelas = document.getElementById('filterKelasTrx')?.value || 'ALL';
+      const totalMasuk = list
+        .filter((t) => normalizeJenisLabel(t.jenis, t.catatan) === 'SETOR TUNAI')
+        .reduce((a, t) => a + t.nominal, 0);
+      const totalKeluar = list
+        .filter((t) => normalizeJenisLabel(t.jenis, t.catatan) !== 'SETOR TUNAI')
+        .reduce((a, t) => a + t.nominal, 0);
+      const tglCetak = new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' });
+
+      doc.setFontSize(14);
+      doc.setFont('helvetica', 'bold');
+      doc.text('LAPORAN RIWAYAT TRANSAKSI — SANGU SIPECIL', 14, 15);
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.text('PPS. NU Raden Keunyeup', 14, 21);
+      doc.setFontSize(9);
+      doc.text(`Filter Kelas: ${filterKelas === 'ALL' ? 'Semua Kelas' : filterKelas}  |  Total Data: ${list.length} transaksi  |  Dicetak: ${tglCetak} WIB`, 14, 27);
+      doc.text(`Total Uang Masuk: ${formatRupiah(totalMasuk)}   |   Total Uang Keluar: ${formatRupiah(totalKeluar)}`, 14, 33);
+
+      const rows = list.map((t, idx) => {
+        const jenisLabel = normalizeJenisLabel(t.jenis, t.catatan);
+        const isMasuk = jenisLabel === 'SETOR TUNAI';
+        return [
+          idx + 1,
+          t.id_trx || '-',
+          t.waktu || '-',
+          t.nama || '-',
+          jenisLabel,
+          `${isMasuk ? '+' : '-'}${formatRupiah(t.nominal)}`,
+          t.catatan || '-'
+        ];
+      });
+
+      doc.autoTable({
+        startY: 38,
+        head: [['No', 'ID Transaksi', 'Waktu', 'Nama Santri', 'Jenis', 'Nominal', 'Keterangan']],
+        body: rows,
+        styles: { fontSize: 8, cellPadding: 2.5 },
+        headStyles: { fillColor: [2, 61, 46], textColor: 255, fontStyle: 'bold' },
+        alternateRowStyles: { fillColor: [244, 248, 246] },
+        columnStyles: {
+          0: { cellWidth: 10 },
+          1: { cellWidth: 32 },
+          2: { cellWidth: 48 },
+          3: { cellWidth: 45 },
+          4: { cellWidth: 32 },
+          5: { cellWidth: 32 },
+          6: { cellWidth: 'auto' }
+        }
+      });
+
+      const fileDate = getJakartaDateKey() || 'backup';
+      doc.save(`Riwayat-Transaksi-SiPecil-${fileDate}.pdf`);
+      window.showToastNotif('File PDF riwayat transaksi berhasil diunduh.', 'Unduh Berhasil');
+    };
+
+    window.printRiwayatTransaksi = () => {
+      const list = lastRenderedTrxList || [];
+      const filterKelas = document.getElementById('filterKelasTrx')?.value || 'ALL';
+      const totalMasuk = list
+        .filter((t) => normalizeJenisLabel(t.jenis, t.catatan) === 'SETOR TUNAI')
+        .reduce((a, t) => a + t.nominal, 0);
+      const totalKeluar = list
+        .filter((t) => normalizeJenisLabel(t.jenis, t.catatan) !== 'SETOR TUNAI')
+        .reduce((a, t) => a + t.nominal, 0);
+      const metaEl = document.getElementById('printLaporanMeta');
+      if (metaEl) {
+        metaEl.textContent = `Kelas: ${filterKelas === 'ALL' ? 'Semua Kelas' : filterKelas} • ${list.length} transaksi • Masuk: ${formatRupiah(totalMasuk)} • Keluar: ${formatRupiah(totalKeluar)}`;
+      }
+      document.body.classList.add('print-laporan-mode');
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => {
+          document.body.classList.remove('print-laporan-mode');
+        }, 300);
+      }, 150);
     };
 
     window.openEditSantriModal = (idx) => {
