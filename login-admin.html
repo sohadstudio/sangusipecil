@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Login Admin — Sangu SiPecil</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-config.js"></script>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
@@ -103,7 +101,9 @@
     <div id="errorBox" class="error"></div>
   </div>
 
-  <script>
+  <script type="module">
+    import { supabase, STORAGE_KEYS } from "./supabase-config.js";
+
     const form = document.getElementById("loginForm");
     const btn = document.getElementById("btnLogin");
     const errorBox = document.getElementById("errorBox");
@@ -113,31 +113,9 @@
       errorBox.style.display = "block";
     }
 
-    function getSupabaseClient() {
-      if (window.supabaseClient && typeof window.supabaseClient.rpc === "function") return window.supabaseClient;
-      if (window.sb && typeof window.sb.rpc === "function") return window.sb;
-      if (window.supabaseDb && typeof window.supabaseDb.rpc === "function") return window.supabaseDb;
-      if (
-        window.SUPABASE_URL &&
-        window.SUPABASE_ANON_KEY &&
-        window.supabase &&
-        typeof window.supabase.createClient === "function"
-      ) {
-        return window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
-      }
-      return null;
-    }
-
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       errorBox.style.display = "none";
-
-      const db = getSupabaseClient();
-      if (!db || typeof db.rpc !== "function") {
-        showError("Client Supabase belum siap. Cek nama variabel di supabase-config.js.");
-        return;
-      }
-
       btn.disabled = true;
       btn.textContent = "Memeriksa...";
 
@@ -145,7 +123,7 @@
       const password = document.getElementById("password").value;
 
       try {
-        const { data, error } = await db.rpc("rpc_login_admin", {
+        const { data, error } = await supabase.rpc("rpc_login_admin", {
           p_pesantren_id: pesantrenId,
           p_password: password
         });
@@ -161,7 +139,7 @@
         }
 
         const admin = data[0];
-        localStorage.setItem("ssp_admin_session", JSON.stringify({
+        const sessionPayload = {
           admin_username: admin.admin_username,
           nama_petugas: admin.nama_petugas,
           role: admin.role,
@@ -171,7 +149,27 @@
           no_hp_pengurus: admin.no_hp_pengurus,
           biaya_admin_bulanan: admin.biaya_admin_bulanan,
           link_foto_profil: admin.link_foto_profil
-        }));
+        };
+
+        const wrappedSession = JSON.stringify({
+          user: {
+            username: admin.admin_username,
+            nama_petugas: admin.nama_petugas,
+            role: admin.role,
+            pesantren_id: admin.pesantren_id,
+            nama_pesantren: admin.nama_pesantren,
+            kode_id: admin.kode_id,
+            no_hp_pengurus: admin.no_hp_pengurus,
+            biaya_admin_bulanan: admin.biaya_admin_bulanan,
+            link_foto_profil: admin.link_foto_profil
+          },
+          remember: true,
+          loginAt: new Date().toISOString()
+        });
+
+        localStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, wrappedSession);
+        sessionStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, wrappedSession);
+        localStorage.setItem("ssp_admin_session", JSON.stringify(sessionPayload));
 
         window.location.href = "panel.html";
       } catch (err) {
