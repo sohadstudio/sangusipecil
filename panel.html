@@ -197,7 +197,7 @@
           />
           <div class="min-w-0 max-w-full">
             <div class="text-xs text-forest-200/85 truncate mt-0.5">Panel Admin Sangu SiPecil</div>
-            <div class="text-sm sm:text-base font-extrabold leading-snug tracking-tight break-words">PPS. NU Raden Keunyeup</div>
+            <div id="sidebarNamaPesantren" class="text-sm sm:text-base font-extrabold leading-snug tracking-tight break-words">PPS. NU Raden Keunyeup</div>
           </div>
         </div>
 
@@ -1378,26 +1378,32 @@
       return userObj;
     };
 
-    const enterDashboard = async (userObj) => {
-      currentUser = userObj;
-      document.getElementById('loginScreen')?.classList.add('hidden');
-      document.getElementById('mainDashboard').classList.remove('hidden');
-      const now = new Date();
-      document.getElementById('greetingDate').textContent = now.toLocaleDateString('id-ID', {
-        timeZone: 'Asia/Jakarta',
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      });
-      renderHeaderUser();
-      await initSuperAdminSelector();
-      const synced = await syncAdminProfileFromDb(userObj);
-      if (synced && synced.foto_url !== userObj?.foto_url) {
-        currentUser = synced;
-        renderHeaderUser();
+    const syncSidebarPesantrenName = async (pesantrenId, fallbackName = '') => {
+      const el = document.getElementById('sidebarNamaPesantren');
+      if (!el) return;
+
+      if (pesantrenId === 'ALL') {
+        el.textContent = 'Semua Pesantren';
+        return;
       }
-      refreshAllData();
+
+      if (fallbackName) {
+        el.textContent = fallbackName;
+      }
+
+      try {
+        const { data } = await supabase
+          .from('pesantren')
+          .select('nama_pesantren')
+          .eq('id', pesantrenId)
+          .maybeSingle();
+
+        if (data?.nama_pesantren) {
+          el.textContent = data.nama_pesantren;
+        }
+      } catch (_) {
+        // pertahankan fallbackName jika gagal ambil
+      }
     };
 
     window.handleLogout = () => {
