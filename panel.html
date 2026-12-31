@@ -2075,12 +2075,8 @@
           p_total_saldo: payload.total_saldo,
           p_alamat_lengkap: payload.alamat_lengkap
         });
-        if (rpcError) {
-          const { error } = await supabase.from('data_santri').insert(payload);
-          if (error) throw error;
-        } else if (payload.foto_url) {
-          await supabase.from('data_santri').update({ foto_url: payload.foto_url }).eq('id_sipecil', payload.id_sipecil);
-        }
+        if (rpcError) throw rpcError;
+
         closeTambahSantriModal();
         await refreshAllData();
         window.switchSection('santri');
