@@ -162,34 +162,30 @@
       display: none;
     }
 
-@keyframes heroCloudDriftA {
+@keyframes floatCloudSlow {
   0%, 100% { transform: translateX(0px); }
-  50% { transform: translateX(26px); }
-}
-@keyframes heroCloudDriftB {
-  0%, 100% { transform: translateX(0px); }
-  50% { transform: translateX(-22px); }
-}
-@keyframes heroSunGlow {
-  0%, 100% { transform: scale(1); opacity: 0.28; }
-  50% { transform: scale(1.09); opacity: 0.44; }
-}
-@keyframes heroStarTwinkle {
-  0%, 100% { opacity: 0.25; transform: scale(0.85); }
-  50% { opacity: 0.95; transform: scale(1.18); }
-}
-@keyframes heroRainFall {
-  0% { transform: translate(0, -40px); opacity: 0; }
-  15% { opacity: 0.7; }
-  85% { opacity: 0.7; }
-  100% { transform: translate(-22px, 260px); opacity: 0; }
+  50% { transform: translateX(10px); }
 }
 
-.hero-cloud-a { animation: heroCloudDriftA 14s ease-in-out infinite; }
-.hero-cloud-b { animation: heroCloudDriftB 18s ease-in-out infinite; }
-.hero-sun-halo { transform-origin: 760px 108px; animation: heroSunGlow 5.5s ease-in-out infinite; }
-.hero-twinkle { transform-box: fill-box; transform-origin: center; animation: heroStarTwinkle 3.8s ease-in-out infinite; }
-.hero-raindrop { animation: heroRainFall 1.05s linear infinite; }    
+@keyframes floatCloudFast {
+  0%, 100% { transform: translateX(0px); }
+  50% { transform: translateX(-12px); }
+}
+
+@keyframes sunPulse {
+  0%, 100% { transform: scale(1) translateY(0px); }
+  50% { transform: scale(1.06) translateY(-3px); }
+}
+
+@keyframes moonDrift {
+  0%, 100% { transform: translateY(0px) rotate(-4deg); }
+  50% { transform: translateY(-4px) rotate(3deg); }
+}
+
+.scene-cloud-1 { animation: floatCloudSlow 7s ease-in-out infinite; }
+.scene-cloud-2 { animation: floatCloudFast 9s ease-in-out infinite; }
+.scene-sun { transform-origin: center; animation: sunPulse 5s ease-in-out infinite; }
+.scene-moon { transform-origin: center; animation: moonDrift 6s ease-in-out infinite; }    
   </style>
 </head>
 <body class="min-h-screen">
@@ -297,30 +293,30 @@
       <main class="flex-1 px-3.5 sm:px-6 pt-5 pb-8 text-[15px]">
         <!-- ==================== SECTION: BERANDA ==================== -->
         <div id="section-dashboard" class="space-y-5">
-         <!-- HERO BANNER -->
-<div id="heroBanner" class="hero-mint rounded-2xl p-6 sm:p-8 lg:p-9 flex flex-col sm:flex-row sm:items-center justify-between gap-5 relative overflow-hidden transition-all duration-500 shadow-sm min-h-[220px] sm:min-h-[250px]">
-  <!-- FULL-BLEED 2D SVG CUACA -->
-  <div id="heroWeatherBg" class="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-hidden"></div>
+          <!-- HERO BANNER -->
+          <div id="heroBanner" class="hero-mint rounded-2xl p-6 sm:p-8 lg:p-9 flex flex-col sm:flex-row sm:items-center justify-between gap-5 relative overflow-hidden transition-all duration-500 shadow-sm min-h-[220px] sm:min-h-[250px]">
+            <i class="fa-solid fa-star hero-star text-amber-300/90 text-xs top-6 left-[46%]"></i>
+            <i class="fa-solid fa-star hero-star text-emerald-300/75 text-[10px] top-12 left-[58%]"></i>
+            <i class="fa-solid fa-star hero-star text-amber-200/90 text-sm top-8 right-6"></i>
 
-  <div class="relative z-10 max-w-xl">
-    <div id="greetingDateBadge" class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-200 bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-1.5 rounded-full mb-3">
-      <i id="greetingIcon" class="fa-regular fa-calendar"></i>
-      <span id="greetingDate">-</span>
-    </div>
-    <h2 id="greetingTitle" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Selamat pagi, Admin!</h2>
-    <p id="greetingSubtitle" class="text-base text-emerald-100/85 mt-1.5">Ringkasan saldo, transaksi harian, dan biaya administrasi Sangu SiPecil.</p>
-    <div class="flex flex-wrap items-center gap-2.5 mt-5">
-      <button onclick="switchSection('transaksi')" class="px-4 py-2.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-forest-950 text-sm font-bold inline-flex items-center gap-2 transition cursor-pointer shadow-sm">
-        <i class="fa-solid fa-receipt"></i>
-        <span>Lihat Transaksi</span>
-      </button>
-      <button type="button" onclick="openTambahSantriModal()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 text-sm font-bold inline-flex items-center gap-2 transition cursor-pointer backdrop-blur-sm">
-        <i class="fa-solid fa-user-plus"></i>
-        <span>Tambahkan Santri Baru</span>
-      </button>
-    </div>
-  </div>
-</div>
+            <div class="relative z-10 max-w-xl">
+              <div id="greetingDateBadge" class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-200 bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-1.5 rounded-full mb-3">
+                <i id="greetingIcon" class="fa-regular fa-calendar"></i>
+                <span id="greetingDate">-</span>
+              </div>
+              <h2 id="greetingTitle" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Selamat pagi, Admin!</h2>
+              <p id="greetingSubtitle" class="text-base text-emerald-100/85 mt-1.5">Ringkasan saldo, transaksi harian, dan biaya administrasi Sangu SiPecil.</p>
+              <div class="flex flex-wrap items-center gap-2.5 mt-5">
+                <button onclick="switchSection('transaksi')" class="px-4 py-2.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-forest-950 text-sm font-bold inline-flex items-center gap-2 transition cursor-pointer shadow-sm">
+                  <i class="fa-solid fa-receipt"></i>
+                  <span>Lihat Transaksi</span>
+                </button>
+                <button type="button" onclick="openTambahSantriModal()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 text-sm font-bold inline-flex items-center gap-2 transition cursor-pointer backdrop-blur-sm">
+                  <i class="fa-solid fa-user-plus"></i>
+                  <span>Tambahkan Santri Baru</span>
+                </button>
+              </div>
+            </div>
 
             <div class="hidden md:flex items-end justify-end shrink-0 relative z-10 -mb-8 lg:-mb-9 -mr-2">
               <div id="heroTimeScene" class="relative w-56 lg:w-64 h-36 lg:h-40 overflow-hidden"></div>
@@ -1377,98 +1373,72 @@ const getWibHour = () => {
       return Number.isFinite(h) ? h : 7;
     };
 
-    const renderHeroTimeScene = (hour = getWibHour(), weatherMode = null) => {
-  const box = document.getElementById('heroWeatherBg');
-  if (!box) return;
+    const renderHeroTimeScene = (hour = getWibHour()) => {
+      const box = document.getElementById('heroTimeScene');
+      if (!box) return;
 
-  // Tentukan mode cuaca (default otomatis dari jam jika weatherMode kosong)
-  let mode = weatherMode;
-  if (!mode) {
-    if (hour >= 18 || hour < 4) mode = 'night';
-    else mode = 'clear';
-  }
+      let mode = 'pagi';
+      if (hour >= 11 && hour < 15) mode = 'siang';
+      else if (hour >= 15 && hour < 18) mode = 'sore';
+      else if (hour >= 18 || hour < 4) mode = 'malam';
 
-  const rainDrops = mode === 'rain'
-    ? Array.from({ length: 28 }, (_, i) => {
-        const x = 35 + i * 33;
-        const y = -10 - (i % 5) * 28;
-        const delay = ((i * 0.13) % 1.1).toFixed(2);
-        const len = 18 + (i % 3) * 8;
-        return `<line class="hero-raindrop" x1="${x}" y1="${y}" x2="${x - 4}" y2="${y + len}" stroke="#a7f3d0" stroke-width="1.6" stroke-linecap="round" style="animation-delay:${delay}s" />`;
-      }).join('')
-    : '';
+      const clouds = `
+        <g class="scene-cloud-1" fill="#ffffff" fill-opacity="0.92">
+          <ellipse cx="78" cy="78" rx="28" ry="11" />
+          <circle cx="68" cy="71" r="12" />
+          <circle cx="86" cy="72" r="10" />
+        </g>
+        <g class="scene-cloud-2" fill="#ecfdf5" fill-opacity="0.85">
+          <ellipse cx="188" cy="56" rx="24" ry="9" />
+          <circle cx="180" cy="50" r="10" />
+          <circle cx="196" cy="52" r="8" />
+        </g>
+      `;
 
-  const skyBody = mode === 'night'
-    ? `
-      <g>
-        <path d="M775 74a28 28 0 1 0 24 41 21 21 0 1 1-24-41z" fill="#fde68a" opacity="0.92" />
-        <circle class="hero-twinkle" cx="465" cy="48" r="2.6" fill="#fde68a" />
-        <circle class="hero-twinkle" cx="565" cy="72" r="2" fill="#6ee7b7" style="animation-delay:1.1s" />
-        <circle class="hero-twinkle" cx="855" cy="44" r="3" fill="#fef08a" style="animation-delay:0.6s" />
-      </g>
-    `
-    : mode === 'rain'
-    ? `
-      <g opacity="0.28">
-        <circle cx="760" cy="108" r="46" fill="#94a3b8" />
-      </g>
-    `
-    : `
-      <g>
-        <circle class="hero-sun-halo" cx="760" cy="108" r="68" fill="#facc15" />
-        <circle cx="760" cy="108" r="44" fill="#fde047" opacity="0.22" />
-        <circle cx="760" cy="108" r="29" fill="#facc15" />
-        <circle class="hero-twinkle" cx="470" cy="46" r="2.8" fill="#fde047" />
-        <circle class="hero-twinkle" cx="590" cy="64" r="2.1" fill="#6ee7b7" style="animation-delay:1.2s" />
-        <circle class="hero-twinkle" cx="865" cy="42" r="3.2" fill="#fef08a" style="animation-delay:0.5s" />
-      </g>
-    `;
+      let skyBody = '';
+      if (mode === 'pagi') {
+        skyBody = `
+          <g class="scene-sun">
+            <circle cx="138" cy="64" r="24" fill="#fde047" fill-opacity="0.28" />
+            <circle cx="138" cy="64" r="16" fill="#facc15" />
+          </g>
+          ${clouds}
+        `;
+      } else if (mode === 'siang') {
+        skyBody = `
+          <g class="scene-sun">
+            <circle cx="145" cy="46" r="28" fill="#fef08a" fill-opacity="0.32" />
+            <circle cx="145" cy="46" r="19" fill="#eab308" />
+          </g>
+          ${clouds}
+        `;
+      } else if (mode === 'sore') {
+        skyBody = `
+          <g class="scene-sun">
+            <circle cx="142" cy="82" r="26" fill="#fb923c" fill-opacity="0.3" />
+            <circle cx="142" cy="82" r="17" fill="#f97316" />
+          </g>
+          ${clouds}
+        `;
+      } else {
+        skyBody = `
+          <g class="scene-moon">
+            <path d="M150 38a18 18 0 1 0 16 26 14 14 0 1 1-16-26z" fill="#fef08a" />
+          </g>
+          <circle cx="64" cy="40" r="2.2" fill="#fde68a" />
+          <circle cx="106" cy="30" r="1.7" fill="#ffffff" />
+          <circle cx="212" cy="36" r="2" fill="#fde68a" />
+          ${clouds}
+        `;
+      }
 
-  const cloudFillA = mode === 'rain' ? '#94a3b8' : '#e6f4ef';
-  const cloudFillB = mode === 'rain' ? '#cbd5e1' : '#ffffff';
-
-  box.innerHTML = `
-    <svg viewBox="0 0 920 250" preserveAspectRatio="xMidYMid slice" class="w-full h-full" aria-hidden="true">
-      <defs>
-        <linearGradient id="heroWaveGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#065f46" stop-opacity="0.38" />
-          <stop offset="100%" stop-color="#022c22" stop-opacity="0.55" />
-        </linearGradient>
-      </defs>
-
-      ${skyBody}
-
-      <!-- Awan belakang -->
-      <g class="hero-cloud-b" opacity="${mode === 'cloudy' ? '0.92' : '0.78'}" fill="${cloudFillA}">
-        <ellipse cx="675" cy="118" rx="44" ry="15" />
-        <circle cx="656" cy="109" r="17" />
-        <circle cx="684" cy="106" r="20" />
-        <circle cx="704" cy="114" r="13" />
-      </g>
-
-      <!-- Awan kanan depan -->
-      <g class="hero-cloud-a" opacity="${mode === 'cloudy' ? '0.95' : '0.88'}" fill="${cloudFillB}">
-        <ellipse cx="818" cy="146" rx="52" ry="17" />
-        <circle cx="792" cy="136" r="18" />
-        <circle cx="820" cy="130" r="24" />
-        <circle cx="848" cy="139" r="16" />
-      </g>
-
-      <!-- Awan kecil kiri atas -->
-      <g class="hero-cloud-a" opacity="0.22" fill="${cloudFillA}" style="animation-delay:-5s">
-        <ellipse cx="265" cy="54" rx="38" ry="12" />
-        <circle cx="250" cy="48" r="13" />
-        <circle cx="272" cy="44" r="15" />
-      </g>
-
-      <!-- Rintik hujan (muncul hanya saat mode rain) -->
-      <g>${rainDrops}</g>
-
-      <!-- Siluet perbukitan tipis di bawah -->
-      <path d="M0 218 Q180 182 370 206 T740 198 T920 188 L920 250 L0 250 Z" fill="url(#heroWaveGrad)" />
-    </svg>
-  `;
-};
+      box.innerHTML = `
+        <svg viewBox="0 0 260 140" class="w-full h-full" aria-hidden="true">
+          ${skyBody}
+          <path d="M0 124 Q65 104 130 120 T260 116 L260 140 L0 140 Z" fill="#065f46" fill-opacity="0.45" />
+        </svg>
+      `;
+    };
     const renderHeaderUser = () => {
       const name = currentUser?.nama_lengkap || currentUser?.username || 'Admin';
       const initials = name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'AD';
