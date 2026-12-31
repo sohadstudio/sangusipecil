@@ -119,7 +119,7 @@
     @media print {
       @page { size: 58mm auto; margin: 0; }
       body { background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
-      #loginScreen, #mainDashboard, #modalAdmin, #modalTrxHariIni, #modalBiayaAdmin,
+      #mainDashboard, #modalAdmin, #modalTrxHariIni, #modalBiayaAdmin,
       .struk-modal-header, .struk-modal-actions { display: none !important; }
       #modalStrukAdmin {
         position: static !important;
@@ -177,93 +177,6 @@
     <button type="button" onclick="hideToastNotif()" class="text-emerald-200/70 hover:text-white p-1 cursor-pointer" aria-label="Tutup Notifikasi">
       <i class="fa-solid fa-xmark text-sm"></i>
     </button>
-  </div>
-
-  <!-- ==================== 1. LOGIN PANEL ADMIN ==================== -->
-  <div id="loginScreen" class="min-h-screen w-full grid grid-cols-1 lg:grid-cols-12 overflow-hidden bg-white">
-    <!-- Panel Kiri Fresh Brand -->
-    <div class="lg:col-span-6 hero-mint p-8 sm:p-12 lg:p-16 text-white flex flex-col justify-between relative overflow-hidden">
-      <i class="fa-solid fa-sparkles hero-star text-amber-300/90 text-base top-8 right-8"></i>
-      <div class="relative z-10 space-y-5 max-w-xl">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/20 text-amber-200 text-xs font-bold">
-          <i class="fa-solid fa-shield-halved"></i>
-          <span>Portal Pengurus Sangu SiPecil PPS. NU Raden Keunyeup</span>
-        </div>
-        <img
-          src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/sanguputih.png"
-          alt="Sangu SiPecil"
-          class="h-14 w-auto object-contain"
-        />
-        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight">Kelola Tabungan Santri Lebih Mudah &amp; Cepat</h2>
-        <p class="text-sm sm:text-base text-emerald-100/85 leading-relaxed max-w-lg">
-          Pantau saldo santri, verifikasi setor tunai, cetak struk thermal, dan kelola data santri dalam satu panel terpadu.
-        </p>
-      </div>
-
-      <div class="relative z-10 mt-10 pt-6 border-t border-white/15 flex items-center gap-3 text-sm text-emerald-100/90 max-w-xl">
-        <span class="w-2.5 h-2.5 rounded-full bg-emerald-300 animate-pulse"></span>
-        <span>Sangu SiPecil PPS. NU Raden Keunyeup</span>
-      </div>
-    </div>
-
-    <!-- Panel Kanan Form Login -->
-    <div class="lg:col-span-6 p-8 sm:p-12 lg:p-16 flex flex-col justify-center bg-white">
-      <div class="mb-7 max-w-md w-full mx-auto">
-        <div class="flex items-center gap-2.5 mb-2">
-          <img
-            src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/sanguhijau.png"
-            alt="Logo Sangu SiPecil"
-            class="h-8 w-auto object-contain lg:hidden"
-          />
-          <h1 class="text-2xl sm:text-3xl font-black text-forest-950 tracking-tight">Masuk Panel Admin</h1>
-        </div>
-        <p class="text-sm text-slate-500">Silakan masukkan kredensial admin untuk melanjutkan.</p>
-      </div>
-
-      <form id="formPanelLogin" class="space-y-4 text-sm max-w-md w-full mx-auto">
-        <div>
-          <label class="font-bold text-slate-700 block mb-1.5">Username Admin</label>
-          <div class="relative">
-            <i class="fa-regular fa-user text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input
-              type="text"
-              id="panelUsername"
-              required
-              autocomplete="username"
-              placeholder="Masukkan username"
-              class="w-full pl-10 pr-4 py-3 rounded-2xl bg-slate-50/90 border border-slate-200 text-sm font-medium focus:outline-none focus:bg-white focus:border-forest-600 focus:ring-4 focus:ring-forest-600/10 transition"
-            />
-          </div>
-        </div>
-        <div>
-          <label class="font-bold text-slate-700 block mb-1.5">PIN / Password</label>
-          <div class="relative">
-            <i class="fa-solid fa-lock text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input
-              type="password"
-              id="panelPin"
-              required
-              autocomplete="current-password"
-              placeholder="Masukkan password"
-              class="w-full pl-10 pr-4 py-3 rounded-2xl bg-slate-50/90 border border-slate-200 text-sm font-medium focus:outline-none focus:bg-white focus:border-forest-600 focus:ring-4 focus:ring-forest-600/10 transition"
-            />
-          </div>
-        </div>
-        <label class="flex items-center gap-2.5 text-slate-600 cursor-pointer pt-0.5 select-none">
-          <input type="checkbox" id="panelRemember" checked class="w-4 h-4 rounded accent-forest-700" />
-          <span class="font-medium">Ingat sesi di perangkat ini</span>
-        </label>
-        <div id="panelLoginError" class="hidden p-3 rounded-2xl bg-red-50 border border-red-200 text-red-700 font-semibold"></div>
-        <button
-          type="submit"
-          id="btnPanelLogin"
-          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-forest-800 to-forest-600 hover:from-forest-900 hover:to-forest-700 text-white font-extrabold transition cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-forest-900/20"
-        >
-          <span id="btnPanelLoginText">Masuk ke Panel</span>
-          <i id="btnPanelLoginIcon" class="fa-solid fa-arrow-right"></i>
-        </button>
-      </form>
-    </div>
   </div>
 
   <!-- ==================== 2. DASHBOARD UTAMA ==================== -->
@@ -1427,8 +1340,9 @@
 
     const showLoginView = () => {
       currentUser = null;
-      document.getElementById('mainDashboard').classList.add('hidden');
-      document.getElementById('loginScreen').classList.remove('hidden');
+      const mainEl = document.getElementById('mainDashboard');
+      if (mainEl) mainEl.classList.add('hidden');
+      window.location.replace('login-admin.html');
     };
 
     const renderHeaderUser = () => {
@@ -1490,39 +1404,6 @@
       clearAdminSession();
       showLoginView();
     };
-
-    document.getElementById('formPanelLogin').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const errEl = document.getElementById('panelLoginError');
-      const btn = document.getElementById('btnPanelLogin');
-      const btnText = document.getElementById('btnPanelLoginText');
-      const btnIcon = document.getElementById('btnPanelLoginIcon');
-      errEl.classList.add('hidden');
-
-      const username = document.getElementById('panelUsername').value.trim();
-      const pin = document.getElementById('panelPin').value.trim();
-      const remember = document.getElementById('panelRemember').checked;
-
-      btn.disabled = true;
-      btn.classList.add('opacity-85', 'cursor-wait');
-      if (btnText) btnText.textContent = 'Verifikasi...';
-      if (btnIcon) btnIcon.className = 'fa-solid fa-spinner fa-spin';
-
-      try {
-        const res = await loginAdminSupabase(username, pin, remember);
-        if (!res?.ok || !res.user) throw new Error(res?.message || 'Username atau password tidak valid.');
-        enterDashboard(res.user);
-      } catch (err) {
-        errEl.textContent = err.message || 'Gagal login.';
-        errEl.classList.remove('hidden');
-      } finally {
-        btn.disabled = false;
-        btn.classList.remove('opacity-85', 'cursor-wait');
-        if (btnText) btnText.textContent = 'Masuk ke Panel';
-        if (btnIcon) btnIcon.className = 'fa-solid fa-arrow-right';
-      }
-    });
-
     window.refreshAllData = async () => {
       const icon = document.getElementById('refreshIcon');
       if (icon) icon.classList.add('fa-spin');
@@ -2110,6 +1991,15 @@
       m.classList.remove('flex');
     };
 
+    const getWritePesantrenId = () => {
+      if (currentUser?.role === 'SUPER_ADMIN') {
+        return activePesantrenFilter && activePesantrenFilter !== 'ALL'
+          ? activePesantrenFilter
+          : (currentUser?.pesantren_id || 'erka');
+      }
+      return currentUser?.pesantren_id || 'erka';
+    };
+    
     window.submitTambahSantri = async (e) => {
       e.preventDefault();
       const errEl = document.getElementById('tambahSantriError');
@@ -2143,7 +2033,8 @@
           p_nama_ibu: payload.nama_ibu,
           p_limit_harian: payload.limit_harian,
           p_total_saldo: payload.total_saldo,
-          p_alamat_lengkap: payload.alamat_lengkap
+          p_alamat_lengkap: payload.alamat_lengkap,
+          p_pesantren_id: getWritePesantrenId()
         });
         if (rpcError) throw rpcError;
 
@@ -2504,7 +2395,8 @@
           p_limit_harian: s.limit_harian || 0,
           p_nama_ayah: s.nama_ayah || '',
           p_nama_ibu: s.nama_ibu || '',
-          p_alamat_lengkap: s.alamat_lengkap || ''
+          p_alamat_lengkap: s.alamat_lengkap || '',
+          p_pesantren_id: s.pesantren_id || getWritePesantrenId()
         });
         if (rpcError) throw rpcError;
 
@@ -2635,7 +2527,10 @@
             p_limit_harian: limitHarian,
             p_nama_ayah: namaAyah,
             p_nama_ibu: namaIbu,
-            p_alamat_lengkap: alamatLengkap
+            p_alamat_lengkap: alamatLengkap,
+            p_pesantren_id: currentUser?.role === 'SUPER_ADMIN'
+              ? activePesantrenFilter
+              : (currentUser?.pesantren_id || 'erka')
           });
           if (rpcError) throw rpcError;
 
