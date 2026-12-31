@@ -1518,42 +1518,6 @@
           sourceSantri.map((d) => [String(d.id_sipecil || '').trim().toUpperCase(), d])
         );
         const rpcPinMap = detailMap;
-        const { data: rpcSantri, error: rpcErr } = await supabase.rpc('rpc_admin_list_santri');
-        if (!rpcErr && Array.isArray(rpcSantri) && rpcSantri.length > 0) {
-          rpcPinMap = new Map(
-            rpcSantri.map((r) => [String(r.id_sipecil || '').trim().toUpperCase(), r])
-          );
-        } else if (detailMap.size === 0) {
-          for (const rpcName of ['rpc_get_data_santri', 'rpc_list_santri', 'rpc_admin_data_santri']) {
-            const { data: rpcData, error: fallbackErr } = await supabase.rpc(rpcName);
-            if (!fallbackErr && Array.isArray(rpcData) && rpcData.length) {
-              rpcPinMap = new Map(
-                rpcData.map((r) => [String(r.id_sipecil || '').trim().toUpperCase(), r])
-              );
-              break;
-            }
-          }
-        }
-
-        const mergedMap = new Map();
-        (santriTableRes.data || []).forEach((r) => {
-          const id = String(r.id_sipecil || '').trim().toUpperCase();
-          if (id) mergedMap.set(id, { ...r });
-        });
-        (rpcSantri || []).forEach((r) => {
-          const id = String(r.id_sipecil || '').trim().toUpperCase();
-          if (id) mergedMap.set(id, { ...(mergedMap.get(id) || {}), ...r });
-        });
-        (santriViewRes.data || []).forEach((r) => {
-          const id = String(r.id_sipecil || '').trim().toUpperCase();
-          if (id) mergedMap.set(id, { ...(mergedMap.get(id) || {}), ...r });
-        });
-
-        const sourceSantri = mergedMap.size
-          ? [...mergedMap.values()].sort((a, b) => String(a.id_sipecil || '').localeCompare(String(b.id_sipecil || '')))
-          : (santriViewRes.data && santriViewRes.data.length
-            ? santriViewRes.data
-            : (rpcSantri && rpcSantri.length ? rpcSantri : (santriTableRes.data || [])));
 
         const santri = sourceSantri.map((s) => {
           const id = String(s.id_sipecil || '').trim().toUpperCase();
