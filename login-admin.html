@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login Admin — Sangu SiPecil</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f1f5f9;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+    .title {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #0f172a;
+      text-align: center;
+    }
+    .subtitle {
+      margin: 0 0 24px;
+      font-size: 13px;
+      color: #64748b;
+      text-align: center;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 16px;
+      outline: none;
+    }
+    input:focus {
+      border-color: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+    .error {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #fef2f2;
+      color: #b91c1c;
+      font-size: 13px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 class="title">Sangu SiPecil</h1>
+    <p class="subtitle">Portal Login Pengurus & Super Admin</p>
+
+    <form id="loginForm">
+      <label for="pesantrenId">ID Pesantren / Username</label>
+      <input id="pesantrenId" type="text" placeholder="Contoh: erka atau sohad" autocomplete="username" required />
+
+      <label for="password">Password</label>
+      <input id="password" type="password" placeholder="Masukkan password" autocomplete="current-password" required />
+
+      <button type="submit" id="btnLogin">Masuk ke Panel</button>
+    </form>
+
+    <div id="errorBox" class="error"></div>
+  </div>
+
+  <script>
+    // Jika kamu memakai nama variabel client lain di supabase-config.js (mis. supabaseClient), sesuaikan di sini
+    const db = window.supabaseClient || window.sb || window.supabase;
+
+    const form = document.getElementById("loginForm");
+    const btn = document.getElementById("btnLogin");
+    const errorBox = document.getElementById("errorBox");
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.style.display = "block";
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorBox.style.display = "none";
+      btn.disabled = true;
+      btn.textContent = "Memeriksa...";
+
+      const pesantrenId = document.getElementById("pesantrenId").value.trim().toLowerCase();
+      const password = document.getElementById("password").value;
+
+      try {
+        const { data, error } = await db.rpc("rpc_login_admin", {
+          p_pesantren_id: pesantrenId,
+          p_password: password
+        });
+
+        if (error) {
+          showError("Terjadi kesalahan koneksi: " + error.message);
+          return;
+        }
+
+        if (!data || data.length === 0) {
+          showError("ID Pesantren / Username atau password salah.");
+          return;
+        }
+
+        const admin = data[0];
+        localStorage.setItem("ssp_admin_session", JSON.stringify({
+          admin_username: admin.admin_username,
+          nama_petugas: admin.nama_petugas,
+          role: admin.role,
+          pesantren_id: admin.pesantren_id,
+          nama_pesantren: admin.nama_pesantren,
+          kode_id: admin.kode_id,
+          no_hp_pengurus: admin.no_hp_pengurus,
+          biaya_admin_bulanan: admin.biaya_admin_bulanan,
+          link_foto_profil: admin.link_foto_profil
+        }));
+
+        window.location.href = "panel.html";
+      } catch (err) {
+        showError("Gagal login: " + (err.message || err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Masuk ke Panel";
+      }
+    });
+  </script>
+</body>
+</html>
