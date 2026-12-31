@@ -2396,27 +2396,6 @@
           lastErrorMessage = rpcError.message;
         }
 
-        if (!saved) {
-          for (const tableName of ['admin', 'admin_users', 'data_admin', 'admins', 'users_admin']) {
-            const updatePayload = tableName === 'admin'
-              ? { username, nama_petugas: namaLengkap, link_foto_profil: fotoUrl }
-              : { username, nama_lengkap: namaLengkap, foto_url: fotoUrl };
-            const { data: updatedRows, error: tableError } = await supabase
-              .from(tableName)
-              .update(updatePayload)
-              .eq('username', targetUsername)
-              .select('*');
-
-            if (!tableError && Array.isArray(updatedRows) && updatedRows.length > 0) {
-              saved = true;
-              break;
-            }
-            if (tableError && !isMissingRelationError(tableError)) {
-              lastErrorMessage = tableError.message;
-            }
-          }
-        }
-
         currentUser = {
           ...currentUser,
           username,
@@ -2468,13 +2447,7 @@
           p_nama_ibu: s.nama_ibu || '',
           p_alamat_lengkap: s.alamat_lengkap || ''
         });
-        if (rpcError) {
-          const { error } = await supabase
-            .from('data_santri')
-            .update({ status: newStatus })
-            .eq('id_sipecil', s.id_sipecil);
-          if (error) throw error;
-        }
+        if (rpcError) throw rpcError;
 
         s.status = newStatus;
         const targetInState = dbState.santri.find((item) => item.id_sipecil === s.id_sipecil);
@@ -2605,26 +2578,8 @@
             p_nama_ibu: namaIbu,
             p_alamat_lengkap: alamatLengkap
           });
-          if (rpcError) {
-            const { error } = await supabase
-              .from('data_santri')
-              .update({
-                nama_lengkap: nama,
-                kelas_sekolah: kelas,
-                pin,
-                status,
-                no_hp_wali: noHpWali,
-                limit_harian: limitHarian,
-                nama_ayah: namaAyah,
-                nama_ibu: namaIbu,
-                alamat_lengkap: alamatLengkap,
-                foto_url: fotoUrl
-              })
-              .eq('id_sipecil', idSipecil);
-            if (error) throw error;
-          } else if (fotoUrl !== '') {
-            await supabase.from('data_santri').update({ foto_url: fotoUrl }).eq('id_sipecil', idSipecil);
-          }
+          if (rpcError) throw rpcError;
+
           closeEditSantriModal();
           await refreshAllData();
           window.showToastNotif(`Data ${nama} (${idSipecil}) berhasil diperbarui.`, 'Perubahan Tersimpan');
