@@ -1405,7 +1405,38 @@
         // pertahankan fallbackName jika gagal ambil
       }
     };
+const enterDashboard = async (userObj) => {
+      currentUser = userObj;
+      document.getElementById('loginScreen')?.classList.add('hidden');
+      document.getElementById('mainDashboard')?.classList.remove('hidden');
 
+      const now = new Date();
+      const dateEl = document.getElementById('greetingDate');
+      if (dateEl) {
+        dateEl.textContent = now.toLocaleDateString('id-ID', {
+          timeZone: 'Asia/Jakarta',
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+      }
+
+      renderHeaderUser();
+      if (typeof initSuperAdminSelector === 'function') {
+        await initSuperAdminSelector();
+      }
+
+      const activeId = currentUser?.role === 'SUPER_ADMIN'
+        ? (typeof activePesantrenFilter !== 'undefined' ? activePesantrenFilter : 'ALL')
+        : (currentUser?.pesantren_id || 'erka');
+
+      await syncSidebarPesantrenName(activeId, currentUser?.nama_pesantren);
+
+      if (typeof window.refreshAllData === 'function') {
+        window.refreshAllData();
+      }
+    };
     window.handleLogout = () => {
       clearAdminSession();
       showLoginView();
