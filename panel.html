@@ -2580,6 +2580,12 @@
           });
           if (rpcError) throw rpcError;
 
+          const { error: fotoError } = await supabase.rpc('rpc_admin_update_foto_santri', {
+            p_id_sipecil: idSipecil,
+            p_foto_url: fotoUrl
+          });
+          if (fotoError) throw fotoError;
+
           closeEditSantriModal();
           await refreshAllData();
           window.showToastNotif(`Data ${nama} (${idSipecil}) berhasil diperbarui.`, 'Perubahan Tersimpan');
