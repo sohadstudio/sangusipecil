@@ -161,6 +161,31 @@
     #print-laporan-header {
       display: none;
     }
+
+@keyframes floatCloudSlow {
+  0%, 100% { transform: translateX(0px); }
+  50% { transform: translateX(10px); }
+}
+
+@keyframes floatCloudFast {
+  0%, 100% { transform: translateX(0px); }
+  50% { transform: translateX(-12px); }
+}
+
+@keyframes sunPulse {
+  0%, 100% { transform: scale(1) translateY(0px); }
+  50% { transform: scale(1.06) translateY(-3px); }
+}
+
+@keyframes moonDrift {
+  0%, 100% { transform: translateY(0px) rotate(-4deg); }
+  50% { transform: translateY(-4px) rotate(3deg); }
+}
+
+.scene-cloud-1 { animation: floatCloudSlow 7s ease-in-out infinite; }
+.scene-cloud-2 { animation: floatCloudFast 9s ease-in-out infinite; }
+.scene-sun { transform-origin: center; animation: sunPulse 5s ease-in-out infinite; }
+.scene-moon { transform-origin: center; animation: moonDrift 6s ease-in-out infinite; }    
   </style>
 </head>
 <body class="min-h-screen">
@@ -294,13 +319,7 @@
             </div>
 
             <div class="hidden md:flex items-end justify-end shrink-0 relative z-10 -mb-8 lg:-mb-9 -mr-2">
-              <img
-                id="heroLogoImg"
-                src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/gedungerka.png"
-                alt="Gedung PPS. NU Raden Keunyeup"
-                onerror="this.src='https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/sanguputih.png'"
-                class="h-52 lg:h-56 w-auto object-contain object-bottom drop-shadow-md select-none"
-              />
+              <div id="heroTimeScene" class="relative w-56 lg:w-64 h-36 lg:h-40 overflow-hidden"></div>
             </div>
           </div>
 
@@ -1344,7 +1363,82 @@
       if (mainEl) mainEl.classList.add('hidden');
       window.location.replace('login-admin.html');
     };
+const getWibHour = () => {
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Jakarta',
+        hour: '2-digit',
+        hour12: false
+      }).formatToParts(new Date());
+      const h = Number(parts.find((p) => p.type === 'hour')?.value ?? 7);
+      return Number.isFinite(h) ? h : 7;
+    };
 
+    const renderHeroTimeScene = (hour = getWibHour()) => {
+      const box = document.getElementById('heroTimeScene');
+      if (!box) return;
+
+      let mode = 'pagi';
+      if (hour >= 11 && hour < 15) mode = 'siang';
+      else if (hour >= 15 && hour < 18) mode = 'sore';
+      else if (hour >= 18 || hour < 4) mode = 'malam';
+
+      const clouds = `
+        <g class="scene-cloud-1" fill="#ffffff" fill-opacity="0.92">
+          <ellipse cx="78" cy="78" rx="28" ry="11" />
+          <circle cx="68" cy="71" r="12" />
+          <circle cx="86" cy="72" r="10" />
+        </g>
+        <g class="scene-cloud-2" fill="#ecfdf5" fill-opacity="0.85">
+          <ellipse cx="188" cy="56" rx="24" ry="9" />
+          <circle cx="180" cy="50" r="10" />
+          <circle cx="196" cy="52" r="8" />
+        </g>
+      `;
+
+      let skyBody = '';
+      if (mode === 'pagi') {
+        skyBody = `
+          <g class="scene-sun">
+            <circle cx="138" cy="64" r="24" fill="#fde047" fill-opacity="0.28" />
+            <circle cx="138" cy="64" r="16" fill="#facc15" />
+          </g>
+          ${clouds}
+        `;
+      } else if (mode === 'siang') {
+        skyBody = `
+          <g class="scene-sun">
+            <circle cx="145" cy="46" r="28" fill="#fef08a" fill-opacity="0.32" />
+            <circle cx="145" cy="46" r="19" fill="#eab308" />
+          </g>
+          ${clouds}
+        `;
+      } else if (mode === 'sore') {
+        skyBody = `
+          <g class="scene-sun">
+            <circle cx="142" cy="82" r="26" fill="#fb923c" fill-opacity="0.3" />
+            <circle cx="142" cy="82" r="17" fill="#f97316" />
+          </g>
+          ${clouds}
+        `;
+      } else {
+        skyBody = `
+          <g class="scene-moon">
+            <path d="M150 38a18 18 0 1 0 16 26 14 14 0 1 1-16-26z" fill="#fef08a" />
+          </g>
+          <circle cx="64" cy="40" r="2.2" fill="#fde68a" />
+          <circle cx="106" cy="30" r="1.7" fill="#ffffff" />
+          <circle cx="212" cy="36" r="2" fill="#fde68a" />
+          ${clouds}
+        `;
+      }
+
+      box.innerHTML = `
+        <svg viewBox="0 0 260 140" class="w-full h-full" aria-hidden="true">
+          ${skyBody}
+          <path d="M0 124 Q65 104 130 120 T260 116 L260 140 L0 140 Z" fill="#065f46" fill-opacity="0.45" />
+        </svg>
+      `;
+    };
     const renderHeaderUser = () => {
       const name = currentUser?.nama_lengkap || currentUser?.username || 'Admin';
       const initials = name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'AD';
@@ -1372,6 +1466,9 @@
       } else {
         wrap.textContent = initials;
       }
+      if (typeof renderHeroTimeScene === 'function') {
+      renderHeroTimeScene();
+    }
     };
 
     const syncAdminProfileFromDb = async (userObj) => {
