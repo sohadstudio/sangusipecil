@@ -724,7 +724,7 @@
             <i class="fa-solid fa-user-plus text-amber-300"></i>
             <span>Tambah Santri Baru</span>
           </h3>
-          <p class="text-xs text-emerald-100/80 mt-0.5">ID SiPecil otomatis melanjutkan NURK terakhir</p>
+          <p id="hintIdSipecilOtomatis" class="text-xs text-emerald-100/80 mt-0.5">ID SiPecil otomatis melanjutkan prefix pesantren aktif</p>
         </div>
         <button type="button" onclick="closeTambahSantriModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
       </div>
@@ -1960,15 +1960,31 @@
     };
 
     const getNextNurkId = () => {
+      const targetPesantren = currentUser?.role === 'SUPER_ADMIN'
+        ? (activePesantrenFilter && activePesantrenFilter !== 'ALL' ? activePesantrenFilter : 'erka')
+        : (currentUser?.pesantren_id || 'erka');
+
+      const rawPrefix = (currentUser?.kode_id || (targetPesantren === 'alinshof' ? 'ALIN' : 'NURK'))
+        .toString()
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, '') || 'NURK';
+
+      const escapedPrefix = rawPrefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`^${escapedPrefix}(\\d+)$`);
+
       let maxNum = 0;
       (dbState.santri || []).forEach((s) => {
-        const match = String(s.id_sipecil || '').toUpperCase().match(/^NURK(\d+)$/);
+        const sPesantren = String(s.pesantren_id || '').trim().toLowerCase();
+        if (sPesantren && sPesantren !== String(targetPesantren).toLowerCase()) return;
+
+        const match = String(s.id_sipecil || '').toUpperCase().match(regex);
         if (match) {
           const n = parseInt(match[1], 10);
           if (Number.isFinite(n) && n > maxNum) maxNum = n;
         }
       });
-      return 'NURK' + String(maxNum + 1).padStart(3, '0');
+
+      return rawPrefix + String(maxNum + 1).padStart(3, '0');
     };
 
     window.openTambahSantriModal = () => {
@@ -1977,7 +1993,11 @@
       }
       document.getElementById('formTambahSantri').reset();
       document.getElementById('tambahSantriError').classList.add('hidden');
-      document.getElementById('addIdSipecil').value = getNextNurkId();
+      const nextId = getNextNurkId();
+      document.getElementById('addIdSipecil').value = nextId;
+      const prefixHint = nextId.replace(/\d+$/, '') || 'NURK';
+      const hintEl = document.getElementById('hintIdSipecilOtomatis');
+      if (hintEl) hintEl.textContent = `ID SiPecil otomatis melanjutkan ${prefixHint} terakhir`;
       document.getElementById('addLimitSantri').value = 0;
       document.getElementById('addSaldoSantri').value = 0;
       const m = document.getElementById('modalTambahSantri');
