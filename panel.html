@@ -1559,16 +1559,24 @@ const enterDashboard = async (userObj) => {
         const filterKelasEl = document.getElementById('filterKelas');
         const filterKelasTrxEl = document.getElementById('filterKelasTrx');
         const filterKelasTopupEl = document.getElementById('filterKelasTopup');
-        const kelasList = [...new Set(santri.map((s) => s.kelas).filter((k) => k && k !== '-'))].sort();
-        const kelasOptionsHtml = '<option value="ALL">Semua Kelas</option>' +
-          kelasList.map((k) => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
+        const activeFilterId = currentUser?.role === 'SUPER_ADMIN'
+  ? (activePesantrenFilter || 'ALL')
+  : (currentUser?.pesantren_id || 'erka');
 
-        [filterKelasEl, filterKelasTrxEl, filterKelasTopupEl].forEach((el) => {
-          if (!el) return;
-          const prev = el.value || 'ALL';
-          el.innerHTML = kelasOptionsHtml;
-          el.value = kelasList.includes(prev) ? prev : 'ALL';
-        });
+const scopedSantri = activeFilterId === 'ALL'
+  ? santri
+  : santri.filter((s) => String(s.pesantren_id || '').trim().toLowerCase() === String(activeFilterId).toLowerCase());
+
+const kelasList = [...new Set(scopedSantri.map((s) => s.kelas).filter((k) => k && k !== '-'))].sort();
+const kelasOptionsHtml = '<option value="ALL">Semua Kelas</option>' +
+  kelasList.map((k) => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
+
+[filterKelasEl, filterKelasTrxEl, filterKelasTopupEl].forEach((el) => {
+  if (!el) return;
+  const prev = el.value || 'ALL';
+  el.innerHTML = kelasOptionsHtml;
+  el.value = kelasList.includes(prev) ? prev : 'ALL';
+});
 
         renderAllViews();
       } catch (err) {
