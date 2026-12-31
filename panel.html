@@ -1496,26 +1496,28 @@
         const monthStartWib = `${getJakartaMonthKey()}-01T00:00:00+07:00`;
 
         const [
-          santriViewRes,
-          santriTableRes,
+          rpcSantriRes,
           trxRes,
           trxTodayRes,
           trxAdminMonthRes,
           topupRes
         ] = await Promise.all([
-          supabase.from('v_data_santri').select('*').order('id_sipecil', { ascending: true }),
-          supabase.from('data_santri').select('id_sipecil, nama_lengkap, pin, nama_ayah, nama_ibu, no_hp_wali, alamat_lengkap, status, kelas_sekolah, limit_harian, sisa_limit, total_saldo, foto_url'),
-          supabase.from('riwayat_transaksi').select('*').order('waktu_transaksi', { ascending: false }).limit(500),
-          supabase.from('riwayat_transaksi').select('*').gte('waktu_transaksi', todayStartWib).order('waktu_transaksi', { ascending: false }),
-          supabase.from('riwayat_transaksi').select('*').gte('waktu_transaksi', monthStartWib).order('waktu_transaksi', { ascending: false }),
-          supabase.from('riwayat_topup').select('*').order('waktu_topup', { ascending: false }).limit(200)
+          supabase.rpc('rpc_admin_list_santri'),
+          supabase.rpc('rpc_admin_list_transaksi', { p_limit: 500, p_since: null }),
+          supabase.rpc('rpc_admin_list_transaksi', { p_limit: 500, p_since: todayStartWib }),
+          supabase.rpc('rpc_admin_list_transaksi', { p_limit: 1000, p_since: monthStartWib }),
+          supabase.rpc('rpc_admin_list_topup', { p_limit: 200 })
         ]);
 
-        const detailMap = new Map(
-          (santriTableRes.data || []).map((d) => [String(d.id_sipecil || '').trim().toUpperCase(), d])
-        );
+        if (rpcSantriRes.error) throw rpcSantriRes.error;
+        if (trxRes.error) throw trxRes.error;
+        if (topupRes.error) throw topupRes.error;
 
-        let rpcPinMap = new Map();
+        const sourceSantri = Array.isArray(rpcSantriRes.data) ? rpcSantriRes.data : [];
+        const detailMap = new Map(
+          sourceSantri.map((d) => [String(d.id_sipecil || '').trim().toUpperCase(), d])
+        );
+        const rpcPinMap = detailMap;
         const { data: rpcSantri, error: rpcErr } = await supabase.rpc('rpc_admin_list_santri');
         if (!rpcErr && Array.isArray(rpcSantri) && rpcSantri.length > 0) {
           rpcPinMap = new Map(
@@ -2337,10 +2339,10 @@
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Backup...</span>';
       }
       try {
-        const { data: allTrx, error } = await supabase
-          .from('riwayat_transaksi')
-          .select('*')
-          .order('waktu_transaksi', { ascending: false });
+        const { data: allTrx, error } = await supabase.rpc('rpc_admin_list_transaksi', {
+          p_limit: 2000,
+          p_since: null
+        });
         if (error) throw error;
 
         const santriNameMap = new Map((dbState.santri || []).map((s) => [s.id_sipecil, s.nama]));
