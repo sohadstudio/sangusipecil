@@ -232,6 +232,14 @@
             <i class="fa-solid fa-house w-4 text-center"></i>
             <span>Beranda</span>
           </button>
+          <button type="button" onclick="switchSection('admin')" data-nav="admin" class="super-admin-only hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-emerald-100/80 hover:bg-white/10 transition cursor-pointer">
+  <i class="fa-solid fa-user-shield w-4 text-center"></i>
+  <span>Data Admin</span>
+</button>
+<button type="button" onclick="switchSection('pesantren')" data-nav="pesantren" class="super-admin-only hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-emerald-100/80 hover:bg-white/10 transition cursor-pointer">
+  <i class="fa-solid fa-mosque w-4 text-center"></i>
+  <span>Data Pesantren</span>
+</button>
           <button onclick="switchSection('santri')" data-nav="santri" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-forest-100/80 hover:bg-forest-800/70 hover:text-white font-medium transition cursor-pointer">
             <i class="fa-solid fa-users w-4 text-center"></i>
             <span>Data Santri</span>
@@ -322,7 +330,19 @@
               <div id="heroTimeScene" class="relative w-56 lg:w-64 h-36 lg:h-40 overflow-hidden"></div>
             </div>
           </div>
+<section id="section-admin" class="hidden p-6">
+  <div class="bg-white rounded-2xl border border-slate-200 p-6">
+    <h2 class="text-lg font-extrabold text-forest-950">Manajemen Admin</h2>
+    <p class="text-sm text-slate-500 mt-1">Kelola akun petugas dan hak akses tiap pesantren.</p>
+  </div>
+</section>
 
+<section id="section-pesantren" class="hidden p-6">
+  <div class="bg-white rounded-2xl border border-slate-200 p-6">
+    <h2 class="text-lg font-extrabold text-forest-950">Data Pondok Pesantren</h2>
+    <p class="text-sm text-slate-500 mt-1">Daftar pesantren aktif (PPS. NU Raden Keunyeup, PPS. Al-Inshof Waliwis, dll.).</p>
+  </div>
+</section>
           <!-- RINGKASAN KEUANGAN & STATISTIK TRANSAKSI -->
           <div class="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
             <div class="bg-forest-900 px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-white">
@@ -1465,6 +1485,10 @@ const getWibHour = () => {
         wrap.innerHTML = `<img src="${escapeHtml(currentUser.foto_url)}" alt="Admin" class="w-full h-full object-cover" onerror="this.parentElement.textContent='${escapeHtml(initials)}'" />`;
       } else {
         wrap.textContent = initials;
+        const isSuperAdmin = String(currentUser?.role || '').toUpperCase() === 'SUPER_ADMIN';
+    document.querySelectorAll('.super-admin-only').forEach((el) => {
+      el.classList.toggle('hidden', !isSuperAdmin);
+    });
       }
       if (typeof renderHeroTimeScene === 'function') {
       renderHeroTimeScene();
