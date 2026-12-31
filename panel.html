@@ -1072,7 +1072,9 @@
     // URL Web App Google Apps Script untuk Backup Riwayat Transaksi
     const GOOGLE_SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycby2CvMt0mWpzVlci0T03Bb06bDrlIa4Zo65AnSgPrygzOoWEInQo6AZVsHIXG9Tth-WJA/exec';
 
+    let activePesantrenFilter = 'ALL';
     let toastTimer = null;
+
     window.hideToastNotif = () => {
       const el = document.getElementById('toastNotif');
       if (!el) return;
@@ -1106,7 +1108,9 @@
     window.openAdminModal = () => {
       const name = currentUser?.nama_lengkap || currentUser?.username || 'Admin';
       const username = currentUser?.username || '-';
-      const role = currentUser?.role === 'ADMIN' ? 'Administrator' : (currentUser?.role || 'Administrator');
+      const role = currentUser?.role === 'SUPER_ADMIN'
+        ? 'Super Admin'
+        : (currentUser?.role === 'ADMIN' ? 'Administrator' : (currentUser?.role || 'Administrator'));
       const initials = name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'AD';
 
       document.getElementById('admProfileNamaHeader').textContent = name;
@@ -1291,13 +1295,37 @@
       };
     };
 
+    const getAdminPhotoUrl = (row = {}) =>
+      String(
+        row?.link_foto_profil ||
+        row?.foto_url ||
+        row?.avatar_url ||
+        ''
+      ).trim();
+
     const getAdminSession = () => {
-      const raw = localStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) || sessionStorage.getItem(STORAGE_KEYS.ADMIN_SESSION);
+      const raw =
+        localStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) ||
+        sessionStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) ||
+        localStorage.getItem('ssp_admin_session') ||
+        sessionStorage.getItem('ssp_admin_session');
       if (!raw) return null;
       try {
         const parsed = JSON.parse(raw);
         const user = parsed?.user || parsed;
-        return user && user.username ? user : null;
+        const username = String(user?.username || user?.admin_username || '').trim().toLowerCase();
+        if (!username) return null;
+        return {
+          username,
+          nama_lengkap: user.nama_lengkap || user.nama_petugas || username,
+          role: String(user.role || 'ADMIN').toUpperCase(),
+          pesantren_id: String(user.pesantren_id || 'erka').trim().toLowerCase(),
+          nama_pesantren: user.nama_pesantren || '',
+          kode_id: user.kode_id || '',
+          no_hp_pengurus: user.no_hp_pengurus || '',
+          biaya_admin_bulanan: user.biaya_admin_bulanan ?? 0,
+          foto_url: getAdminPhotoUrl(user)
+        };
       } catch (_) {
         return null;
       }
@@ -1308,42 +1336,74 @@
       if (remember) {
         localStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, str);
         sessionStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, str);
+        localStorage.setItem('ssp_admin_session', JSON.stringify(userObj));
       } else {
         sessionStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, str);
+        sessionStorage.setItem('ssp_admin_session', JSON.stringify(userObj));
         localStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
+        localStorage.removeItem('ssp_admin_session');
       }
     };
 
     const clearAdminSession = () => {
       localStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
       sessionStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
+      localStorage.removeItem('ssp_admin_session');
+      sessionStorage.removeItem('ssp_admin_session');
+      sessionStorage.removeItem('ssp_superadmin_pesantren');
     };
-
-    const getAdminPhotoUrl = (row = {}) =>
-      String(
-        row?.link_foto_profil ||
-        row?.foto_url ||
-        row?.avatar_url ||
-        ''
-      ).trim();
 
     const loginAdminSupabase = async (username, pin, remember = true) => {
       const u = String(username || '').trim().toLowerCase();
       const p = String(pin || '').trim();
-      if (!u || !p) return { ok: false, message: 'Username dan password wajib diisi.' };
-      const { data, error } = await supabase.rpc('rpc_login_admin', { p_username: u, p_pin: p });
+      if (!u || !p) return { ok: false, message: 'ID Pesantren / Username dan password wajib diisi.' };
+      const { data, error } = await supabase.rpc('rpc_login_admin', {
+        p_pesantren_id: u,
+        p_password: p
+      });
       if (error) return { ok: false, message: error.message };
       const row = Array.isArray(data) ? data[0] : data;
-      if (!row || !row.ok) return { ok: false, message: row?.message || 'Username atau password tidak sesuai.' };
+      if (!row) return { ok: false, message: 'ID Pesantren / Username atau password tidak sesuai.' };
       const fotoUrl = getAdminPhotoUrl(row);
       const user = {
-        username: row.username,
-        nama_lengkap: row.nama_lengkap || row.nama_petugas || row.username,
+        username: row.admin_username || u,
+        nama_lengkap: row.nama_petugas || row.admin_username || u,
         role: String(row.role || 'ADMIN').toUpperCase(),
+        pesantren_id: String(row.pesantren_id || 'erka').trim().toLowerCase(),
+        nama_pesantren: row.nama_pesantren || '',
+        kode_id: row.kode_id || '',
+        no_hp_pengurus: row.no_hp_pengurus || '',
+        biaya_admin_bulanan: row.biaya_admin_bulanan ?? 0,
         foto_url: fotoUrl
       };
       setAdminSession(user, remember);
       return { ok: true, user };
+    };
+
+    const initSuperAdminSelector = async () => {
+      const sel = document.getElementById('superAdminPesantrenSelect');
+      if (currentUser?.role === 'SUPER_ADMIN') {
+        activePesantrenFilter = sessionStorage.getItem('ssp_superadmin_pesantren') || 'ALL';
+        if (sel) {
+          sel.classList.remove('hidden');
+          const { data } = await supabase
+            .from('pesantren')
+            .select('id, nama_pesantren')
+            .order('id', { ascending: true });
+          sel.innerHTML = '<option value="ALL">Semua Pesantren</option>' +
+            (data || []).map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.nama_pesantren)} (${escapeHtml(p.id)})</option>`).join('');
+          sel.value = activePesantrenFilter;
+        }
+      } else {
+        activePesantrenFilter = currentUser?.pesantren_id || 'erka';
+        if (sel) sel.classList.add('hidden');
+      }
+    };
+
+    window.onChangeSuperAdminPesantren = (val) => {
+      activePesantrenFilter = val || 'ALL';
+      sessionStorage.setItem('ssp_superadmin_pesantren', activePesantrenFilter);
+      renderAllViews();
     };
 
     let currentUser = null;
@@ -1417,6 +1477,7 @@
         year: 'numeric'
       });
       renderHeaderUser();
+      await initSuperAdminSelector();
       const synced = await syncAdminProfileFromDb(userObj);
       if (synced && synced.foto_url !== userObj?.foto_url) {
         currentUser = synced;
@@ -1503,6 +1564,7 @@
           const sisaLimit = limitHarian > 0 ? Math.min(rawSisaLimit, limitHarian) : saldo;
           return {
             id_sipecil: id,
+            pesantren_id: String(s.pesantren_id || rpcRow.pesantren_id || det.pesantren_id || 'erka').toLowerCase(),
             nama: s.nama_lengkap || rpcRow.nama_lengkap || det.nama_lengkap || '-',
             kelas: s.kelas_sekolah || rpcRow.kelas_sekolah || det.kelas_sekolah || '-',
             pin: String(s.pin || rpcRow.pin || det.pin || '-'),
@@ -1526,6 +1588,7 @@
           const strukSplit = formatTanggalStruk(iso);
           return {
             id_trx: t.id_transaksi || t.id || '-',
+            pesantren_id: String(t.pesantren_id || 'erka').toLowerCase(),
             waktu: formatTanggalWib(iso),
             struk_tanggal: strukSplit.tanggal,
             struk_waktu: strukSplit.waktu,
@@ -1559,6 +1622,7 @@
           const strukSplit = formatTanggalStruk(iso);
           return {
             id_topup: tp.id_topup || tp.id || '-',
+            pesantren_id: String(tp.pesantren_id || 'erka').toLowerCase(),
             waktu: formatTanggalWib(iso),
             struk_tanggal: strukSplit.tanggal,
             struk_waktu: strukSplit.waktu,
@@ -1727,15 +1791,20 @@
       const todayKey = getJakartaDateKey();
       const currentMonthKey = getJakartaMonthKey();
 
+      const matchPesantren = (item) =>
+        activePesantrenFilter === 'ALL' || !item.pesantren_id || item.pesantren_id === activePesantrenFilter;
+
       const santriMap = new Map(dbState.santri.map((s) => [s.id_sipecil, s]));
 
       const santri = dbState.santri.filter((s) => {
+        if (!matchPesantren(s)) return false;
         if (fKelas !== 'ALL' && s.kelas !== fKelas) return false;
         if (!q) return true;
         return JSON.stringify(s).toLowerCase().includes(q);
       });
 
       const trx = dbState.transaksi.filter((t) => {
+        if (!matchPesantren(t)) return false;
         const s = santriMap.get(t.nis);
         if (fKelasTrx !== 'ALL' && s?.kelas !== fKelasTrx) return false;
         if (!q) return true;
@@ -1743,6 +1812,7 @@
       });
 
       const topup = dbState.topup.filter((tp) => {
+        if (!matchPesantren(tp)) return false;
         const s = santriMap.get(tp.nis);
         if (fKelasTopup !== 'ALL' && s?.kelas !== fKelasTopup) return false;
         if (!q) return true;
@@ -2319,17 +2389,6 @@
           btn.innerHTML = origHtml;
         }
       }
-    };
-
-    const isMissingRelationError = (err) => {
-      if (!err) return false;
-      const msg = String(err.message || '').toLowerCase();
-      return (
-        err.code === 'PGRST205' ||
-        err.code === '42P01' ||
-        msg.includes('could not find the table') ||
-        msg.includes('does not exist')
-      );
     };
 
     window.submitAdminSettings = async (e) => {
