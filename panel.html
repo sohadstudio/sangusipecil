@@ -1335,15 +1335,7 @@
       if (error) return { ok: false, message: error.message };
       const row = Array.isArray(data) ? data[0] : data;
       if (!row || !row.ok) return { ok: false, message: row?.message || 'Username atau password tidak sesuai.' };
-      let fotoUrl = getAdminPhotoUrl(row);
-      if (!fotoUrl) {
-        const { data: adminRow } = await supabase
-          .from('admin')
-          .select('username, nama_petugas, link_foto_profil, status')
-          .eq('username', row.username)
-          .maybeSingle();
-        fotoUrl = getAdminPhotoUrl(adminRow);
-      }
+      const fotoUrl = getAdminPhotoUrl(row);
       const user = {
         username: row.username,
         nama_lengkap: row.nama_lengkap || row.nama_petugas || row.username,
