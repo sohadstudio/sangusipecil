@@ -104,9 +104,6 @@
   </div>
 
   <script>
-    // Jika kamu memakai nama variabel client lain di supabase-config.js (mis. supabaseClient), sesuaikan di sini
-    const db = window.supabaseClient || window.sb || window.supabase;
-
     const form = document.getElementById("loginForm");
     const btn = document.getElementById("btnLogin");
     const errorBox = document.getElementById("errorBox");
@@ -116,9 +113,31 @@
       errorBox.style.display = "block";
     }
 
+    function getSupabaseClient() {
+      if (window.supabaseClient && typeof window.supabaseClient.rpc === "function") return window.supabaseClient;
+      if (window.sb && typeof window.sb.rpc === "function") return window.sb;
+      if (window.supabaseDb && typeof window.supabaseDb.rpc === "function") return window.supabaseDb;
+      if (
+        window.SUPABASE_URL &&
+        window.SUPABASE_ANON_KEY &&
+        window.supabase &&
+        typeof window.supabase.createClient === "function"
+      ) {
+        return window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+      }
+      return null;
+    }
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       errorBox.style.display = "none";
+
+      const db = getSupabaseClient();
+      if (!db || typeof db.rpc !== "function") {
+        showError("Client Supabase belum siap. Cek nama variabel di supabase-config.js.");
+        return;
+      }
+
       btn.disabled = true;
       btn.textContent = "Memeriksa...";
 
