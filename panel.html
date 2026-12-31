@@ -141,6 +141,8 @@
       body.print-laporan-mode #section-dashboard,
       body.print-laporan-mode #section-santri,
       body.print-laporan-mode #section-topup,
+      body.print-laporan-mode #section-admin,
+      body.print-laporan-mode #section-pesantren,
       body.print-laporan-mode .no-print {
         display: none !important;
       }
@@ -162,30 +164,30 @@
       display: none;
     }
 
-@keyframes floatCloudSlow {
-  0%, 100% { transform: translateX(0px); }
-  50% { transform: translateX(10px); }
-}
+    @keyframes floatCloudSlow {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(10px); }
+    }
 
-@keyframes floatCloudFast {
-  0%, 100% { transform: translateX(0px); }
-  50% { transform: translateX(-12px); }
-}
+    @keyframes floatCloudFast {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(-12px); }
+    }
 
-@keyframes sunPulse {
-  0%, 100% { transform: scale(1) translateY(0px); }
-  50% { transform: scale(1.06) translateY(-3px); }
-}
+    @keyframes sunPulse {
+      0%, 100% { transform: scale(1) translateY(0px); }
+      50% { transform: scale(1.06) translateY(-3px); }
+    }
 
-@keyframes moonDrift {
-  0%, 100% { transform: translateY(0px) rotate(-4deg); }
-  50% { transform: translateY(-4px) rotate(3deg); }
-}
+    @keyframes moonDrift {
+      0%, 100% { transform: translateY(0px) rotate(-4deg); }
+      50% { transform: translateY(-4px) rotate(3deg); }
+    }
 
-.scene-cloud-1 { animation: floatCloudSlow 7s ease-in-out infinite; }
-.scene-cloud-2 { animation: floatCloudFast 9s ease-in-out infinite; }
-.scene-sun { transform-origin: center; animation: sunPulse 5s ease-in-out infinite; }
-.scene-moon { transform-origin: center; animation: moonDrift 6s ease-in-out infinite; }    
+    .scene-cloud-1 { animation: floatCloudSlow 7s ease-in-out infinite; }
+    .scene-cloud-2 { animation: floatCloudFast 9s ease-in-out infinite; }
+    .scene-sun { transform-origin: center; animation: sunPulse 5s ease-in-out infinite; }
+    .scene-moon { transform-origin: center; animation: moonDrift 6s ease-in-out infinite; }
   </style>
 </head>
 <body class="min-h-screen">
@@ -232,14 +234,6 @@
             <i class="fa-solid fa-house w-4 text-center"></i>
             <span>Beranda</span>
           </button>
-          <button type="button" onclick="switchSection('admin')" data-nav="admin" class="super-admin-only hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-emerald-100/80 hover:bg-white/10 transition cursor-pointer">
-  <i class="fa-solid fa-user-shield w-4 text-center"></i>
-  <span>Data Admin</span>
-</button>
-<button type="button" onclick="switchSection('pesantren')" data-nav="pesantren" class="super-admin-only hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-emerald-100/80 hover:bg-white/10 transition cursor-pointer">
-  <i class="fa-solid fa-mosque w-4 text-center"></i>
-  <span>Data Pesantren</span>
-</button>
           <button onclick="switchSection('santri')" data-nav="santri" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-forest-100/80 hover:bg-forest-800/70 hover:text-white font-medium transition cursor-pointer">
             <i class="fa-solid fa-users w-4 text-center"></i>
             <span>Data Santri</span>
@@ -252,6 +246,16 @@
             <i class="fa-solid fa-wallet w-4 text-center"></i>
             <span>Setor Tunai</span>
             <span id="badgePendingTopup" class="ml-auto hidden px-2 py-0.5 text-xs font-bold rounded-full bg-amber-400 text-forest-950">0</span>
+          </button>
+
+          <div class="super-admin-only hidden px-3 pt-3 pb-1 text-xs font-bold uppercase tracking-wider text-amber-300/80">Super Admin</div>
+          <button type="button" onclick="switchSection('admin')" data-nav="admin" class="super-admin-only hidden nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-forest-100/80 hover:bg-forest-800/70 hover:text-white font-medium transition cursor-pointer">
+            <i class="fa-solid fa-user-shield w-4 text-center"></i>
+            <span>Admin</span>
+          </button>
+          <button type="button" onclick="switchSection('pesantren')" data-nav="pesantren" class="super-admin-only hidden nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-forest-100/80 hover:bg-forest-800/70 hover:text-white font-medium transition cursor-pointer">
+            <i class="fa-solid fa-mosque w-4 text-center"></i>
+            <span>Pesantren</span>
           </button>
         </nav>
       </div>
@@ -291,7 +295,7 @@
               </div>
               <div class="text-left hidden sm:block">
                 <div id="headerUserName" class="text-sm font-bold text-slate-900 leading-tight">Admin</div>
-                <div class="text-xs text-slate-500 leading-tight">Administrator</div>
+                <div id="headerUserRole" class="text-xs text-slate-500 leading-tight">Administrator</div>
               </div>
             </button>
           </div>
@@ -319,10 +323,18 @@
                   <i class="fa-solid fa-receipt"></i>
                   <span>Lihat Transaksi</span>
                 </button>
-                <button type="button" onclick="openTambahSantriModal()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 text-sm font-bold inline-flex items-center gap-2 transition cursor-pointer backdrop-blur-sm">
+                <button id="heroAddSantriBtn" type="button" onclick="openTambahSantriModal()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 text-sm font-bold inline-flex items-center gap-2 transition cursor-pointer backdrop-blur-sm">
                   <i class="fa-solid fa-user-plus"></i>
                   <span>Tambahkan Santri Baru</span>
                 </button>
+                <select
+                  id="heroPesantrenFilter"
+                  onchange="onChangeSuperAdminPesantren(this.value)"
+                  class="hidden px-4 py-2.5 rounded-xl bg-white text-forest-950 text-sm font-bold border border-forest-200 focus:outline-none cursor-pointer shadow-sm"
+                  aria-label="Filter Pondok Pesantren"
+                >
+                  <option value="ALL">Semua Pesantren</option>
+                </select>
               </div>
             </div>
 
@@ -330,19 +342,7 @@
               <div id="heroTimeScene" class="relative w-56 lg:w-64 h-36 lg:h-40 overflow-hidden"></div>
             </div>
           </div>
-<section id="section-admin" class="hidden p-6">
-  <div class="bg-white rounded-2xl border border-slate-200 p-6">
-    <h2 class="text-lg font-extrabold text-forest-950">Manajemen Admin</h2>
-    <p class="text-sm text-slate-500 mt-1">Kelola akun petugas dan hak akses tiap pesantren.</p>
-  </div>
-</section>
 
-<section id="section-pesantren" class="hidden p-6">
-  <div class="bg-white rounded-2xl border border-slate-200 p-6">
-    <h2 class="text-lg font-extrabold text-forest-950">Data Pondok Pesantren</h2>
-    <p class="text-sm text-slate-500 mt-1">Daftar pesantren aktif (PPS. NU Raden Keunyeup, PPS. Al-Inshof Waliwis, dll.).</p>
-  </div>
-</section>
           <!-- RINGKASAN KEUANGAN & STATISTIK TRANSAKSI -->
           <div class="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
             <div class="bg-forest-900 px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-white">
@@ -578,6 +578,47 @@
             </table>
           </div>
         </div>
+
+        <!-- ==================== SECTION: ADMIN (SUPER ADMIN) ==================== -->
+        <section id="section-admin" class="hidden bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
+          <div class="bg-forest-900 px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-white">
+            <h2 class="text-lg font-extrabold tracking-tight flex items-center gap-2">
+              <i class="fa-solid fa-user-shield text-amber-300"></i>
+              <span>Manajemen Admin</span>
+            </h2>
+          </div>
+          <div class="p-5 space-y-2 text-sm text-slate-600">
+            <div class="font-bold text-slate-900">Akun Super Admin Aktif</div>
+            <p>Kelola akun petugas dan hak akses tiap pesantren dari sini.</p>
+          </div>
+        </section>
+
+        <!-- ==================== SECTION: PESANTREN (SUPER ADMIN) ==================== -->
+        <section id="section-pesantren" class="hidden bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
+          <div class="bg-forest-900 px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-white">
+            <h2 class="text-lg font-extrabold tracking-tight flex items-center gap-2">
+              <i class="fa-solid fa-mosque text-amber-300"></i>
+              <span>Data Pondok Pesantren</span>
+            </h2>
+          </div>
+          <div class="p-4 sm:p-5 overflow-x-auto">
+            <table class="w-full text-left text-[15px] whitespace-nowrap">
+              <thead>
+                <tr class="bg-forest-50 border-b border-forest-100 text-forest-900">
+                  <th class="py-2.5 px-3">ID</th>
+                  <th class="py-2.5 px-3">Nama Pesantren</th>
+                  <th class="py-2.5 px-3">Kode ID</th>
+                  <th class="py-2.5 px-3">No. HP Pengurus</th>
+                  <th class="py-2.5 px-3">Biaya Admin</th>
+                  <th class="py-2.5 px-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="tablePesantrenBody" class="divide-y divide-slate-100">
+                <tr><td colspan="6" class="py-6 text-center text-slate-400">Memuat data pesantren...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -1026,6 +1067,12 @@
 
     let activePesantrenFilter = 'ALL';
     let toastTimer = null;
+    let pesantrenRowsCache = [];
+
+    const isSuperAdminUser = (userObj = currentUser) => {
+      const roleNorm = String(userObj?.role || '').trim().toUpperCase();
+      return roleNorm === 'SUPER_ADMIN' || roleNorm === 'SUPERADMIN';
+    };
 
     window.hideToastNotif = () => {
       const el = document.getElementById('toastNotif');
@@ -1060,7 +1107,7 @@
     window.openAdminModal = () => {
       const name = currentUser?.nama_lengkap || currentUser?.username || 'Admin';
       const username = currentUser?.username || '-';
-      const role = currentUser?.role === 'SUPER_ADMIN'
+      const role = isSuperAdminUser()
         ? 'Super Admin'
         : (currentUser?.role === 'ADMIN' ? 'Administrator' : (currentUser?.role || 'Administrator'));
       const initials = name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'AD';
@@ -1305,57 +1352,89 @@
       sessionStorage.removeItem('ssp_superadmin_pesantren');
     };
 
-    const loginAdminSupabase = async (username, pin, remember = true) => {
-      const u = String(username || '').trim().toLowerCase();
-      const p = String(pin || '').trim();
-      if (!u || !p) return { ok: false, message: 'ID Pesantren / Username dan password wajib diisi.' };
-      const { data, error } = await supabase.rpc('rpc_login_admin', {
-        p_pesantren_id: u,
-        p_password: p
-      });
-      if (error) return { ok: false, message: error.message };
-      const row = Array.isArray(data) ? data[0] : data;
-      if (!row) return { ok: false, message: 'ID Pesantren / Username atau password tidak sesuai.' };
-      const fotoUrl = getAdminPhotoUrl(row);
-      const user = {
-        username: row.admin_username || u,
-        nama_lengkap: row.nama_petugas || row.admin_username || u,
-        role: String(row.role || 'ADMIN').toUpperCase(),
-        pesantren_id: String(row.pesantren_id || 'erka').trim().toLowerCase(),
-        nama_pesantren: row.nama_pesantren || '',
-        kode_id: row.kode_id || '',
-        no_hp_pengurus: row.no_hp_pengurus || '',
-        biaya_admin_bulanan: row.biaya_admin_bulanan ?? 0,
-        foto_url: fotoUrl
-      };
-      setAdminSession(user, remember);
-      return { ok: true, user };
+    const renderPesantrenTable = (rows = []) => {
+      const tbody = document.getElementById('tablePesantrenBody');
+      if (!tbody) return;
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada data pesantren.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map((p) => {
+        const aktif = p.aktif !== false;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 id-mono text-xs font-bold text-slate-700">${escapeHtml(p.id)}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(p.nama_pesantren || '-')}</td>
+            <td class="py-2.5 px-3 id-mono text-xs">${escapeHtml(p.kode_id || '-')}</td>
+            <td class="py-2.5 px-3 text-slate-600">${escapeHtml(p.no_hp_pengurus || '-')}</td>
+            <td class="py-2.5 px-3 font-semibold text-forest-700">${formatRupiah(p.biaya_admin_bulanan ?? 0)}</td>
+            <td class="py-2.5 px-3">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${aktif ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">
+                ${aktif ? 'AKTIF' : 'NONAKTIF'}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
     };
 
-    const initSuperAdminSelector = async () => {
-      const sel = document.getElementById('superAdminPesantrenSelect');
-      if (currentUser?.role === 'SUPER_ADMIN') {
-        activePesantrenFilter = sessionStorage.getItem('ssp_superadmin_pesantren') || 'ALL';
-        if (sel) {
-          sel.classList.remove('hidden');
-          const { data } = await supabase
-            .from('pesantren')
-            .select('id, nama_pesantren')
-            .order('id', { ascending: true });
-          sel.innerHTML = '<option value="ALL">Semua Pesantren</option>' +
-            (data || []).map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.nama_pesantren)} (${escapeHtml(p.id)})</option>`).join('');
-          sel.value = activePesantrenFilter;
+    const syncHeroSuperAdminControls = async () => {
+      const isSuperAdmin = isSuperAdminUser();
+      const addBtn = document.getElementById('heroAddSantriBtn');
+      const selectEl = document.getElementById('heroPesantrenFilter');
+
+      document.querySelectorAll('.super-admin-only').forEach((el) => {
+        el.classList.toggle('hidden', !isSuperAdmin);
+      });
+
+      if (addBtn) addBtn.classList.toggle('hidden', isSuperAdmin);
+      if (selectEl) selectEl.classList.toggle('hidden', !isSuperAdmin);
+      if (!isSuperAdmin) return;
+
+      try {
+        const { data } = await supabase
+          .from('pesantren')
+          .select('id, nama_pesantren, kode_id, no_hp_pengurus, biaya_admin_bulanan, aktif')
+          .order('nama_pesantren', { ascending: true });
+
+        pesantrenRowsCache = Array.isArray(data) ? data : [];
+        renderPesantrenTable(pesantrenRowsCache);
+
+        if (selectEl) {
+          const currentVal = activePesantrenFilter || 'ALL';
+          selectEl.innerHTML =
+            '<option value="ALL">Semua Pesantren</option>' +
+            pesantrenRowsCache
+              .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.nama_pesantren)}</option>`)
+              .join('');
+          selectEl.value = [...selectEl.options].some((o) => o.value === currentVal) ? currentVal : 'ALL';
         }
-      } else {
-        activePesantrenFilter = currentUser?.pesantren_id || 'erka';
-        if (sel) sel.classList.add('hidden');
+      } catch (_) {
+        renderPesantrenTable(pesantrenRowsCache);
       }
     };
 
-    window.onChangeSuperAdminPesantren = (val) => {
+    const initSuperAdminSelector = async () => {
+      if (isSuperAdminUser()) {
+        activePesantrenFilter = sessionStorage.getItem('ssp_superadmin_pesantren') || 'ALL';
+        await syncHeroSuperAdminControls();
+      } else {
+        activePesantrenFilter = currentUser?.pesantren_id || 'erka';
+        await syncHeroSuperAdminControls();
+      }
+    };
+
+    window.onChangeSuperAdminPesantren = async (val) => {
       activePesantrenFilter = val || 'ALL';
       sessionStorage.setItem('ssp_superadmin_pesantren', activePesantrenFilter);
-      renderAllViews();
+      const selectEl = document.getElementById('heroPesantrenFilter');
+      const selectedName = selectEl?.selectedOptions?.[0]?.textContent || '';
+      await syncSidebarPesantrenName(activePesantrenFilter, selectedName);
+      if (typeof window.refreshAllData === 'function') {
+        await window.refreshAllData();
+      } else {
+        renderAllViews();
+      }
     };
 
     let currentUser = null;
@@ -1383,7 +1462,8 @@
       if (mainEl) mainEl.classList.add('hidden');
       window.location.replace('login-admin.html');
     };
-const getWibHour = () => {
+
+    const getWibHour = () => {
       const parts = new Intl.DateTimeFormat('en-GB', {
         timeZone: 'Asia/Jakarta',
         hour: '2-digit',
@@ -1459,12 +1539,17 @@ const getWibHour = () => {
         </svg>
       `;
     };
+
     const renderHeaderUser = () => {
       const name = currentUser?.nama_lengkap || currentUser?.username || 'Admin';
       const initials = name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'AD';
       const theme = getGreetingThemeByWib();
+      const isSuperAdmin = isSuperAdminUser();
 
       document.getElementById('headerUserName').textContent = name;
+      const roleEl = document.getElementById('headerUserRole');
+      if (roleEl) roleEl.textContent = isSuperAdmin ? 'Super Admin' : 'Administrator';
+
       document.getElementById('greetingTitle').textContent = `${theme.greeting}, ${name}!`;
       document.getElementById('greetingTitle').className = theme.titleClass;
       document.getElementById('greetingSubtitle').className = theme.subClass;
@@ -1485,14 +1570,20 @@ const getWibHour = () => {
         wrap.innerHTML = `<img src="${escapeHtml(currentUser.foto_url)}" alt="Admin" class="w-full h-full object-cover" onerror="this.parentElement.textContent='${escapeHtml(initials)}'" />`;
       } else {
         wrap.textContent = initials;
-        const isSuperAdmin = String(currentUser?.role || '').toUpperCase() === 'SUPER_ADMIN';
-    document.querySelectorAll('.super-admin-only').forEach((el) => {
-      el.classList.toggle('hidden', !isSuperAdmin);
-    });
       }
+
+      document.querySelectorAll('.super-admin-only').forEach((el) => {
+        el.classList.toggle('hidden', !isSuperAdmin);
+      });
+
+      const addBtn = document.getElementById('heroAddSantriBtn');
+      const selectEl = document.getElementById('heroPesantrenFilter');
+      if (addBtn) addBtn.classList.toggle('hidden', isSuperAdmin);
+      if (selectEl) selectEl.classList.toggle('hidden', !isSuperAdmin);
+
       if (typeof renderHeroTimeScene === 'function') {
-      renderHeroTimeScene();
-    }
+        renderHeroTimeScene();
+      }
     };
 
     const syncAdminProfileFromDb = async (userObj) => {
@@ -1526,7 +1617,8 @@ const getWibHour = () => {
         // pertahankan fallbackName jika gagal ambil
       }
     };
-const enterDashboard = async (userObj) => {
+
+    const enterDashboard = async (userObj) => {
       currentUser = userObj;
       document.getElementById('loginScreen')?.classList.add('hidden');
       document.getElementById('mainDashboard')?.classList.remove('hidden');
@@ -1548,7 +1640,7 @@ const enterDashboard = async (userObj) => {
         await initSuperAdminSelector();
       }
 
-      const activeId = currentUser?.role === 'SUPER_ADMIN'
+      const activeId = isSuperAdminUser()
         ? (typeof activePesantrenFilter !== 'undefined' ? activePesantrenFilter : 'ALL')
         : (currentUser?.pesantren_id || 'erka');
 
@@ -1558,10 +1650,12 @@ const enterDashboard = async (userObj) => {
         window.refreshAllData();
       }
     };
+
     window.handleLogout = () => {
       clearAdminSession();
       showLoginView();
     };
+
     window.refreshAllData = async () => {
       const icon = document.getElementById('refreshIcon');
       if (icon) icon.classList.add('fa-spin');
@@ -1680,24 +1774,24 @@ const enterDashboard = async (userObj) => {
         const filterKelasEl = document.getElementById('filterKelas');
         const filterKelasTrxEl = document.getElementById('filterKelasTrx');
         const filterKelasTopupEl = document.getElementById('filterKelasTopup');
-        const activeFilterId = currentUser?.role === 'SUPER_ADMIN'
-  ? (activePesantrenFilter || 'ALL')
-  : (currentUser?.pesantren_id || 'erka');
+        const activeFilterId = isSuperAdminUser()
+          ? (activePesantrenFilter || 'ALL')
+          : (currentUser?.pesantren_id || 'erka');
 
-const scopedSantri = activeFilterId === 'ALL'
-  ? santri
-  : santri.filter((s) => String(s.pesantren_id || '').trim().toLowerCase() === String(activeFilterId).toLowerCase());
+        const scopedSantri = activeFilterId === 'ALL'
+          ? santri
+          : santri.filter((s) => String(s.pesantren_id || '').trim().toLowerCase() === String(activeFilterId).toLowerCase());
 
-const kelasList = [...new Set(scopedSantri.map((s) => s.kelas).filter((k) => k && k !== '-'))].sort();
-const kelasOptionsHtml = '<option value="ALL">Semua Kelas</option>' +
-  kelasList.map((k) => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
+        const kelasList = [...new Set(scopedSantri.map((s) => s.kelas).filter((k) => k && k !== '-'))].sort();
+        const kelasOptionsHtml = '<option value="ALL">Semua Kelas</option>' +
+          kelasList.map((k) => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
 
-[filterKelasEl, filterKelasTrxEl, filterKelasTopupEl].forEach((el) => {
-  if (!el) return;
-  const prev = el.value || 'ALL';
-  el.innerHTML = kelasOptionsHtml;
-  el.value = kelasList.includes(prev) ? prev : 'ALL';
-});
+        [filterKelasEl, filterKelasTrxEl, filterKelasTopupEl].forEach((el) => {
+          if (!el) return;
+          const prev = el.value || 'ALL';
+          el.innerHTML = kelasOptionsHtml;
+          el.value = kelasList.includes(prev) ? prev : 'ALL';
+        });
 
         renderAllViews();
       } catch (err) {
@@ -1721,12 +1815,14 @@ const kelasOptionsHtml = '<option value="ALL">Semua Kelas</option>' +
         dashboard: 'Beranda',
         santri: 'Data Santri',
         transaksi: 'Riwayat Transaksi',
-        topup: 'Setor Tunai'
+        topup: 'Setor Tunai',
+        admin: 'Manajemen Admin',
+        pesantren: 'Data Pondok Pesantren'
       };
       const titleEl = document.getElementById('topbarTitle');
       if (titleEl) titleEl.textContent = titles[sec] || 'Beranda';
 
-      ['dashboard', 'santri', 'transaksi', 'topup'].forEach((name) => {
+      ['dashboard', 'santri', 'transaksi', 'topup', 'admin', 'pesantren'].forEach((name) => {
         const el = document.getElementById(`section-${name}`);
         if (el) el.classList.toggle('hidden', name !== sec);
       });
@@ -2126,7 +2222,7 @@ const kelasOptionsHtml = '<option value="ALL">Semua Kelas</option>' +
     };
 
     const getNextNurkId = () => {
-      const targetPesantren = currentUser?.role === 'SUPER_ADMIN'
+      const targetPesantren = isSuperAdminUser()
         ? (activePesantrenFilter && activePesantrenFilter !== 'ALL' ? activePesantrenFilter : 'erka')
         : (currentUser?.pesantren_id || 'erka');
 
@@ -2178,14 +2274,14 @@ const kelasOptionsHtml = '<option value="ALL">Semua Kelas</option>' +
     };
 
     const getWritePesantrenId = () => {
-      if (currentUser?.role === 'SUPER_ADMIN') {
+      if (isSuperAdminUser()) {
         return activePesantrenFilter && activePesantrenFilter !== 'ALL'
           ? activePesantrenFilter
           : (currentUser?.pesantren_id || 'erka');
       }
       return currentUser?.pesantren_id || 'erka';
     };
-    
+
     window.submitTambahSantri = async (e) => {
       e.preventDefault();
       const errEl = document.getElementById('tambahSantriError');
@@ -2714,7 +2810,7 @@ const kelasOptionsHtml = '<option value="ALL">Semua Kelas</option>' +
             p_nama_ayah: namaAyah,
             p_nama_ibu: namaIbu,
             p_alamat_lengkap: alamatLengkap,
-            p_pesantren_id: currentUser?.role === 'SUPER_ADMIN'
+            p_pesantren_id: isSuperAdminUser()
               ? activePesantrenFilter
               : (currentUser?.pesantren_id || 'erka')
           });
