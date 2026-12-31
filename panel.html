@@ -1401,25 +1401,7 @@
     };
 
     const syncAdminProfileFromDb = async (userObj) => {
-      if (!userObj?.username) return userObj;
-      try {
-        const { data, error } = await supabase
-          .from('admin')
-          .select('username, nama_petugas, link_foto_profil, status')
-          .eq('username', String(userObj.username).trim().toLowerCase())
-          .maybeSingle();
-        if (error || !data) return userObj;
-        const dbPhoto = getAdminPhotoUrl(data);
-        const merged = {
-          ...userObj,
-          nama_lengkap: data.nama_petugas || userObj.nama_lengkap || userObj.username,
-          foto_url: dbPhoto || userObj.foto_url || ''
-        };
-        setAdminSession(merged, true);
-        return merged;
-      } catch (_) {
-        return userObj;
-      }
+      return userObj;
     };
 
     const enterDashboard = async (userObj) => {
