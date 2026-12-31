@@ -1380,7 +1380,7 @@
 
     const enterDashboard = async (userObj) => {
       currentUser = userObj;
-      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('loginScreen')?.classList.add('hidden');
       document.getElementById('mainDashboard').classList.remove('hidden');
       const now = new Date();
       document.getElementById('greetingDate').textContent = now.toLocaleDateString('id-ID', {
