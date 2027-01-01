@@ -30,7 +30,7 @@
       const hasQueryNis = new URLSearchParams(window.location.search).get('nis');
       if (!fromKasirPage && !hasStoredSession && !hasQueryNis) {
         if (window.location.protocol !== 'blob:' && window.location.protocol !== 'data:') {
-          window.location.replace('kasir.html');
+          window.location.replace('verifikasi.html');
         }
       }
     })();
