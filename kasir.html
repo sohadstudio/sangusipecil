@@ -150,7 +150,7 @@
                   name="nis"
                   class="input-control"
                   type="text"
-                  placeholder="Masukkan ID SiPecil (contoh: NURK001)"
+                  placeholder="Masukkan ID SiPecil (contoh: NURK001 / AI001)"
                   required
                 />
               </div>
@@ -228,7 +228,21 @@
   </div>
 
   <script type="module">
-    import { fetchSantriView } from './supabase-config.js';
+    const isHierarchicalProtocol = ['http:', 'https:'].includes(window.location.protocol);
+    let fetchSantriView = async () => ({
+      ok: false,
+      message: 'Koneksi database (supabase-config.js) tidak tersedia di mode preview.'
+    });
+
+    const supabaseReady = (async () => {
+      if (!isHierarchicalProtocol) return;
+      try {
+        const mod = await import('./supabase-config.js');
+        if (mod.fetchSantriView) fetchSantriView = mod.fetchSantriView;
+      } catch (err) {
+        console.warn('Gagal memuat ./supabase-config.js:', err);
+      }
+    })();
 
     const TRANSAKSI_SANTRI_KEY = 'sangu_pecil_transaksi_santri_v1';
 
@@ -282,6 +296,7 @@
       const payload = JSON.stringify({
         id_sipecil: nis,
         nis,
+        pesantren_id: String(santriData?.pesantren_id || '').trim().toLowerCase(),
         santri: santriData,
         source,
         verifiedAt: new Date().toISOString()
@@ -291,6 +306,7 @@
     }
 
     async function lookupSantriByNis(nis) {
+      await supabaseReady;
       const res = await fetchSantriView(nis);
       if (!res.ok) throw new Error(res.message || 'Gagal memuat data santri dari Supabase.');
       const santri = (res.data || [])[0];
