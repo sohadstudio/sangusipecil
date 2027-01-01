@@ -352,13 +352,27 @@ export async function fetchSantriView(idSipecil = '') {
 }
 
 export async function fetchRiwayatTransaksiSupabase(idSipecil = '', limit = 50) {
-  let q = supabase
+  const cleanId = String(idSipecil || '').trim().toUpperCase();
+
+  // Jalur kasir / transaksi: pakai RPC SECURITY DEFINER agar tabel tetap terkunci
+  if (cleanId) {
+    const { data, error } = await supabase.rpc('rpc_get_riwayat_kasir', {
+      p_id_sipecil: cleanId,
+      p_limit: limit
+    });
+    if (error) {
+      return { ok: false, message: error.message, data: [] };
+    }
+    return { ok: true, data: Array.isArray(data) ? data : [] };
+  }
+
+  // Jalur panel/admin (daftar penuh)
+  const { data, error } = await supabase
     .from('riwayat_transaksi')
     .select('*')
     .order('waktu_transaksi', { ascending: false })
     .limit(limit);
-  if (idSipecil) q = q.eq('id_sipecil', String(idSipecil).trim().toUpperCase());
-  const { data, error } = await q;
+
   return error
     ? { ok: false, message: error.message, data: [] }
     : { ok: true, data: data || [] };
