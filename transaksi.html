@@ -389,6 +389,7 @@
         <div id="profNisHeader" class="profile-nis">ID SiPecil: -</div>
       </div>
       <div class="profile-list">
+        <div class="profile-item"><span class="profile-item-label">Pesantren</span><span id="profPesantren" class="profile-item-val">-</span></div>
         <div class="profile-item"><span class="profile-item-label">Limit Harian</span><span id="profLimitHarian" class="profile-item-val">-</span></div>
         <div class="profile-item"><span class="profile-item-label">Kelas Sekolah</span><span id="profKelas" class="profile-item-val">-</span></div>
         <div class="profile-item"><span class="profile-item-label">Nama Ayah</span><span id="profNamaAyah" class="profile-item-val">-</span></div>
@@ -482,15 +483,51 @@
   </div>
 
   <script type="module">
-    import {
-      fetchSantriView,
-      fetchRiwayatTransaksiSupabase,
-      prosesTransaksiKasirSupabase,
-      setorTunaiKasirSupabase,
-      formatRupiah,
-      parseRupiah,
-      formatTanggalWib
-    } from './supabase-config.js';
+    const isHierarchicalProtocol = ['http:', 'https:'].includes(window.location.protocol);
+
+    const fallbackFormatRupiah = (angka) => {
+      const n = Number(angka) || 0;
+      return 'Rp ' + n.toLocaleString('id-ID');
+    };
+    const fallbackParseRupiah = (val) => {
+      if (typeof val === 'number') return isFinite(val) ? val : 0;
+      const cleaned = String(val ?? '').replace(/[^0-9.-]/g, '');
+      const n = parseFloat(cleaned);
+      return isFinite(n) ? n : 0;
+    };
+    const fallbackFormatTanggalWib = (rawDate) => {
+      const d = rawDate ? new Date(rawDate) : new Date();
+      if (isNaN(d.getTime())) return String(rawDate || '-');
+      return new Intl.DateTimeFormat('id-ID', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        timeZone: 'Asia/Jakarta'
+      }).format(d) + ' WIB';
+    };
+
+    let fetchSantriView = async () => ({ ok: false, data: [] });
+    let fetchRiwayatTransaksiSupabase = async () => ({ ok: false, data: [] });
+    let prosesTransaksiKasirSupabase = async () => ({ ok: false, message: 'Koneksi database (supabase-config.js) tidak tersedia di mode preview.' });
+    let setorTunaiKasirSupabase = async () => ({ ok: false, message: 'Koneksi database (supabase-config.js) tidak tersedia di mode preview.' });
+    let formatRupiah = fallbackFormatRupiah;
+    let parseRupiah = fallbackParseRupiah;
+    let formatTanggalWib = fallbackFormatTanggalWib;
+
+    const supabaseReady = (async () => {
+      if (!isHierarchicalProtocol) return;
+      try {
+        const mod = await import('./supabase-config.js');
+        if (mod.fetchSantriView) fetchSantriView = mod.fetchSantriView;
+        if (mod.fetchRiwayatTransaksiSupabase) fetchRiwayatTransaksiSupabase = mod.fetchRiwayatTransaksiSupabase;
+        if (mod.prosesTransaksiKasirSupabase) prosesTransaksiKasirSupabase = mod.prosesTransaksiKasirSupabase;
+        if (mod.setorTunaiKasirSupabase) setorTunaiKasirSupabase = mod.setorTunaiKasirSupabase;
+        if (mod.formatRupiah) formatRupiah = mod.formatRupiah;
+        if (mod.parseRupiah) parseRupiah = mod.parseRupiah;
+        if (mod.formatTanggalWib) formatTanggalWib = mod.formatTanggalWib;
+      } catch (err) {
+        console.warn('Gagal memuat ./supabase-config.js:', err);
+      }
+    })();
 
     const SANTRI_SESSION_KEY = 'sangu_pecil_transaksi_santri_v1';
     const ADMIN_BULANAN_NOMINAL = 10000;
@@ -628,6 +665,12 @@
       syncSubJenisLainnyaUI();
     }
 
+    function cleanField(val, fallback = '-') {
+      const s = String(val ?? '').trim();
+      if (!s || s.toUpperCase() === 'EMPTY') return fallback;
+      return s;
+    }
+
     function normalizeSantriRow(raw) {
       const s = raw?.santri || raw || {};
       const idSipecil = String(s.id_sipecil || s.nis || '').trim().toUpperCase();
@@ -636,20 +679,30 @@
       const sisaLimit = s.sisa_limit !== undefined && s.sisa_limit !== null && s.sisa_limit !== ''
         ? parseRupiah(s.sisa_limit)
         : (limitHarian > 0 ? Math.min(saldo, limitHarian) : saldo);
+      const rawStatus = s.status_tabungan ?? s.status ?? 'AKTIF';
+      const fotoRaw = String(s.link_foto_profil || s.foto_url || '').trim();
+      const fotoUrl = fotoRaw.toUpperCase() === 'EMPTY' ? '' : fotoRaw;
 
       return {
         ...s,
         id_sipecil: idSipecil,
         nis: idSipecil,
+        pesantren_id: String(s.pesantren_id || '').trim().toLowerCase(),
+        nama_pesantren: cleanField(s.nama_pesantren || s.pesantren_nama || '', ''),
         nama: String(s.nama_lengkap || s.nama || '').trim(),
         nama_lengkap: String(s.nama_lengkap || s.nama || '').trim(),
-        kelas_sekolah: String(s.kelas_sekolah || s.kelas || '').trim(),
+        kelas_sekolah: cleanField(s.kelas_sekolah || s.kelas, '-'),
+        nama_ayah: cleanField(s.nama_ayah, '-'),
+        nama_ibu: cleanField(s.nama_ibu, '-'),
+        no_hp_ortu: cleanField(s.no_hp_wali || s.no_hp_ortu, '-'),
+        alamat: cleanField(s.alamat_lengkap || s.alamat, '-'),
         saldo,
         total_saldo: saldo,
         limit_harian: limitHarian,
         sisa_limit: sisaLimit,
-        status: String(s.status || 'AKTIF').toUpperCase().trim(),
-        foto_url: String(s.link_foto_profil || s.foto_url || '').trim()
+        status: String(rawStatus).toUpperCase().trim() || 'AKTIF',
+        status_tabungan: String(rawStatus).toUpperCase().trim() || 'AKTIF',
+        foto_url: fotoUrl
       };
     }
 
@@ -658,6 +711,7 @@
       const payload = JSON.stringify({
         id_sipecil: santriObj.id_sipecil,
         nis: santriObj.id_sipecil,
+        pesantren_id: santriObj.pesantren_id || '',
         santri: santriObj,
         updatedAt: new Date().toISOString()
       });
@@ -698,7 +752,7 @@
 
     function normalizePhotoUrl(rawUrl) {
       const url = String(rawUrl || '').trim();
-      if (!url) return '';
+      if (!url || url.toUpperCase() === 'EMPTY') return '';
       const m = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
       if (url.includes('drive.google.com') && m && m[1]) return `https://lh3.googleusercontent.com/d/${m[1]}`;
       return url;
@@ -759,6 +813,7 @@
 
       document.getElementById('profNamaHeader').textContent = s.nama || '-';
       document.getElementById('profNisHeader').textContent = `ID SiPecil: ${s.id_sipecil || '-'}`;
+      document.getElementById('profPesantren').textContent = s.nama_pesantren || (s.pesantren_id ? s.pesantren_id.toUpperCase() : '-');
       document.getElementById('profLimitHarian').textContent = isUnlimited ? 'Unlimited' : formatRupiah(limitHarian);
       document.getElementById('profKelas').textContent = s.kelas_sekolah || '-';
       document.getElementById('profNamaAyah').textContent = s.nama_ayah || '-';
@@ -787,6 +842,7 @@
           waktu: t.waktu_transaksi,
           id_sipecil: t.id_sipecil,
           nis: t.id_sipecil,
+          pesantren_id: t.pesantren_id || selectedSantri?.pesantren_id || '',
           nama: t.nama || selectedSantri?.nama || '-',
           jenis: t.jenis_transaksi || t.jenis || 'TRANSAKSI',
           nominal: parseRupiah(t.nominal_transaksi ?? t.nominal),
@@ -858,7 +914,7 @@
       document.getElementById('strukContent').innerHTML = `
         <img class="nota-brand-logo" src="https://raw.githubusercontent.com/sohadstudio/aset/main/sangusipecil/logostruk.png" alt="Sangu SiPecil" />
         <div class="nota-brand-sub">Layanan Keuangan &amp; Tabungan SiPecil</div>
-        <div class="nota-ponpes-name">PPS. NU Raden Keunyeup</div>
+        <div class="nota-ponpes-name">${selectedSantri?.nama_pesantren || 'PPS. NU Raden Keunyeup'}</div>
         <div class="nota-dash"></div>
         <div class="nota-receipt-label">Bukti Struk Resmi SiPecil</div>
         <div class="nota-trx-code">${trx.id_trx || '-'}</div>
@@ -1036,6 +1092,7 @@
       if (ctx.isSetor) {
         res = await setorTunaiKasirSupabase({
           id_sipecil: selectedSantri.id_sipecil,
+          pesantren_id: selectedSantri.pesantren_id || '',
           nominal: ctx.nominalInput,
           petugas: ctx.petugas,
           keterangan: ''
@@ -1043,6 +1100,7 @@
       } else {
         res = await prosesTransaksiKasirSupabase({
           id_sipecil: selectedSantri.id_sipecil,
+          pesantren_id: selectedSantri.pesantren_id || '',
           jenis: selectedJenis,
           nominal: ctx.nominalInput,
           metode: ctx.isLainnya ? ctx.metodePembayaran : 'POTONG SALDO',
@@ -1198,6 +1256,7 @@
     });
 
     async function initKasirPage() {
+      await supabaseReady;
       updateGreetingByTime();
       const { nis, cachedSantri } = readSantriFromSessionOrUrl();
       if (cachedSantri) {
