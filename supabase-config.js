@@ -326,9 +326,26 @@ export async function loginWaliSupabase(idSipecil, pin, remember = true) {
 }
 
 export async function fetchSantriView(idSipecil = '') {
-  let q = supabase.from('v_data_santri').select('*').order('id_sipecil', { ascending: true });
-  if (idSipecil) q = q.eq('id_sipecil', String(idSipecil).trim().toUpperCase());
-  const { data, error } = await q;
+  const cleanId = String(idSipecil || '').trim().toUpperCase();
+
+  // Jalur kasir / transaksi: pakai RPC SECURITY DEFINER agar tidak menyentuh data_santri langsung
+  if (cleanId) {
+    const { data, error } = await supabase.rpc('rpc_get_santri_kasir', {
+      p_id_sipecil: cleanId
+    });
+    if (error) {
+      return { ok: false, message: error.message, data: [] };
+    }
+    const rows = Array.isArray(data) ? data : (data ? [data] : []);
+    return { ok: true, data: rows };
+  }
+
+  // Jalur daftar penuh (untuk panel/admin yang memang punya akses ke v_data_santri)
+  const { data, error } = await supabase
+    .from('v_data_santri')
+    .select('*')
+    .order('id_sipecil', { ascending: true });
+
   return error
     ? { ok: false, message: error.message, data: [] }
     : { ok: true, data: data || [] };
